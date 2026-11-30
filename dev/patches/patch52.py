@@ -30,7 +30,7 @@ def apply(s,R):
     # v5.7: metatags absolutas para compartilhar no X
     R('<meta property="og:image" content="og-image.jpg">','<meta property="og:url" content="https://breakpoint-vercel-one.vercel.app/"><meta property="og:image" content="https://breakpoint-vercel-one.vercel.app/og-image.jpg?v=61"><meta name="twitter:title" content="Breakpoint Tênis · jogo de carreira"><meta name="twitter:description" content="Jogue cada ponto em tempo real. Do juvenil ao número 1 do mundo. Grátis no navegador."><meta name="twitter:image" content="https://breakpoint-vercel-one.vercel.app/og-image.jpg?v=61">')
     R('<meta property="og:description" content="Do juvenil ao número 1 do mundo. Jogue grátis no navegador ou instale no celular.">','<meta property="og:description" content="Jogue cada ponto em tempo real. Do juvenil ao número 1 do mundo. Grátis no navegador ou instale no celular.">')
-    R("const VERSION='5.5';","const VERSION='8.4';")
+    R("const VERSION='5.5';","const VERSION='8.5';")
     R(open('p31/fav_old.txt').read(),open('p31/fav_new.txt').read())
     R("S.me.spons.some(x=>x.id==='vortex')","S.me.spons.some(x=>x.id==='vortex'||(typeof bcSpCat==='function'&&bcSpCat(x)==='rq'))")
     R("m.spons.some(x=>x.id==='vortex')","m.spons.some(x=>x.id==='vortex'||(typeof bcSpCat==='function'&&bcSpCat(x)==='rq'))")
@@ -83,7 +83,7 @@ def apply(s,R):
     # v6.9: defesa de pontos como no circuito: os pontos do ano passado valem até o fim da semana do torneio
     R("function sumPts(a){const lo=S.w-52;","function sumPts(a){const lo=S.w-53;")
     # v7.7: aposentadoria e declínio mais realistas; teto, sessão noturna e nome das quadras
-    R("p.rt=clamp(Math.round(35+fit*10+gauss()*1.5),35,45);if(age!=null&&p.rt<=age)p.rt=Math.min(45,age+ri(1,3))","p.rt=clamp(Math.round(31+fit*5+gauss()*2),28,40);if(age!=null&&p.rt<=age)p.rt=Math.min(41,age+ri(1,3))")
+    R("p.rt=clamp(Math.round(35+fit*10+gauss()*1.5),35,45);if(age!=null&&p.rt<=age)p.rt=Math.min(45,age+ri(1,3))","p.pk=clamp(Math.round(25+fit*6+gauss()*.8),25,32);p.rt=clamp(Math.round(33+fit*6+gauss()*2),30,42);if(age!=null&&p.rt<=age)p.rt=Math.min(42,age+ri(1,3))")
     R("else r=-(.9+.6*(a-pk))*(1.4-fit*.6);","else r=-(a-pk<2?.05:(.08+.18*(a-pk-2)))*(1.3-fit*.5);")
     R("if(a<pk){r=(a<19?6:a<23?5:1.8)","if(a<pk){r=(a<19?8.2:a<22?7:a<24?3.8:1.8)*(a<23?clamp(.8+((p.pot||70)-60)/100,.75,1.2):1)")
     R("while(S.jr.length<300)S.jr.push(mkAI(22+R()*14,14,0,true));","while(S.jr.length<300)S.jr.push(mkAI(25+R()*15,14,0,true));")
@@ -110,3 +110,7 @@ def apply(s,R):
     R("Você pode mudar a agenda quando quiser: toque em Agendar ou Agendado.</p>","Você pode mudar a agenda quando quiser: toque em Agendar ou Agendado.${bcPlanWarn(base,off)}</p>")
     # v8.1: você joga a chave real de duplas
     R("for(let k=0;k<R0;k++){const opp=field*.4+52+k*2.2+(t.w>=2.5?2:0)+gauss()*3,p=1/(1+Math.pow(10,-(team-opp)/10));m.energy=clamp(m.energy-3,0,100);m.load=clamp((m.load||0)+2,0,100);if(R()<p)won++;else break}","won=bcDblUserRun(ev,pt,team,R0);")
+    # v8.5: evolução do usuário perto do potencial no mesmo ritmo da IA
+    R("room=Math.pow(Math.max(0,m.pot-a)/m.pot,.7);","room=Math.max(Math.pow(Math.max(0,m.pot-a)/m.pot,.7),clamp((m.pot-a)/12,0,1)*.45);")
+    # v8.5: menos juvenis de elite por geração (antes ~13% com potencial 90+)
+    R("p.pot=jr?clamp(r+(19-age)*4+4+Math.pow(R(),2)*46,40,95)","p.pot=jr?clamp(r+(19-age)*4+2+Math.pow(R(),3)*40,40,95)")
