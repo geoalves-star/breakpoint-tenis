@@ -908,6 +908,12 @@ body.v5 .v5musth b{display:block;font-size:15.5px}body.v5 .v5musth small{display
 body.v5 .v5musti{padding:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
 body.v5 .v5musti b{font-size:15.5px}body.v5 .v5musti span{font-size:14px;line-height:1.4;opacity:.85}
 body.v5 .v5mustb{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}body.v5 .v5mustb button{flex:1;min-width:140px}
+/* v8.8: pendência obrigatória sem balão fixo: a barra de avançar fica vermelha e o cartão pisca quando chamado */
+body.v5 .v5bar.v5barmust{border-top:2px solid var(--bad,#FF6B5B)}
+body.v5 .v5bar.v5barmust .v5bl b{color:var(--bad,#FF6B5B)}
+body.v5 .v5bar.v5barmust button{background:var(--bad,#FF6B5B);color:#fff;animation:v5mustp 1.6s ease-in-out 2}
+@keyframes v5mustp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--bad,#FF6B5B) 35%,transparent)}}
+.v5must.v5pulse{animation:v5mustp .8s ease-in-out 3}
 body.v5 .v5gd{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:6px 0 12px}
 body.v5 .v5gd>summary{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;list-style:none;font-size:16px}
 body.v5 .v5gd>summary::-webkit-details-marker{display:none}body.v5 .v5gd[open]>summary i{transform:rotate(90deg)}body.v5 .v5gd>summary i{font-style:normal;color:var(--mut);transition:transform .2s}
@@ -3712,7 +3718,7 @@ let EXPIMG=null;
 function expView(){return `<div class="modal" onclick="if(event.target===this){EXPIMG=null;render()}"><div class="box" style="text-align:center"><h3>${EXPT||'📸 Card da carreira'}</h3><img src="${EXPIMG}" style="width:100%;border-radius:12px"><p class="xs mut">No celular, toque e segure na imagem para salvar ou compartilhar.</p><button class="full" style="margin:4px 0 8px" onclick="expShare()">📤 Compartilhar (WhatsApp e outros)</button><div class="g2"><a class="btn" href="${EXPIMG}" download="${EXPFN||'breakpoint_carreira.png'}" style="text-align:center;padding:12px;background:var(--acc);color:var(--acctxt);border-radius:12px;font-weight:800;text-decoration:none">⬇️ Baixar</a><button class="sec" onclick="EXPIMG=null;render()">Fechar</button></div></div></div>`}
 
 // =============== opções do jogador ===============
-const VERSION='8.7';
+const VERSION='8.8';
 let OPTS=(()=>{try{return Object.assign({skipInt:false,fz:1,eco:false,vol:.8},JSON.parse(localStorage.getItem('breakpoint_opts')||'{}'))}catch(e){return{skipInt:false,fz:1,eco:false,vol:.8}}})();
 function setOptG(k,v){OPTS[k]=v;try{localStorage.setItem('breakpoint_opts',JSON.stringify(OPTS))}catch(e){}applyOpts();render()}
 function applyOpts(){document.body.style.zoom=OPTS.fz;document.body.classList.toggle('eco',!!OPTS.eco);if(MGN)MGN.gain.value=OPTS.vol}
@@ -5838,20 +5844,24 @@ function v5Must(){if(!S||!S.me||S.ended)return[];const m=S.me,L=[];
 function v5MustChron(){S.me.chronAck=S.w;news(`🦴 Você decidiu seguir jogando com a dor no ${S.me.chron.p}. A decisão volta daqui a 6 meses.`);save();render()}
 function v5MustPro(y){const m=S.me;if(y)turnPro();else{m.jrDec=year();news('🎾 Você decidiu seguir no circuito juvenil por mais uma temporada.')}save();render()}
 const v5Blocked=()=>!QUIET&&!SIMALL&&!!S&&v5Must().length>0;
-function v5BlockMsg(){const n=v5Must().length;TOAST=`Resolva ${n>1?`as ${n} pendências obrigatórias`:'a pendência obrigatória'} para avançar a semana.`;TAB='home';render();window.scrollTo(0,0)}
+// v8.8: o aviso aparece só na primeira vez (por aparelho); depois, a tela vai direto ao cartão "Obrigatório", que pisca
+function v5BlockMsg(){const n=v5Must().length;if(!OPTS.mustTip){OPTS.mustTip=1;try{localStorage.setItem('breakpoint_opts',JSON.stringify(OPTS))}catch(e){}TOAST=`Resolva ${n>1?`as ${n} pendências obrigatórias`:'a pendência obrigatória'} para avançar a semana.`}TAB='home';render();v5MustFocus()}
+function v5MustFocus(){try{const el=document.querySelector('#app .v5must');if(!el){window.scrollTo(0,0);return}const hh=(document.querySelector('.hdr')||{}).offsetHeight||0;window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-hh-12));el.classList.remove('v5pulse');void el.offsetWidth;el.classList.add('v5pulse')}catch(e){}}
+function v5MustGo(){if(TAB!=='home')go('home');v5MustFocus()}
 for(const fn of['train','rest','enter']){const _f=window[fn];window[fn]=function(){if(v5Blocked()){v5BlockMsg();return}return _f.apply(this,arguments)}}
 // avançar várias semanas não existe mais: uma semana por vez
 quickSim=function(){TOAST='Avance uma semana por vez: escolha o que fazer e confirme.';TAB='home';render()};
 autoAdvance=function(){TOAST='Avance uma semana por vez: escolha o que fazer e confirme.';TAB='home';render()};
 {const _r=render0;render0=function(){_r();try{document.querySelectorAll('#app button[onclick^="quickSim("],#app button[onclick^="autoAdvance("]').forEach(b=>b.remove());
- if(S&&!MENU&&v5Must().length){document.querySelectorAll('#app .v5bar button').forEach(b=>{b.disabled=true;b.title='Resolva as pendências obrigatórias'})}}catch(e){}}}
+ const M=S&&!MENU?v5Must():[];if(M.length){document.querySelectorAll('#app .v5bar').forEach(bar=>{if(S.modals.length)return;bar.classList.add('v5barmust');const b=bar.querySelector('.v5bl b'),sp=bar.querySelector('.v5bl span'),bt=bar.querySelector('button');
+  if(b)b.textContent=L3('Obrigatório antes de avançar','Required before moving on','Obligatorio antes de avanzar');if(sp)sp.textContent=M.map(x=>x.t).join(' · ');if(bt){bt.disabled=false;bt.setAttribute('onclick','v5MustGo()');bt.textContent=L3('Resolver','Resolve','Resolver')+(TAB==='home'?' ↑':' →')}})}}catch(e){}}}
 // pendências obrigatórias na tela da semana
 {const _vh=v5Home;v5Home=function(){let s=_vh();try{const M=v5Must();s=s.replace(/<div class="v5links">([^]*?)<\/div>/,(m0,inner)=>`<div class="v5links">${inner.replace(/<button[^>]*onclick="quickSim\(\)"[^>]*>[^<]*<\/button>/,'')}</div>`);
  if(M.length){const card=`<div class="v5must"><div class="v5musth"><span class="v5tdi">!</span><span><b>Obrigatório antes de avançar</b><small>${M.length>1?`${M.length} coisas precisam da sua resposta`:'Uma coisa precisa da sua resposta'} para a semana seguir.</small></span></div>${M.map(x=>`<div class="v5musti"><b>${esc(x.t)}</b><span>${esc(x.d)}</span><div class="v5mustb">${x.b.map(([l,a],i)=>`<button class="${i?'sec':''}" onclick="${a.replace(/"/g,'&quot;')}">${esc(l)}</button>`).join('')}</div></div>`).join('')}</div>`;
   {const i=s.search(/<(details|div) class="v5todo/);if(i>=0)s=s.slice(0,i)+card+s.slice(i)}
   s=s.replace(/(<button class="full big v5conf") ([^>]*)>/,'$1 disabled $2>').replace(/(<button class="full big v5conf"[^>]*>[^<]*<\/button>)/,'$1<div class="xs" style="margin-top:6px;color:var(--bad)">Resolva o que está em "Obrigatório" lá em cima para liberar.</div>');
   // a pendência de virar profissional não precisa aparecer de novo entre as opcionais
-  s=s.replace(/<button class="pend" onclick="go\('tour'\)"><span>Decida se vira profissional<\/span><i>›<\/i><\/button>/,'').replace(/<button class="pend" onclick="SOCTAB='dm';go\('social'\)"><span>\d+ mensage[^<]*<\/span><i>›<\/i><\/button>/,'');const n=(s.match(/<button class="pend"/g)||[]).length;s=s.replace(/<span class="v5cnt">\d+<\/span>/,`<span class="v5cnt">${n}</span>`);if(!n)s=s.replace(/<details class="v5todo"[^]*?<\/details>/,'')}}catch(e){console.error(e)}return s}}
+  s=s.replace(/<button class="pend" onclick="go\('tour'\)"><span>Decida se vira profissional<\/span><i>›<\/i><\/button>/,'').replace(M.some(x=>x.id==='dm')?/<button class="pend" onclick="SOCTAB='dm';go\('social'\)"><span>\d+ mensage[^<]*<\/span><i>›<\/i><\/button>/:/^$/,'');const n=(s.match(/<button class="pend"/g)||[]).length;s=s.replace(/<span class="v5cnt">\d+<\/span>/,`<span class="v5cnt">${n}</span>`);if(!n)s=s.replace(/<details class="v5todo"[^]*?<\/details>/,'')}}catch(e){console.error(e)}return s}}
 
 // =============== v5.8: tutorial inicial refeito (6 passos, alinhado à tela nova) ===============
 let V5TUTD=0;function v5TutFix(){if(V5TUTD)return;V5TUTD=1;TUT.length=0;TUT.push(
@@ -5864,7 +5874,12 @@ let V5TUTD=0;function v5TutFix(){if(V5TUTD)return;V5TUTD=1;TUT.length=0;TUT.push
 {const _tv=tutView;tutView=function(){v5TutFix();return _tv()}}{const _tg=tutGo;tutGo=function(i){v5TutFix();return _tg(i)}}
 
 // ---------- guias em passos nas abas Torneios e Equipe ----------
-function v5GuideCard(id,title,steps,extra){const off=OPTS.gdOff&&OPTS.gdOff[id];return `<details class="v5gd"${off?'':' open'} ontoggle="OPTS.gdOff=OPTS.gdOff||{};OPTS.gdOff['${id}']=!this.open;try{localStorage.setItem('breakpoint_opts',JSON.stringify(OPTS))}catch(e){}"><summary><b>${title}</b><i>›</i></summary><div class="v5gdb">${steps.map((t,i)=>`<div class="v5step"><span class="v5stn">${i+1}</span><div><b>${t[0]}</b><small>${t[1]}</small></div></div>`).join('')}${extra||''}</div></details>`}
+// v8.8: o guia abre sozinho só na primeira vez (por aparelho); depois fica recolhido, a não ser que o jogador abra
+let V5GD={};
+function v5GuideCard(id,title,steps,extra){OPTS.gdSeen=OPTS.gdSeen||{};
+ if(!(id in V5GD)){const seen=OPTS.gdSeen[id]||(OPTS.gdOff&&OPTS.gdOff[id]);V5GD[id]=!seen;if(!OPTS.gdSeen[id]){OPTS.gdSeen[id]=1;try{localStorage.setItem('breakpoint_opts',JSON.stringify(OPTS))}catch(e){}}}
+ let tour=false;try{tour=!!BCTR}catch(e){}
+ return `<details class="v5gd"${V5GD[id]||tour?' open':''} ontoggle="V5GD['${id}']=this.open"><summary><b>${title}</b><i>›</i></summary><div class="v5gdb">${steps.map((t,i)=>`<div class="v5step"><span class="v5stn">${i+1}</span><div><b>${t[0]}</b><small>${t[1]}</small></div></div>`).join('')}${extra||''}</div></details>`}
 {const _tw=tourWeekView;tourWeekView=function(){const s=_tw();try{if(TOURTAB&&TOURTAB!=='week')return s;
  const leg=`<div class="v5leg"><span><b class="lg g">Inscrever</b> você entra direto na chave</span><span><b class="lg y">Qualifying</b> precisa ganhar o quali antes</span><span><b class="lg b">Pedir convite</b> só entra se o torneio aceitar</span><span><b class="lg r">Sem ranking</b> ainda não dá para entrar</span></div>`;
  return v5GuideCard('tour','Como escolher um torneio',[['Veja os torneios desta semana','Cada cartão mostra categoria, piso, pontos, prêmio e o custo da viagem saindo da sua base.'],['Confira o botão de cada um','O texto do botão diz como você entra (veja abaixo).'],['Toque para se inscrever','A partida aparece na aba Semana. Só dá para jogar um torneio por semana.']],leg)+s}catch(e){return s}}}
@@ -6284,7 +6299,7 @@ function v5WiOpt(){return `<button class="opt${v5WiOn()?' on':''}" style="margin
 
 // =============== v6.0: ritmo da carreira — mensagem respondida na própria semana, pico de forma e próximo marco ===============
 // ---------- responder a mensagem obrigatória direto no card da semana ----------
-{const _mu=v5Must;v5Must=function(){const L=_mu();try{const i=L.findIndex(x=>x.id==='dm');if(i>=0){const D=(S.dms||[]).filter(d=>!d.done),d=D[D.length-1];if(d&&d.o&&d.o.length){const more=D.length-1;
+{const _mu=v5Must;v5Must=function(){const L=_mu();try{const i=L.findIndex(x=>x.id==='dm');if(i>=0){const pw=S.me.proW,D0=(S.dms||[]).filter(d=>!d.done),D=pw!=null&&D0.some(d=>(d.w??S.w)>=pw)?D0.filter(d=>(d.w??S.w)>=pw):D0,d=D[D.length-1];if(d&&d.o&&d.o.length){const more=D.length-1;
  L[i]={...L[i],t:`Mensagem de ${d.a}${more?` (+${more})`:''}`,d:String(d.t||'').replace(/<[^>]+>/g,'').slice(0,220),b:[...d.o.slice(0,3).map((o,j)=>[o[0],`dmAnswer('${d.id}',${j});save();render()`]),['Ver no Social',"SOCTAB='dm';go('social')"]]}}}}catch(e){}return L}}
 // ---------- pico de forma para os grandes torneios ----------
 const V5PKT=['GS','M1000','FIN','OLY'];
@@ -8399,7 +8414,8 @@ function bcBackCourt(){if(!IM)return;IM.hid=0;render()}
 {const _ec=enterCourt;enterCourt=function(){if(IM&&IM.hid){bcBackCourt();return}return _ec.apply(this,arguments)}}
 
 // ---------------------------------------------------------------- 4) mensagens: só travam a semana se ficarem sem resposta por mais de 1 semana
-{const _mu=v5Must;v5Must=function(){const L=_mu.apply(this,arguments);try{const D=(S.dms||[]).filter(d=>!d.done);if(D.length&&D.every(d=>(d.w??S.w)>=S.w-1))return L.filter(x=>x.id!=='dm')}catch(e){}return L}}
+// v8.8: no juvenil as mensagens nunca travam a semana; depois de virar profissional, só as recebidas já como profissional
+{const _mu=v5Must;v5Must=function(){const L=_mu.apply(this,arguments);try{const D=(S.dms||[]).filter(d=>!d.done),pw=S.me.proW;if(D.length&&(!isPro()||D.every(d=>(d.w??S.w)>=S.w-1||(pw!=null&&(d.w??S.w)<pw))))return L.filter(x=>x.id!=='dm')}catch(e){}return L}}
 
 // ---------------------------------------------------------------- 5) agenda pesada: aviso no calendário e ao se inscrever
 function bcPlanWarn(base,off){try{const from=base+(off?0:S.w%52),W=Object.keys(S.plan||{}).map(Number).filter(w=>w>=from&&w<base+52).sort((a,b)=>a-b);let run=1,max=W.length?1:0,n=0;
@@ -8750,7 +8766,7 @@ const BCTC=[
   {s:['.v5ml'],t:['Próximos marcos','Next milestones','Próximos hitos'],d:['Quanto falta para o próximo degrau: entrar no top 100, a primeira vitória, o primeiro título.','How far you are from the next step: top 100, first win, first title.','Cuánto falta para el próximo escalón: entrar en el top 100, la primera victoria, el primer título.']},
   {s:['#v5acc-dash','#v5acc-agenda'],t:['Mais detalhes','More details','Más detalles'],d:['Embaixo ficam painéis que abrem com um toque: painel do atleta, sua agenda, metas da temporada, rival, rival de geração e finanças.','Below are panels that open with a tap: player dashboard, your schedule, season goals, rival, generation rival and finances.','Abajo hay paneles que se abren con un toque: panel del atleta, tu agenda, metas de la temporada, rival, rival de generación y finanzas.']},
   {s:['.v5news'],t:['Notícias do circuito','Tour news','Noticias del circuito'],d:['Campeões da semana, lesões, recordes, separações de duplas, aposentadorias e tudo sobre você.','Champions of the week, injuries, records, doubles breakups, retirements and everything about you.','Campeones de la semana, lesiones, récords, separaciones de dobles, retiradas y todo sobre ti.']},
-  {s:['.bcib'],t:['Mensagens diretas','Direct messages','Mensajes directos'],d:['Patrocinadores, imprensa, fãs e outros jogadores escrevem para você. Algumas respostas valem dinheiro ou seguidores, outras evitam polêmica. Mensagem sem resposta por mais de uma semana vira obrigatória.','Sponsors, press, fans and other players write to you. Some replies earn money or followers, others avoid trouble. A message left unanswered for more than a week becomes required.','Patrocinadores, prensa, fans y otros jugadores te escriben. Algunas respuestas dan dinero o seguidores, otras evitan polémicas. Un mensaje sin respuesta más de una semana se vuelve obligatorio.']},
+  {s:['.bcib'],t:['Mensagens diretas','Direct messages','Mensajes directos'],d:['Patrocinadores, imprensa, fãs e outros jogadores escrevem para você. Algumas respostas valem dinheiro ou seguidores, outras evitam polêmica. Depois de virar profissional, mensagem sem resposta por mais de uma semana vira obrigatória.','Sponsors, press, fans and other players write to you. Some replies earn money or followers, others avoid trouble. Once you turn pro, a message left unanswered for more than a week becomes required.','Patrocinadores, prensa, fans y otros jugadores te escriben. Algunas respuestas dan dinero o seguidores, otras evitan polémicas. Cuando ya eres profesional, un mensaje sin respuesta más de una semana se vuelve obligatorio.']},
   {s:['.v5menu'],t:['Menu ☰','Menu ☰','Menú ☰'],d:['Salvar, backup, idioma, sons e opções. Também tem o guia "O que é cada coisa" e a Central de ajuda, onde você revê este tour por capítulos.','Save, backup, language, sound and options. It also has the "What everything means" guide and the Help center, where you can replay this tour by chapter.','Guardar, copia de seguridad, idioma, sonido y opciones. También tiene la guía "Qué es cada cosa" y el Centro de ayuda, donde repasas este tour por capítulos.']},
   {s:['.nav'],t:['As quatro abas','The four tabs','Las cuatro pestañas'],d:['Semana, Torneios, Equipe e Carreira. O botão ← no topo de cada tela sempre volta para a anterior.','Week, Tournaments, Team and Career. The ← button at the top of each screen always takes you back.','Semana, Torneos, Equipo y Carrera. El botón ← arriba de cada pantalla siempre vuelve a la anterior.']}]},
  {id:'tour',e:'🎾',t:['Torneios e calendário','Tournaments and calendar','Torneos y calendario'],steps:[
