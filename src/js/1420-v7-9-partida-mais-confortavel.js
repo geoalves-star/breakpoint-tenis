@@ -34,7 +34,8 @@ function bcBackCourt(){if(!IM)return;IM.hid=0;render()}
 {const _ec=enterCourt;enterCourt=function(){if(IM&&IM.hid){bcBackCourt();return}return _ec.apply(this,arguments)}}
 
 // ---------------------------------------------------------------- 4) mensagens: só travam a semana se ficarem sem resposta por mais de 1 semana
-{const _mu=v5Must;v5Must=function(){const L=_mu.apply(this,arguments);try{const D=(S.dms||[]).filter(d=>!d.done);if(D.length&&D.every(d=>(d.w??S.w)>=S.w-1))return L.filter(x=>x.id!=='dm')}catch(e){}return L}}
+// v8.8: no juvenil as mensagens nunca travam a semana; depois de virar profissional, só as recebidas já como profissional
+{const _mu=v5Must;v5Must=function(){const L=_mu.apply(this,arguments);try{const D=(S.dms||[]).filter(d=>!d.done),pw=S.me.proW;if(D.length&&(!isPro()||D.every(d=>(d.w??S.w)>=S.w-1||(pw!=null&&(d.w??S.w)<pw))))return L.filter(x=>x.id!=='dm')}catch(e){}return L}}
 
 // ---------------------------------------------------------------- 5) agenda pesada: aviso no calendário e ao se inscrever
 function bcPlanWarn(base,off){try{const from=base+(off?0:S.w%52),W=Object.keys(S.plan||{}).map(Number).filter(w=>w>=from&&w<base+52).sort((a,b)=>a-b);let run=1,max=W.length?1:0,n=0;
