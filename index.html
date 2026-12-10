@@ -3731,7 +3731,7 @@ function aboutView(back){return `<div class="cnt" style="padding-top:20px">${bac
 // ---- compartilhar backup ----
 function shareSave(){try{const fn=`breakpoint_${(S.me.name||'carreira').normalize('NFD').replace(/[^A-Za-z0-9]+/g,'_')}_${year()}.json`,file=new File([JSON.stringify(S)],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Backup Breakpoint',text:'Meu save do Breakpoint'}).then(()=>{S.me.bkW=S.w;save();TOAST='📤 Backup compartilhado';render()}).catch(()=>{});return}}catch(e){}dlSave()}
 // ---- busca e filtros ----
-let RKQ='',HFIL='all';
+let RKQ='',HFIL='all',RKN={k:'',n:100};
 function rkSearch(){return `<input id="rkq" placeholder="🔍 Buscar jogador" value="${esc(RKQ)}" style="width:100%;margin:6px 0" oninput="RKQ=this.value;clearTimeout(window._rq);window._rq=setTimeout(()=>{render();const i=document.getElementById('rkq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)">`}
 function histFilter(h){const f=HFIL;if(f==='all')return true;if(f==='w')return h.win;if(f==='l')return!h.win;if(f==='fin')return/Final/.test(h.rd)&&!/Semi|Quartas|Oitavas/.test(h.rd);if(f==='gs')return h.tier==='GS';if(f==='rv')return!!h.rv;if(['hard','clay','grass'].includes(f))return h.sf===f;return true}
 function histChips(){return `<div class="chips">${[['all','Todas'],['w','Vitórias'],['l','Derrotas'],['fin','Finais'],['gs','Grand Slams'],['rv','⚔️ Rival'],['hard','Duro'],['clay','Saibro'],['grass','Grama']].map(([k,l])=>`<button class="${HFIL===k?'on':''}" onclick="HFIL='${k}';render()">${l}</button>`).join('')}</div>`}
@@ -9190,6 +9190,17 @@ function bcTripNeed(ev){try{if(['FIN','EXH','OLY','TEAM'].includes(ev.tier))retu
 {const _es=entryStatus;entryStatus=function(ev){const r=_es.apply(this,arguments);try{if(r&&r.ok&&S&&S.me&&!bcV2()&&!S.ended&&!(S.tour&&S.tour.key===ev.key)){const t=TIERS[ev.tier];if(t&&t.cat==='pro'){const need=bcTripNeed(ev);if(need>1200&&S.me.money-need< -BCCRED)return{ok:0,txt:'Sem dinheiro para a viagem',nocash:1}}}}catch(e){}return r}}
 {const _xc=bcXtraCard;bcXtraCard=function(full){let h=_xc.apply(this,arguments);try{if(h&&S.me.money< -BCCRED*.5)h=h.replace('</p>',' '+L3(`Abaixo de −US$ ${(BCCRED/1000)} mil, você só consegue viajar para torneios perto de casa (viagem de até US$ 1.200).`,`Below −US$ ${BCCRED/1000}k, you can only travel to events close to home (trips up to US$ 1,200).`,`Por debajo de −US$ ${BCCRED/1000} mil, solo puedes viajar a torneos cerca de casa (viaje de hasta US$ 1.200).`)+'</p>')}catch(e){}return h}}
 
+// ===== v8.6 · ranking leve no celular =====
+// Cada rosto do ranking é um desenho com ~130 peças. Com 100 linhas, a tela passava de 15 mil elementos.
+// Agora só os primeiros rostos são desenhados na hora; os outros entram quando a linha chega perto da tela.
+let BCLZ=null,BCLZQ={g:0,q:[]};const BCLZN=12;
+{const _av=av;av=function(name,c,cls,cfg){if(BCLZ&&cfg&&BCLZ.n++>=BCLZN){const i=BCLZ.q.push([name,c,cls,cfg])-1;return `<div class="av svgav ${cls||''}" data-lz="${BCLZ.g}:${i}"><span class="fl">${flag(c)}</span></div>`}return _av.apply(this,arguments)}}
+{const _rv=rankView;rankView=function(){if(BCLZ||typeof IntersectionObserver==='undefined')return _rv.apply(this,arguments);BCLZ={g:BCLZQ.g+1,n:0,q:[]};try{return _rv.apply(this,arguments)}finally{BCLZQ={g:BCLZ.g,q:BCLZ.q};BCLZ=null}}}
+function bcLzFill(el){const[g,i]=(el.dataset.lz||'').split(':').map(Number),a=g===BCLZQ.g&&BCLZQ.q[i];if(!a)return;el.removeAttribute('data-lz');el.outerHTML=av(...a)}
+let BCLZIO=null;
+function bcLzWatch(){if(BCLZIO){BCLZIO.disconnect();BCLZIO=null}const L=document.querySelectorAll('#app [data-lz]');if(!L.length)return;
+ BCLZIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){BCLZIO.unobserve(e.target);bcLzFill(e.target)}},{rootMargin:'400px 0px'});L.forEach(el=>BCLZIO.observe(el))}
+{const _r=render;render=function(...a){const v=_r.apply(this,a);try{bcLzWatch()}catch(e){console.error(e)}return v}}
 // =============== tutorial ===============
 const TUT=[
  {tab:'home',t:'👋 Bem-vindo ao Breakpoint Tênis!',d:'Você comanda a carreira inteira: torneios, treinos, equipe, dinheiro e vida fora da quadra. Este guia rápido mostra onde fica cada coisa.'},
@@ -10014,14 +10025,16 @@ function tip(k){S.tips=S.tips||{};if(S.tips[k]||!TIPS[k])return'';return `<div c
 function rankView(){
  if(['race','rec','big3','wk','hof','hist'].includes(RKTAB)){return careerSeg()+(RKG2.some(x=>x[0]===RKTAB)?tip('rankc'):'')+`<div class="card">${rankTabs()}</div>`+({race:raceView,rec:recView,big3:big3View,wk:wonderView,hof:hofView,hist:histYearsView}[RKTAB])()}
  const cat=RKTAB==='jr'?'jr':RKTAB==='dbl'?'dbl':'pro',ids=Object.keys(RK[cat]).filter(id=>RK[cat][id]).sort((a,b)=>RK[cat][a]-RK[cat][b]);
- const mr=RK[cat].me;let show=ids.slice(0,100);if(RKQ.trim()){const q=RKQ.trim().toLowerCase();show=ids.filter(id=>(id==='me'?S.me.name:(IDX.get(+id)||{}).n||'').toLowerCase().includes(q)).slice(0,60)}
- if(!RKQ.trim()&&mr&&mr>100)show=show.concat(['sep'],ids.slice(Math.max(100,mr-6),mr+5));
+ if(RKN.k!==cat)RKN={k:cat,n:100};const N=RKN.n;
+ const mr=RK[cat].me;let show=ids.slice(0,N);if(RKQ.trim()){const q=RKQ.trim().toLowerCase();show=ids.filter(id=>(id==='me'?S.me.name:(IDX.get(+id)||{}).n||'').toLowerCase().includes(q)).slice(0,60)}
+ if(!RKQ.trim()&&mr&&mr>N)show=show.concat(['sep'],ids.slice(Math.max(N,mr-6),mr+5));
  const row=id=>{if(id==='sep')return`<tr><td colspan="4" class="mut">…</td></tr>`;
   const me=id==='me',p=me?null:IDX.get(+id),rv=+id===S.rival;
   return `<tr class="${me?'me':rv?'rv':''}" ${me?'':`onclick="openP(${p.id})" style="cursor:pointer"`}><td>${RK[cat][id]}</td><td><div class="row">${me?av(S.me.name,S.me.c,'xs',myAv()):av(p.n,p.c,'xs',pAv(p))}<span>${me?flag(S.me.c)+' <b>'+esc(S.me.name)+'</b>':flag(p.c)+' '+esc(p.n)+(rv?' ⚔️':'')}</span></div></td><td class="mut">${me?meAge():ageOf(p)}</td><td style="text-align:right"><b>${fmt(PTS[cat][id])}</b></td></tr>`};
  return careerSeg()+`<div class="card">${rankTabs()}${rkSearch()}
  ${cat==='jr'&&meAge()>18?'<p class="mut small">Você não está mais no circuito juvenil.</p>':''}${!mr?`<p class="mut small">Você ainda não pontuou neste ranking.</p>`:''}
  <table><tr><th>#</th><th>Jogador</th><th>Idade</th><th style="text-align:right">Pontos</th></tr>${show.map(row).join('')}</table>
+ ${!RKQ.trim()&&ids.length>N?`<button class="ghost" style="width:100%;margin:8px 0" onclick="RKN.n+=100;render()">${L3('Ver mais 100','Show 100 more','Ver 100 más')} (${N+1}–${Math.min(N+100,ids.length)})</button>`:''}
  <p class="xs mut">Pontos das últimas 52 semanas, como no ranking oficial. Toque em um jogador para ver o perfil ou editar o nome.</p></div>`;
 }
 function aiAttrs(p){if(!p)return null;const r=seeded(p.id*31+7),age=ageOf(p),fit=p.fit??.5,b=p.b||0,o={};ATTR.forEach(([k])=>o[k]=(r()-.5)*8);
