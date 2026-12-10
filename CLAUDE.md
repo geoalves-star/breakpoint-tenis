@@ -78,6 +78,8 @@ Se precisar traduzir um texto antigo em português, adicione a frase no dicioná
    - `node dev/build.js --check` (o `index.html` tem que estar igual ao gerado a partir de `src/`).
    - `node dev/tests/smoke.js` e `CIRC=WTA node dev/tests/smoke.js` (uma temporada simulada e todas as telas; precisa
      terminar com "sem erros de JavaScript"). Use `ANOS=3` para mudanças de equilíbrio.
+   - O GitHub roda o `--check` e o teste rápido (ATP e WTA) sozinho a cada envio e pull request
+     (`.github/workflows/testes.yml`); confira se ficou verde antes de juntar um pull request.
    - Para mudanças visuais, abra o `index.html` num navegador com tela de celular (390×844) e confira as telas mexidas.
 4. Commit no `main` com mensagem no formato `vX.Y: resumo em português`. A Vercel publica sozinha.
 5. Outros ramos ganham um link de teste próprio na Vercel, sem mexer no site oficial.

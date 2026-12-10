@@ -1,0 +1,47 @@
+# Testes automáticos: rodam a cada envio e a cada pull request.
+# 1. Confere se o index.html está igual ao gerado a partir de src/.
+# 2. Simula uma temporada no circuito ATP e outra no WTA e abre todas as telas.
+name: Testes
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: index.html atualizado
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node dev/build.js --check
+
+  smoke:
+    name: Temporada ${{ matrix.circ }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        circ: [ATP, WTA]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar Playwright e Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Teste rápido
+        env:
+          CIRC: ${{ matrix.circ }}
+        run: node dev/tests/smoke.js
