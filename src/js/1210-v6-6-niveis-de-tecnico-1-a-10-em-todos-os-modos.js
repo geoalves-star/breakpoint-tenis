@@ -24,7 +24,7 @@ function bcLvUp(lv,mine,c){const nm=mine?S.cm.n:c.n,tn=bcLvName(lv);
  if(mine){const fx=[`treino ${Math.round((bcLvMul(lv)-1)*100)}% mais rendoso`];if(lv===4||lv===8)fx.push('+1 vaga na equipe');if(lv===6)fx.push('+1 estrela de reputação');
   news(`📈 Você subiu para o nível ${lv}: ${G('técnico','técnica')} ${tn.toLowerCase()}.`);S.modals.push({k:'Nível',e:'📈',ti:`Nível ${lv} · ${tn}`,q:`Sua experiência no circuito cresceu. Agora: ${fx.join(', ')}.`,o:[{l:'Continuar',t:'Mais experiência vem de vitórias, títulos e prêmios',fx:{}}]})}
  else{news(`🧑‍🏫 ${nm} subiu para o nível ${lv} (${tn.toLowerCase()}): o treino rende mais${c.sal>0?` e o salário vai para ${money(c.sal)}/sem`:''}.`);TOAST=`${nm.split(' ')[0]} subiu para o nível ${lv}.`}}
-{const _ew=endWeek;endWeek=function(){const w0=S&&S.w;const r=_ew.apply(this,arguments);try{if(S&&S.me&&!S.ended&&S.w!==w0)bcLvWeek()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // painel do nível
 function bcLvBar(lv,x,need,cap,lbl){const top=lv>=cap;return `<div class="bclv"><div class="bclvh"><b>Nível ${lv}</b><span>${bcLvName(lv)}</span>${lbl?`<em>${lbl}</em>`:''}</div><div class="bclvt">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<u class="${i<=lv?'on':''}${i>cap?' x':''}"></u>`).join('')}</div><div class="xs mut">${top?(lv>=10?'Nível máximo.':'Chegou ao teto deste técnico.'):`${Math.round(x)}/${need} de experiência para o nível ${lv+1}.`}</div></div>`}
 // carreira: nível do seu técnico na aba Equipe
@@ -33,6 +33,5 @@ function bcLvBar(lv,x,need,cap,lbl){const top=lv>=cap;return `<div class="bclv">
 {const _h=v5Hdr;v5Hdr=function(){let s=_h.apply(this,arguments);try{if(bcV2()){const lv=bcMyLv();s=s.replace(/(<div class="bcwho"><b>[^<]*<\/b><span>)(Técnic[oa]) ★+/,`$1$2 nível ${lv}`)}}catch(e){}return s}}
 {const _tp=bcTeamPanel;bcTeamPanel=function(){let h=_tp();try{const c=S.cm,lv=bcMyLv(),nx=BCLVX[Math.min(10,lv+1)];const pnl=bcLvBar(lv,(c.txp||0)-BCLVX[lv],lv>=10?1:nx-BCLVX[lv],10,`treino +${Math.round((bcLvMul(lv)-1)*100)}%`);h=h.replace('<div class="bcsk">','<div class="bcsk">'+pnl)}catch(e){}return h}}
 // selo de nível nos técnicos do mercado e na partida; modo treinador sem "jogar os pontos" na preparação
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&!MENU){document.querySelectorAll('.v5co[onclick]').forEach(b=>{if(b.querySelector('.bclvb'))return;const id=(b.getAttribute('onclick').match(/V5CO='([^']+)'/)||[])[1];const c=id&&COI.get(id);if(!c)return;const lv=bcCoLv(c);const t=b.querySelector('b');if(t)t.insertAdjacentHTML('afterend',` <span class="bclvb">Nv ${lv}</span>`)});
-  if(bcV2())document.querySelectorAll('[onclick^="S.me.pmode=\'key\'"],[onclick^="S.me.pmode=\'all\'"]').forEach(e=>e.style.display='none')}}catch(e){}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

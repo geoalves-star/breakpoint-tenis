@@ -25,5 +25,5 @@ function v5OnView(){const c=v5OnCfg();if(!S.onl){return `<div class="card"><h3>R
  ${err?`<p class="small" style="color:var(--gold)">${err}</p>`:''}${L==null?'<p class="small mut">Carregando…</p>':L.length?L.map((e,i)=>row(e,i,V5ON.tab==='fr')).join(''):`<p class="small mut">${V5ON.tab==='fr'?'Adicione amigos pelo código para comparar carreiras.':'Ninguém no ranking ainda.'}</p>`}
  <p class="xs mut" style="margin-top:10px">Pontos de carreira: 1.000 por Slam, 40 por título, até 1.000 pelo melhor ranking e 1 a cada 2 vitórias.</p><button class="ghost" onclick="v5OnLeave()">Sair do ranking online neste save</button></div>`}
 {const _rv2=rankView;rankView=function(){v5RkOn();if(RKTAB!=='online')return _rv2();return v5Head('Classificação','Rankings','')+rankTabs()+v5OnView()}}
-{const _ny3=newYear;newYear=function(){const r=_ny3();try{v5OnSync(true)}catch(e){}return r}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 

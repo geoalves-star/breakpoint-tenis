@@ -25,5 +25,5 @@ function bcMenuFix(){try{if(INMENU!==true)return;const box=document.querySelecto
  for(const [key,title,pres] of BCMSEC)sec(key,title,pres.map(take).filter(Boolean));
  sec('mais','Mais',items.splice(0));
  if(mp)box.append(...mp.els);box.append(...tail)}catch(e){console.error(e)}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);bcMenuFix();return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

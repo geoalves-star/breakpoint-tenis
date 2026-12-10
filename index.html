@@ -2518,7 +2518,66 @@ function doPost(id){
 function folTargetBase(){const m=S.me,st=m.st,rp=S.ended?null:myRank('pro'),rj=meAge()<=19?(myRank('jr')||st.hiJr):null;let t=rp?2e7/Math.pow(rp,.9):300;{const T=st.titles||[],gs=T.filter(x=>x.tier==='GS').length,big=T.filter(x=>['A250','A500','M1000','FIN','GS'].includes(x.tier)).length;const lg=(st.hiPro?2e7/Math.pow(st.hiPro,.9)*.3:0)+gs*1.2e6+big*4e4;t=Math.max(t,Math.min(lg,2e7)*(S.ended?.6:1))}if(rj)t=Math.max(t,80000/Math.pow(rj,.7));return Math.max(300,t)*(1+Math.max(0,S.me.behav-50)/100)}
 function folTarget(){return folTargetBase()*(.6+(S.me.app??50)/125)}
 function fixFol(){const m=S.me,cap=Math.max(3000,folTarget()*2.5);if(m.fol>cap)m.fol=Math.round(cap+(m.fol-cap)*.9);m.fol=Math.max(100,Math.round(m.fol))}
+// applyFx: aplica o efeito de uma escolha (janelas, eventos, entrevistas...). Junta, em um lugar só, as 17
+// camadas que as versões 4.2 a 8.2 tinham empilhado em volta do núcleo (applyFxCore). A ordem é a da pilha
+// antiga; os números entre colchetes são os módulos de src/js de onde cada camada veio.
 function applyFx(fx){
+ // ---------- antes ----------
+ // [1450] contrato de interclubes
+ try{if(fx&&fx.bcIcl){S.iclC=Object.assign({y:year()},fx.bcIcl);news(L3(`🏟️ Contrato de interclubes assinado com o ${fx.bcIcl.club}.`,`🏟️ Interclubs contract signed with ${fx.bcIcl.club}.`,`🏟️ Contrato de interclubes firmado con el ${fx.bcIcl.club}.`))}}catch(e){console.error(e)}
+
+ // ---------- núcleo ----------
+ applyFxCore(fx);
+
+ // ---------- depois ----------
+ if(fx){
+  // [0540] modo treinador antigo e retrospectiva
+  try{if(fx.cmPup!=null)cmAddPup(fx.cmPup);if(fx.cmNew!=null)cmTake(fx.cmNew);if(fx.cmQuit)cmQuit(fx.cmQuit);if(fx.retro!=null)setTimeout(()=>retroOpen(fx.retro),0)}catch(e){console.error(e)}
+  // [0630] Conselho de Jogadores e vaias
+  try{const m=S.me,c=S.cn=S.cn||{};
+  if(fx.cnRun){c.cand={y:year(),plat:fx.cnRun,bon:0};news(`🏛️ ${m.name} lança candidatura ao Conselho de Jogadores, defendendo ${CNPLAT[fx.cnRun]}.`)}
+  if(fx.cnCamp&&c.cand){const cd=c.cand;if(fx.cnCamp==='top'){const ok=R()<.25+((m.app??50)-50)/100+((myRank('pro')||999)<=50?.15:0);if(ok){cd.bon+=.14;const p=IDX.get(ORD.pro[ri(0,9)]);news(`🤝 ${p.n} declara apoio a ${m.name} na eleição do Conselho.`)}else{cd.bon-=.04;news('🙅 O top 10 procurado preferiu não apoiar ninguém. A imprensa repercutiu a recusa.')}}
+   if(fx.cnCamp==='deb'){const ok=R()<.35+((m.app??50)-50)/80-(m.behav>60?.15:0);cd.bon+=ok?.1:-.07;news(ok?'🎙️ Você foi bem no debate: muitos colegas gostaram das propostas.':'🎙️ O debate não foi bem: suas respostas viraram piada no vestiário.')}
+   if(fx.cnCamp==='net'){cd.bon+=.03+Math.min(.05,Math.log10(Math.max(10,m.fol))/100);m.fol=Math.round(m.fol*1.02)}}
+  if(fx.behav>=4){booSet(4);if(R()<.5)pressCol('provoc')}}catch(e){console.error(e)}
+  // [0640] turnê de despedida e aposentadoria imediata
+  try{const m=S.me;if(fx.farewell){m.farewell=1;m.legEnd=meAge()+1;m.app=clamp((m.app??50)+5,0,100);m.fol=Math.round(m.fol*1.05);news(`🎻 ${m.name} anuncia que esta será a última temporada da carreira. Começa a turnê de despedida!`);hl('🎻 Anunciou a turnê de despedida');addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:`🎻 ${m.name} ${flag(m.c)} anuncia a última temporada. Cada jogo agora é uma despedida.`,k:'md'})}if(fx.retNow){setTimeout(()=>{try{CONFIRM_RESET=null;endCareer('escolha');save();render()}catch(e){}},0)}}catch(e){console.error(e)}
+ }
+ // [0650] lembrete de backup
+ if(fx&&fx.bk){try{shareSave()}catch(e){try{dlSave()}catch(e2){}}}
+ // [0710] jogar com dor ou desistir (W.O.)
+ try{if(fx&&fx.v5==='dor'){S.me.pain={w:S.w,k:S.me.painK}}if(fx&&fx.v5==='wo'&&S.tour&&!S.tour.over){S.tour.log.push({c:'loss',t:'Desistência por lesão (W.O.)'});finishTour('Desistência (lesão)',null)}}catch(e){console.error(e)}
+ // [0740] faculdade ou programa da federação aos 17-18 anos
+ try{const m=S.me;if(fx&&fx.v5==='college'){const u=pick(V5UNI);m.college={uni:u,start:S.w,end:S.w+104,ncaa:0};m.proAsk=1;news(`Você aceitou a bolsa na ${u}. Dois anos de tênis universitário pela frente.`)}
+ if(fx&&fx.v5==='fedprog'){m.fedProg={start:S.w,end:S.w+104};m.pro=true;news(`Você entrou no programa de desenvolvimento da federação: ajuda de custo e CT pagos por dois anos.`)}}catch(e){console.error(e)}
+ // [1050] conversa de meio de temporada
+ try{if(fx&&fx.v5g){const m=S.me,g=(S.goals||[]).find(x=>x.k==='rank');
+ if(fx.v5g==='focus'){m.money-=fx.cost||0;S.v5gF=S.w+8;news('🎯 Bloco de treino focado nas metas: 8 semanas de treino mais eficiente.')}
+ if(fx.v5g==='lower'&&g){g.v=niceN(g.v*1.5);g.t=`Terminar o ano no top ${g.v} do ranking ${g.cat==='pro'?CIRC():'juvenil'}`;g.rew='+3 confiança';g.low=1;m.conf=clamp((m.conf??50)+3,10,95)}
+ if(fx.v5g==='keep'){m.conf=clamp((m.conf??50)+(fx.conf||0),10,95)}}}catch(e){}
+ // [1230] compartilhar prêmio
+ try{if(fx&&fx.bcShare!=null){const i=fx.bcShare;setTimeout(()=>bcAwShare(i),0)}}catch(e){}
+ // [1240] disputa de talento com o técnico rival
+ try{if(fx&&fx.bcTal){const [id,bid]=fx.bcTal,c=S.cm,rc=bcRiv(),p=IDX.get(id);if(p&&rc){
+ if(bid&&c.wallet>=5000){c.wallet-=5000;const pr=clamp(.5+(cmRep()-Math.ceil(rc.lv/2))*.12+(bcMyLv()-rc.lv)*.04,.15,.85);if(R()<pr){cmAddPup(id);news(`⚔️ Você venceu a disputa: ${p.n} escolheu treinar com você.`)}else{c.rvA.push(id);p.co=rc.id;news(`⚔️ ${p.n} preferiu ${rc.n}. Fica para a próxima.`)}}
+ else{if(bid)TOAST='Você não tem US$ 5 mil na sua conta.';c.rvA.push(id);p.co=rc.id;news(`⚔️ ${p.n} agora treina com ${rc.n}.`)}}}}catch(e){console.error(e)}
+ // [1250] compartilhar conquista
+ try{if(fx&&fx.bcAch){const id=fx.bcAch;setTimeout(()=>bcAchShare(id),0)}}catch(e){}
+ // [1260a] medalha nos Jogos Pan-Americanos
+ try{if(fx&&fx.bcPanSh){const k=fx.bcPanSh,m=S.me,y=year();setTimeout(()=>bcShareCard({kick:'Jogos Pan-Americanos',tag:String(y),icon:k==='ouro'?'🥇':k==='prata'?'🥈':'🥉',title:`Medalha de ${k}`,big:bcPanHost(y)[0],name:m.name,sub:`${COUNTRIES[m.c][1]} · tênis, simples`,file:`breakpoint_pan_${y}`}),0)}}catch(e){}
+ // [1260b] capitão da seleção
+ try{if(fx&&fx.bcCap){const c=S.cm,ci=c.c??S.me.c;c.cap={y:year(),c:ci,res:[],q:null,fin:0};S.capt=S.capt||{};S.capt[ci]=c.n;news(`🇺🇳 ${c.n} é ${c.f?'a nova capitã':'o novo capitão'} da seleção ${flag(ci)} na ${TEAMN()}.`);try{addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:`🇺🇳 Seleção ${flag(ci)} anuncia ${c.n} como ${c.f?'capitã':'capitão'} na ${TEAMN()} ${year()}.`,k:'md'})}catch(e){}}}catch(e){}
+ // [1270] olheiro: convite e radar
+ try{if(fx&&fx.bcScIn!=null)bcScInvite(fx.bcScIn);if(fx&&fx.bcScR!=null){const c=S.cm;c.rad=(c.rad||[]).filter(x=>x.id!==fx.bcScR);c.rad.push({id:fx.bcScR,w:S.w,est:(c.scR&&c.scR.id===fx.bcScR)?c.scR.est:null});if(c.rad.length>5)c.rad.shift();TOAST='🔭 Guardado no radar'}}catch(e){console.error(e)}
+ // [1320] desistência de torneio inscrito
+ try{if(fx&&fx.bcWdKeep)PSEL=0;if(fx&&fx.bcWd){const k=fx.bcWd,e=weekEvents(S.w).find(x=>x.key===k);if(e&&S.plan[S.w]===k){const f=bcWdFine(e);delete S.plan[S.w];S.wdW=S.w;if(f){S.me.money-=f;S.me.app=clamp((S.me.app??50)-2,0,100)}news(`📋 ${S.me.name} desistiu do ${e.name}${f?` e pagou ${money(f)} de multa`:' por motivo médico'}.`);PSEL=0}}}catch(e){console.error(e)}
+ // [1360] abrir o sorteio da chave
+ try{if(fx&&fx.bcDrw)DRAWV=true}catch(e){}
+ // [1380] patrocínios: abrir a aba e ações combinadas
+ try{if(fx&&fx.bcSpGo){go('me');PROFTAB='spon'}if(fx&&fx.bcSpAct){const c=(S.me.spons||[]).find(x=>x.id===fx.bcSpAct);if(c){if(fx.ok){c.done=(c.done||0)+1;c.sat=clamp((c.sat??70)+8,0,100);S.me.fol=Math.round(S.me.fol*1.01)}else c.sat=clamp((c.sat??70)-14,0,100)}}}catch(e){console.error(e)}
+}
+// núcleo; quem chama é a função de cima, que junta as camadas das versões seguintes
+function applyFxCore(fx){
  const m=S.me;if(!fx)return;
  if(fx.en)m.energy=clamp(m.energy+fx.en,0,100);
  if(fx.inj&&R()<fx.inj&&!m.injury){m.injury=ri(1,2);news(`🚑 Você se machucou e ficará ${m.injury} semana(s) fora.`)}
@@ -2767,7 +2826,8 @@ const TAXR=()=>Math.max(0,(S.me.st.prize>200000?.25:S.me.st.prize>20000?.12:0)-(
 const AGENT=()=>[0,.08,.12][STF().agt||0];
 const fameCost=()=>{const m=S.me,inc=m.incEMA||0;return Math.round(Math.min(25000,m.fol*.0008,inc*.12+150)+(LIFE[m.life].c?Math.min(15000,m.fol*.0008,inc*.1):0))};
 const weekCost=()=>fameCost()+Math.round((sponPay()+assetSum('inc'))*(AGENT()+TAXR()))+coachSal()+PHYSIO[S.me.physio].c+CENTERS[S.me.center].c+LIFE[S.me.life].c+assetSum('u')+staffCost()+eqWeek()+relCost();
-function endWeek(){
+// núcleo da semana; quem chama é endWeek(), logo abaixo, que junta as camadas das versões seguintes
+function endWeekCore(){
  if(S.modals.length)return;if(S.me&&!S.ended&&(S.tour||S.busy===S.w))applyPlan(.35,true);const _r0=myRank('pro'),_m0=S.me.money,_w0=S.w;try{hxRec()}catch(e){}try{wmCheck()}catch(e){}try{cmWeek()}catch(e){}try{cnWeek()}catch(e){console.error(e)}try{dashSnap()}catch(e){}try{fatWeek()}catch(e){}try{bkWeek()}catch(e){}if(S.ended)return;try{travWeekEnd(!!S.tour)}catch(e){}
  for(const e of weekEvents(S.w))if(!S.played[e.key]&&S.draws[e.key])simEventAI(e);
  S.pro.forEach(devAI);S.jr.forEach(devAI);
@@ -2801,7 +2861,183 @@ function endWeek(){
  if(!QUIET&&!S.ended&&(!TOAST||String(TOAST).startsWith('📅'))){const r1=myRank('pro'),dm=S.me.money-_m0;const rk=r1&&_r0?(r1<_r0?` · ranking #${r1} (▲${_r0-r1})`:r1>_r0?` · ranking #${r1} (▼${r1-_r0})`:` · ranking #${r1}`):r1?` · ranking #${r1}`:'';TOAST=`📅 Semana ${(S.w%52)+1}${rk} · ${dm>=0?'+':'−'}${money(Math.abs(dm))}`;setTimeout(()=>{TOAST=null;const el=document.getElementById('toast');if(el)el.remove()},2600)}
  allocWeek();save();if(!QUIET)render();
 }
+// endWeek: fecha a semana. Junta, em um lugar só, as 31 camadas que as versões 5.2 a 8.3 tinham empilhado
+// em volta do núcleo (endWeekCore). A ordem é exatamente a da pilha antiga: primeiro a parte "antes" das
+// camadas mais novas até as mais antigas, depois o núcleo, depois a parte "depois" das mais antigas até as
+// mais novas. Os números entre colchetes são os módulos de src/js de onde cada camada veio.
+// Uma camada marcada "só se ..." era pulada inteira (antes e depois) quando a condição não valia na entrada.
+function endWeek(){
+ // ---------- antes ----------
+ // [1450] recordes de ranking e vitórias marcantes
+ try{if(S&&S.me&&!S.ended&&!S.modals.length){bcRkRec();bcBigWinNews()}}catch(e){console.error(e)}
+ // [1430] ranking de duplas
+ try{if(S&&!S.ended&&!(S.modals&&S.modals.length))bcDblWeek()}catch(e){console.error(e)}
+ // [1390] lesões dos outros jogadores: só se não há janela pendente
+ const on1390=!S.modals.length;let w1390,pl1390;
+ if(on1390){w1390=S.w;pl1390=new Set();try{for(const k in S.draws)for(const id of S.draws[k]||[])pl1390.add(id)}catch(e){}}
+ // [1380b] livro-caixa: só no modo atleta, sem janela pendente e com a carreira em andamento
+ const m1380=S.me,on1380b=!(!m1380||S.modals.length||S.cm||S.ended);let w1380b,fx1380=null,nt1380;
+ if(on1380b){const m=m1380;w1380b=S.w;
+  try{const ag=AGENT()+TAXR(),sp=sponPay(),as=assetSum('inc');fx1380={inc:{'Federação':fedSupport(),'Patrocínios':sp,'Bens e aluguéis':as,'Marca própria':brandInc()},exp:{'Fama e imagem':fameCost(),'Impostos e comissões':Math.round((sp+as)*ag),'Treinador':coachSal(),'Fisioterapia':PHYSIO[m.physio].c,'Academia':CENTERS[m.center].c,'Estilo de vida':LIFE[m.life].c,'Manutenção de bens':assetSum('u'),'Equipe':staffCost(),'Cordas':eqWeek(),'Família e moradia':relCost()}}}catch(e){fx1380=null}
+  nt1380=(m.st.titles||[]).length}
+ // [1380a] patrocínios por categoria
+ const go1380a=!S.modals.length,w1380a=S.w;
+ // [1340] aposentados / [1270] equipe técnica / [1260b] capitão da seleção
+ const w1340=S&&S.w;
+ const w1270=S.w;
+ const w1260=S.w,wk1260=S.w%52;
+ // [1260a] Jogos Pan-Americanos
+ try{if(!S.modals.length&&!S.tour&&bcPanOk())S.pan={y:year(),done:1}}catch(e){}
+ // [1240] técnico rival / [1210] níveis de técnico
+ const w1240=S&&S.w;
+ const w1210=S&&S.w;
+ // [1120] diário das semanas (torneio, campanha boa ou treino)
+ try{if(S&&S.me){const k=S.tour?((S.tour.br&&S.tour.br.length<=2)||(S.results[0]&&S.results[0].w0===S.w&&/Campeão|Final|Semifinal/.test(S.results[0].r))?'deep':'tour'):(S._wk||'train');S.me.wlog=S.me.wlog||{};S.me.wlog[S.w]=k;for(const w in S.me.wlog)if(+w<S.w-10)delete S.me.wlog[w];S._wk=null}}catch(e){}
+ // [1040] histórico de rivais
+ try{if(S&&S.me){S.rivLog=S.rivLog||[];if(S._rvPrev!=null&&S._rvPrev!==S.rival){const p=IDX.get(S._rvPrev);if(p){const [w,l]=h2h(p.id);if(w+l>0&&!S.rivLog.some(x=>x.id===p.id))S.rivLog.unshift({id:p.id,n:p.n,c:p.c,w,l,to:year()})}}S._rvPrev=S.rival}}catch(e){}
+ // [1010] ranking das últimas semanas e semana de cada resultado
+ try{if(S&&S.me){const m=S.me;m.rkw=m.rkw||{};m.rkw[S.w]=myRank('pro')||null;for(const r of S.results.slice(0,3))if(r.w0==null&&r.y===year())r.w0=S.w;for(const k in m.rkw)if(+k<S.w-8)delete m.rkw[k]}}catch(e){}
+ // [0890] duplas jogáveis: termina a partida de duplas aberta
+ if(V5DB){if(!V5DB.out)v5DbSimAll();V5DB=null;V5DBA=null;v5DbShow()}
+ // [0840] zero no ranking por faltar a torneio obrigatório
+ try{const m=S.me;if(m&&!S.ended&&isPro()&&typeof v5Commit==='function'&&v5Commit()&&S._zw!==S.w&&S._pw!==S.w&&!(m.injury>0)&&S.busy!==S.w){const md=weekEvents(S.w).find(e=>v5Mand(e)&&e.tier!=='GS');if(md){S._zw=S.w;(m.ptsPro=m.ptsPro||[]).push([S.w,0,v5PK(md)]);news(`Zero no ranking: faltar ao ${md.name} conta como um resultado de 0 ponto pelos próximos 12 meses.`)}}}catch(e){}
+ // [0790] álbum / [0770] renda mínima / [0740] caminhos aos 17-18 / [0720] economia
+ const go0790=!S.modals.length;
+ try{if(S.me&&S.me.v5py==null)S.me.v5py=S.me.st.prize||0}catch(e){}
+ const go0740=!S.modals.length;
+ const go0720=!S.modals.length;
+ // [0710] jogar com dor: só se não há janela pendente
+ const on0710=!S.modals.length;
+ if(on0710){const m=S.me;try{if(m&&m.pain&&m.pain.w===S.w&&!(m.injury>0)&&R()<.25){S._painInj=1}}catch(e){}}
+ // [0700] multa por faltar a torneio obrigatório e ranking protegido: só se não há janela pendente
+ if(!S.modals.length){try{const m=S.me;if(m&&!S.ended&&isPro()&&v5Commit()&&S._pw!==S.w&&!(m.injury>0)&&S.busy!==S.w){const md=weekEvents(S.w).find(e=>v5Mand(e)&&e.tier!=='GS');if(md){m.money-=V5FINE;news(`Multa de ${money(V5FINE)}: ${G('jogadores','jogadoras')} do top 30 são obrigados a jogar o ${md.name}.`)}}}catch(e){}try{v5ProtTick()}catch(e){}}
+
+ // ---------- núcleo ----------
+ endWeekCore();
+
+ // ---------- depois ----------
+ // [0710] lesão por jogar com dor e risco extra com a idade
+ if(on0710){try{if(S._painInj){S._painInj=0;if(!(S.me.injury>0))injure(2,5)}if(S.me&&S.me.pain&&S.me.pain.w<S.w)S.me.pain=null;
+  // risco extra com a idade nas semanas de torneio
+  if(S.me&&!S.ended&&S._pw===S.w-1&&meAgeF()>=30&&!(S.me.injury>0)&&R()<.004*(meAgeF()-29))injure(1,4);v5InjTick()}catch(e){console.error(e)}}
+ // [0720] patrocínios / [0740] caminhos / [0790] álbum
+ if(go0720)try{v5SponWeek()}catch(e){console.error(e)}
+ if(go0740)try{v5PathWeek();v5PathModal()}catch(e){console.error(e)}
+ if(go0790)try{v5AlbScan()}catch(e){}
+ // [1050] conversa de meio de temporada (semana 26) e aviso das metas (semana 40)
+ try{const wk=S.w%52;if(S.goals&&!S.ended){S.v5gc=S.v5gc||{};const key=year()+'-'+wk;
+  if(wk===26&&!S.v5gc[key]){S.v5gc[key]=1;const c=myCoach(),who=c?esc(c.n):'Sua equipe';const P=S.goals.map(g=>({g,pr:goalProg(g)}));const ok=P.filter(x=>x.pr.ok).length,gR=P.find(x=>x.g.k==='rank');
+   const html=`<p class="small mut" style="margin:0 0 8px">${who} chamou você para conversar sobre a temporada.</p>${P.map(x=>`<div class="small" style="margin:4px 0">${x.pr.ok?'✅':'⏳'} ${esc(x.g.t)} <span class="mut">(${x.pr.txt})</span></div>`).join('')}<p class="small" style="margin:10px 0 0">${ok>=2?'"Metade do ano e estamos no caminho. Não é hora de relaxar."':gR&&!gR.pr.ok&&gR.pr.p<.6?'"A meta de ranking ficou longe. Ou a gente aperta o treino, ou ajusta o alvo."':'"Dá para chegar lá, mas o segundo semestre precisa ser melhor."'}</p>`;
+   const cost=Math.max(3000,Math.round((S.me.money||0)*.04/500)*500);
+   S.modals.push({k:'Conversa de meio de temporada',e:'🎯',ti:'Conversa de meio de temporada',q:'',html,o:[
+    {l:'Manter o plano',t:'Seguir como está. Confiança se a fase é boa.',fx:{v5g:'keep',conf:ok>=2?4:0}},
+    {l:`Bloco de treino focado (${money(cost)})`,t:'8 semanas de treino mais eficiente.',fx:{v5g:'focus',cost}},
+    ...(gR&&!gR.pr.ok&&!gR.g.low?[{l:'Ajustar a meta de ranking',t:'Alvo mais realista, recompensa menor.',fx:{v5g:'lower'}}]:[])]})}
+  if(wk===40&&!S.v5gc[key]){S.v5gc[key]=1;const P=S.goals.map(g=>({g,pr:goalProg(g)})).filter(x=>!x.pr.ok);if(P.length)news(`🎯 Faltam 12 semanas. Metas em aberto: ${P.map(x=>x.g.t.toLowerCase()).join('; ')}.`);else news('🎯 Todas as metas do ano já estão cumpridas. O resto da temporada é bônus.')}}}catch(e){console.error(e)}
+ // [1170] caixa sempre em número inteiro
+ try{if(S&&S.me&&Number.isFinite(S.me.money))S.me.money=Math.round(S.me.money)}catch(e){}
+ // [1180] todo atleta tem técnico
+ bcEnsureCo();
+ try{if(S&&S.coaches&&S.w%4===0){for(const p of S.pro.concat(S.jr)){if(p.co&&COI.get(p.co))continue;const c=mkCoach(1);c.club=1;c.sal=0;c.c=p.c;S.coaches.push(c);COI.set(c.id,c);p.co=c.id}}}catch(e){}
+ // [1190] modo treinador: experiência e pontos de habilidade do técnico
+ try{if(bcV2()){const c=S.cm,m=S.me;const dw=Math.max(0,m.st.w-(c.lw??m.st.w)),tt=m.st.titles.length+m.st.jrTitles.length,dt=Math.max(0,tt-(c.lt2??tt));c.lw=m.st.w;c.lt2=tt;c.xp=(c.xp||0)+dw*2+dt*15;
+  while(c.xp>=40){c.xp-=40;c.pts=(c.pts||0)+1;news('📈 Você ganhou um ponto de habilidade de técnico.')}
+  if(c.boostId){const q=IDX.get(c.boostId);if(q)q.r-=1.5;c.boostId=null}c.box='me';if(!['sim','fast'].includes(m.pmode))m.pmode='sim'}}catch(e){}
+ // [1200] prêmios do técnico
+ try{if(bcV2())bcMsCheck()}catch(e){console.error(e)}
+ // [1210] níveis de técnico / [1240] técnico rival / [1250] primeiros passos
+ try{if(S&&S.me&&!S.ended&&S.w!==w1210)bcLvWeek()}catch(e){console.error(e)}
+ try{if(S&&S.w!==w1240)bcRivWeek()}catch(e){console.error(e)}
+ try{bcObTick()}catch(e){}
+ // [1260b] seleção: convocação e capitão
+ try{if(S.w!==w1260&&bcV2()&&!S.ended){bcCapQual(wk1260);bcCapClose(wk1260);bcCapInvite()}}catch(e){console.error(e)}
+ // [1270] modo treinador: custo da equipe técnica e olheiro
+ try{if(S.w!==w1270&&bcV2()&&!S.ended){const c=S.cm,s=bcSt(),cost=bcStCost();if(cost){c.wallet-=cost;if(c.wallet<0){const k=Object.keys(BCSTF).filter(k=>s[k]).sort((a,b)=>BCSTF[b].c[s[b]]-BCSTF[a].c[s[a]])[0];if(k){s[k]=0;news(`💸 Sem dinheiro na conta: o ${BCSTF[k].n.toLowerCase()} deixou a equipe.`)}}}
+  if(s.fis)S.me.energy=clamp(S.me.energy+s.fis,0,100);bcScWeek()}}catch(e){console.error(e)}
+ // [1290] janela pendente sempre aparece
+ bcShowPending();
+ // [1340] aposentados
+ if(S&&S.w!==w1340)bcBkWeek();
+ // [1380a] patrocínios por categoria
+ if(go1380a&&S.w!==w1380a)try{bcSpWeek()}catch(e){console.error(e)}
+ // [1380b] livro-caixa da semana
+ if(on1380b){const m=m1380,w0=w1380b,fx=fx1380,nt0=nt1380;
+ try{if(S.w!==w0&&fx){const L=bcLed();for(const[k,v]of Object.entries(fx.inc))if(v)L.cur[k]=(L.cur[k]||0)+v;for(const[k,v]of Object.entries(fx.exp))if(v)L.cur[k]=(L.cur[k]||0)-v;
+  const pz=(m.st.prize||0)-(L.lp||0),fe=(m.st.fees||0)-(L.lf||0),fi=(m.st.fines||0)-(L.lfi||0);L.lp=m.st.prize||0;L.lf=m.st.fees||0;L.lfi=m.st.fines||0;
+  if(pz>0)L.cur['Prêmios']=(L.cur['Prêmios']||0)+pz;if(fe>0)L.cur['Impostos e comissões']=(L.cur['Impostos e comissões']||0)-fe;if(fi>0)L.cur['Multas e rescisões']=(L.cur['Multas e rescisões']||0)-fi;
+  // bônus por título dos patrocinadores
+  const T=(m.st.titles||[]).slice(nt0);let sb=0;for(const t of T){const tr=TIERS[t.tier];if(!tr)continue;(m.spons||[]).forEach(c=>{const s=bcSpOf(c.id);if(s)sb+=Math.round(s.bon*(c.mult||1)*(c.bm||1)*Math.min(1,tr.w/2))})}if(sb)L.cur['Bônus de patrocínio']=(L.cur['Bônus de patrocínio']||0)+sb;
+  // poupança automática: parte dos prêmios vai para o investimento
+  const net=pz-Math.max(0,fe);if(m.autoInv&&net>0){const v=Math.min(Math.round(net*m.autoInv),Math.max(0,Math.floor(m.money)));if(v>=500){m.money-=v;m.inv=(m.inv||0)+v;L.cur.__inv=(L.cur.__inv||0)-v}}
+  let sum=0;for(const[k,v]of Object.entries(L.cur))sum+=v;const res=Math.round((m.money-(L.m0??m.money))-sum);if(Math.abs(res)>=1)L.cur[res>0?'Outras entradas':'Outras saídas']=(L.cur[res>0?'Outras entradas':'Outras saídas']||0)+res;
+  let wi=0,we=0;for(const[k,v]of Object.entries(L.cur)){if(k==='__inv'){L.inv=(L.inv||0)-v;continue}if(v>0){L.inc[k]=(L.inc[k]||0)+v;wi+=v}else{L.exp[k]=(L.exp[k]||0)-v;we-=v}}
+  L.wk.push({w:w0,i:Math.round(wi),e:Math.round(we)});if(L.wk.length>26)L.wk.splice(0,L.wk.length-26);L.cur={};L.m0=m.money}}catch(e){console.error(e)}}
+ // [1390] lesões dos outros jogadores
+ if(on1390){try{if(S.w!==w1390)bcInjWeek(pl1390)}catch(e){console.error(e)}}
+ // [1410] família cobre o caixa negativo de quem tem menos de 18 anos
+ try{const m=S.me;if(m&&!S.ended&&meAge()<18&&m.money<0){const y=year();if(!m.famY||m.famY.y!==y)m.famY={y,v:0};const c=Math.min(-m.money,30000-m.famY.v);
+  if(c>0){m.money+=c;m.famY.v+=c;try{bcLedAdd('Apoio da família',c)}catch(e){}if(!m.famY.n){m.famY.n=1;news(`👨‍👩‍👧 Sua família cobriu ${money(c)} das despesas da temporada. O limite é de ${money(30000)} por ano: escolha bem os torneios.`)}}}}catch(e){}
+ // [1450] rival de geração, renda extra, bolsa da federação e semanas no vermelho
+ try{if(S&&S.me&&!S.ended&&!bcV2()){if(S.genR===undefined)bcGenPick();bcGenWeek();bcIclOffer();const f=S.fedB;if(f&&f.p2&&S.w>=f.p2.w){S.me.money+=f.p2.v;try{bcLedAdd(L3('Bolsa da federação','Federation grant','Beca de la federación'),f.p2.v)}catch(e){}news(L3(`🏛️ Segunda parcela da bolsa: +${money(f.p2.v)}.`,`🏛️ Second grant installment: +${money(f.p2.v)}.`,`🏛️ Segunda cuota de la beca: +${money(f.p2.v)}.`));f.p2=null}
+   const m=S.me;if(m.money<0)m.st.negW=(m.st.negW||0)+1;else if(m.st.negW>=4&&m.money>=10000&&!m.st.debtOut){m.st.debtOut=S.w}}}catch(e){console.error(e)}
+ // [1470] momentos da carreira (ilustrações)
+ try{if(S&&S.me&&!S.ended)bcMomWeek()}catch(e){console.error(e)}
+}
+// newYear: vira a temporada. Junta, em um lugar só, as 13 camadas que as versões 4.2 a 8.1 tinham empilhado
+// em volta do núcleo (newYearCore). A ordem é a da pilha antiga; os números entre colchetes são os módulos
+// de src/js de onde cada camada veio.
 function newYear(){
+ // ---------- antes ----------
+ // [1440] duplas que se separam e novas duplas
+ try{if(S&&S.dteams&&S.dblSim){const L=S.dteams.slice(),byP=L.slice().sort((a,b)=>bcTeamP(b)-bcTeamP(a)),byR=L.slice().sort((a,b)=>bcTeamR(b)-bcTeamR(a));
+   for(const t of L){const rp=byP.indexOf(t),rr=byR.indexOf(t),ch=(S.dchem||{})[bcDKey(t)]||0;let pr=.12;if(rp-rr>20)pr=.45;if(ch>60)pr*=.5;
+    const a=IDX.get(t[0]),b=IDX.get(t[1]);if(a&&b&&Math.abs(bcDblR(a)-bcDblR(b))>8)pr+=.2;if(R()<pr)bcDblSplit(t,'para a nova temporada')}
+   const before=new Set(S.dteams.map(bcDKey));bcDblPair();const nw=S.dteams.filter(t=>!before.has(bcDKey(t))&&t.every(id=>((RK.dbl||{})[id]||999)<=60)).sort((a,b)=>bcTeamP(b)-bcTeamP(a));for(const t of nw.slice(0,2)){const a=IDX.get(t[0]),b=IDX.get(t[1]);if(a&&b)news(`🤝 Nova dupla para a temporada: ${flag(a.c)} ${a.n} e ${flag(b.c)} ${b.n}.`)}}}catch(e){console.error(e)}
+ // [1400c] bônus de fim de temporada do top 12
+ try{const m=S.me;if(m&&!S.ended&&isPro()){const r=myRank('pro');const y0=S.w-52;
+  const miss=(m.ptsPro||[]).filter(e=>e[0]>=y0&&e[0]<S.w&&e[1]===0&&e[2]!=='G').length;
+  if(r&&r<=12){const base=BCBONUS[r-1]*(CIRC()==='WTA'?.9:1),cut=Math.min(1,.25*miss),v=Math.round(base*(1-cut)/1000)*1000;
+   if(v>0){m.money+=v;m.st.prize=(m.st.prize||0)+v;try{bcLedAdd('Bônus de fim de ano',v)}catch(e){}news(`💰 Bônus de fim de temporada ${CIRC()==='WTA'?'da WTA':'da ATP'} (top 12 com compromisso cumprido): ${money(v)}${miss?` · descontado ${Math.round(cut*100)}% por ${miss} obrigatório(s) perdido(s)`:''}.`)}
+   else news(`Você terminou no top 12, mas perdeu o bônus de fim de temporada por faltar a ${miss} torneios obrigatórios.`)}}}catch(e){console.error(e)}
+ // [1400b] quem está bem no ranking adia a aposentadoria
+ try{if(S&&S.pro)for(const p of S.pro){const a=ageOf(p),r=RK.pro[p.id]||9999;
+  if(a+1>=(p.rt||34)&&r<=100&&(p.rt||34)<40&&R()<(r<=30?.92:r<=60?.85:.7))p.rt=(p.rt||34)+1;
+  else if(a>=29&&r>300&&R()<.22)p.rt=Math.min(p.rt||34,a)}}catch(e){}
+ // [1400a] juvenis fortes viram profissionais antes dos 19 anos
+ let early=[],grads=[];try{if(S&&S.jr){grads=S.jr.filter(p=>ageOf(p)>=19);early=S.jr.filter(p=>{const a=ageOf(p);return a<19&&((a>=18&&p.r>=56)||(a>=17&&p.r>=60)||(a>=16&&p.r>=65))});
+  if(early.length){S.jr=S.jr.filter(p=>!early.includes(p));for(const p of early){p.pts=[];S.pro.push(p)}}}}catch(e){console.error(e)}
+ // [1000] retrospectiva da temporada (dados do ano que termina)
+ let d1000=null;try{if(!QUIET&&!SIMALL&&S&&S.me&&!S.ended)d1000=v5RetroData()}catch(e){}
+ // [0790] carimbo "temporada limpa"
+ try{const m=S.me;if(m&&isPro()&&!(m.cvY>0))v5Unlock('clean');if(m)m.cvY=0}catch(e){}
+ // [0770] renda mínima
+ try{v5BaseYear()}catch(e){console.error(e)}
+
+ // ---------- núcleo ----------
+ newYearCore();
+
+ // ---------- depois ----------
+ // [0540] modo treinador antigo: idade do treinador
+ try{const c=S.cm;if(c&&!S.ended&&!c.fired&&c.born!=null){const a=ageOf(c);if(a>=70){c.fired='cmapos';endCareer('cmapos')}else if(a===69)news(`⏳ ${c.n} completa 69 anos: esta deve ser a última temporada como treinador.`)}}catch(e){console.error(e)}
+ // [0630] nível "rápido": planeja a temporada sozinho
+ try{if(LVL()==='rapido'&&!S.ended&&!Object.keys(S.plan).some(w=>+w>=S.w)){autoPlan('eq',0);TOAST=null}}catch(e){}
+ // [0640] fenômenos, profundidade do circuito e conversa sobre o corpo
+ try{if(!S.ended){if(R()<.45)spawnPhenom();try{computeRanks();depthKeep()}catch(e){}bodyAsk()}}catch(e){console.error(e)}
+ // [0800] ranking online
+ try{v5OnSync(true)}catch(e){}
+ // [1000] abre a retrospectiva
+ if(d1000&&(d1000.w+d1000.l)>0){V5RT={d:d1000,i:0};setTimeout(v5RtShow,400)}
+ // [1060] carreira rápida
+ try{if(v5Quick()&&!S.ended){const done=year()-S.quick.y0;if(done>=S.quick.n){endCareer(`Fim da carreira rápida: ${S.quick.n} temporadas.`)}else{try{autoPlan('eq')}catch(e){}news(`⏱️ Carreira rápida: temporada ${done+1} de ${S.quick.n}.`)}}}catch(e){console.error(e)}
+ // [1400a] nível do circuito estável e pontos dos novos profissionais
+ try{// nível do circuito estável ao longo dos anos (sem inflação de rating)
+  const rs=S.pro.map(p=>p.r).sort((a,b)=>b-a);if(rs.length>=100){const d=clamp(75-rs[99],-3,3)*.7;if(Math.abs(d)>.05){for(const p of S.pro.concat(S.jr)){p.r+=d;if(p.pot!=null)p.pot=Math.min(97,p.pot+d)}}}}catch(e){}
+ try{for(const p of early.concat(grads))if(S.pro.includes(p)&&!(p.pts&&p.pts.length))bcSeedPts(p);if(early.length>2){const b=early.sort((a,b)=>b.r-a.r)[0];news(`🌱 ${early.length} juvenis viraram profissionais antes dos 19 anos, entre eles ${flag(b.c)} ${b.n} (${ageOf(b)} anos).`)}}catch(e){console.error(e)}
+ // [1430] pontos de duplas antigos
+ try{for(const p of S.pro)if(p.dpts)p.dpts=p.dpts.filter(e=>e[0]>S.w-60)}catch(e){}
+}
+// núcleo; quem chama é a função de cima, que junta as camadas das versões seguintes
+function newYearCore(){
  const grads=S.jr.filter(p=>ageOf(p)>=19);S.jr=S.jr.filter(p=>ageOf(p)<19);
  grads.sort((a,b)=>b.r-a.r).forEach((p,i)=>{if(i<55||p.r>=44){p.pts=[];S.pro.push(p)}});
  const rkOld={...RK.pro};
@@ -3906,7 +4142,7 @@ ACH.push(
 Object.assign(RARE,{bigw:1,kingw:2,homet:1,world:1,miles:2,rainw:1,press:1,rev:2,bagel:0,tb3:2,cb:1,stk10:1,hero:2,retro:0,share:0,board:0,cm1:1,cmteam:2,cmy:2,cmback:1,cmacad:2,cmpt:2});
 
 // =============== v4.2: ganchos ===============
-{const _af=applyFx;applyFx=function(fx){_af(fx);if(!fx)return;try{if(fx.cmPup!=null)cmAddPup(fx.cmPup);if(fx.cmNew!=null)cmTake(fx.cmNew);if(fx.cmQuit)cmQuit(fx.cmQuit);if(fx.retro!=null)setTimeout(()=>retroOpen(fx.retro),0)}catch(e){console.error(e)}}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _ft=fxText;fxText=function(fx){let t=_ft(fx);if(fx&&fx.cmT&&Math.abs(fx.cmT)>1)t+=(t?' · ':'')+`${fx.cmT>0?'+':''}${fx.cmT} confiança no treinador`;return t}}
 {const _cw=cmWeek;cmWeek=function(){_cw();try{if(S.cm&&!S.ended)cmPupWeek()}catch(e){console.error(e)}}}
 {const _cc=cmCard;cmCard=function(){return _cc()+cmTeamCard()}}
@@ -3916,7 +4152,7 @@ Object.assign(RARE,{bigw:1,kingw:2,homet:1,world:1,miles:2,rainw:1,press:1,rev:2
  if(win){(c.awards=c.awards||[]).push(y);c.wallet+=25000;hl(`🏅 Treinador do Ano ${y}: ${c.n}`);news(`🏅 ${c.n} é eleit${G('o','a')} Treinador do Ano ${y}! Prêmio de ${money(25000)}.`);addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:`🏅 Treinador do Ano ${y}: ${c.n}, o nome por trás da temporada de ${S.me.name}.`,k:'md'})}
  h+=`<div class="small ${win?'win':''}">🧑‍🏫 Treinador do ano: ${win?'<b>você!</b>':flag(oth.c)+' '+esc(oth.n)}</div>`}}catch(e){console.error(e)}return h}}
 {const _ss=seasonSummary;seasonSummary=function(){_ss();try{const sn=retroSnap();const md=S.modals.filter(x=>x.k==='Resumo da temporada').pop();if(md&&sn)md.o.unshift({l:'🎬 Ver a retrospectiva do ano',t:'Seu ano em telas animadas, com card para compartilhar',fx:{retro:sn.y}})}catch(e){console.error(e)}}}
-{const _ny=newYear;newYear=function(){_ny();try{const c=S.cm;if(c&&!S.ended&&!c.fired&&c.born!=null){const a=ageOf(c);if(a>=70){c.fired='cmapos';endCareer('cmapos')}else if(a===69)news(`⏳ ${c.n} completa 69 anos: esta deve ser a última temporada como treinador.`)}}catch(e){console.error(e)}}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 {const _ec=endCareer;endCareer=function(why){_ec(why);try{if(S.cm){S.cm.final=1;cmArchive(S.me);(S.cm.pup||[]).forEach(x=>{try{cmArchPup(x)}catch(e){}});S.cm.pup=[];S.endHtml=(S.endHtml||'')+cmLegacyHtml()}}catch(e){console.error(e)}}}
 {const _ta=tripAdd;tripAdd=function(o){_ta(o);try{const st=S.me.st;st.km=(st.km||0)+(o.km||0);if(!o.home&&o.bi!=null){st.ctry=st.ctry||[];if(!st.ctry.includes(o.bi))st.ctry.push(o.bi)}}catch(e){}}}
 {const _ch=champion;champion=function(ev){try{const m=S.me;if(ev.tier!=='EXH'&&ev.iso===COUNTRIES[m.c][0])m.st.homeT=(m.st.homeT||0)+1}catch(e){}return _ch(ev)}}
@@ -4031,12 +4267,7 @@ Object.assign(RARE,{cnel:1,cnlaw:2,cn3:3,fed90:2,idol:2});
 
 // =============== v4.3: ganchos ===============
 {const _ng=newGame;newGame=function(o){_ng(o);try{S.lvl=o.lvl||'completo';S.me.fed=50;save()}catch(e){}}}
-{const _af=applyFx;applyFx=function(fx){_af(fx);if(!fx)return;try{const m=S.me,c=S.cn=S.cn||{};
- if(fx.cnRun){c.cand={y:year(),plat:fx.cnRun,bon:0};news(`🏛️ ${m.name} lança candidatura ao Conselho de Jogadores, defendendo ${CNPLAT[fx.cnRun]}.`)}
- if(fx.cnCamp&&c.cand){const cd=c.cand;if(fx.cnCamp==='top'){const ok=R()<.25+((m.app??50)-50)/100+((myRank('pro')||999)<=50?.15:0);if(ok){cd.bon+=.14;const p=IDX.get(ORD.pro[ri(0,9)]);news(`🤝 ${p.n} declara apoio a ${m.name} na eleição do Conselho.`)}else{cd.bon-=.04;news('🙅 O top 10 procurado preferiu não apoiar ninguém. A imprensa repercutiu a recusa.')}}
-  if(fx.cnCamp==='deb'){const ok=R()<.35+((m.app??50)-50)/80-(m.behav>60?.15:0);cd.bon+=ok?.1:-.07;news(ok?'🎙️ Você foi bem no debate: muitos colegas gostaram das propostas.':'🎙️ O debate não foi bem: suas respostas viraram piada no vestiário.')}
-  if(fx.cnCamp==='net'){cd.bon+=.03+Math.min(.05,Math.log10(Math.max(10,m.fol))/100);m.fol=Math.round(m.fol*1.02)}}
- if(fx.behav>=4){booSet(4);if(R()<.5)pressCol('provoc')}}catch(e){console.error(e)}}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _fs=fedSupport;fedSupport=function(){return Math.round(_fs()*(.6+.8*((S.me&&S.me.fed)??50)/100))}}
 {const _lc=legCost;legCost=function(a,b){const r=_lc(a,b);if(S&&S.rules&&S.rules.trav&&r.c)r.c=Math.round(r.c*.85/10)*10;return r}}
 {const _aw=award;award=function(id,t,idx){const r=_aw(id,t,idx);try{if(id==='me'&&r&&r.pr>0&&S.rules){const m=S.me;let f=0;if(S.rules.chal&&[TIERS.C175,TIERS.C125,TIERS.C100,TIERS.C75,TIERS.C50,TIERS.M25,TIERS.M15].includes(t))f+=.3;if(S.rules.slam&&t===TIERS.GS){const L=t.pts.length;if(idx>=L-3)f+=.4;else if(idx===0)f-=.1}
@@ -4050,7 +4281,7 @@ Object.assign(RARE,{cnel:1,cnlaw:2,cn3:3,fed90:2,idol:2});
 {const _um=userMatch;userMatch=function(opp,ev,bo5,stage,pre){const res=_um.apply(this,arguments);try{const m=S.me;if(res.win)m.lstk=0;else{m.lstk=(m.lstk||0)+1;if(m.lstk===4)pressCol('slump',{n:4})}}catch(e){}return res}}
 {const _ecr=endCareer;endCareer=function(why){try{const m=S.me;if(m&&m.pens>0&&!m.pensPaid){m.pensPaid=1;m.money+=m.pens*2;news(`💰 O fundo de aposentadoria do Conselho devolveu ${money(m.pens*2)} para você.`)}}catch(e){}return _ecr(why)}}
 {const _as=autoSkip;let busy=false;autoSkip=function(){_as();if(!S||busy||LVL()!=='rapido')return;busy=true;let n=0;try{while(S.modals.length&&['Entrevista','Coletiva de imprensa','Evento'].includes(S.modals[0].k)&&n++<12){const md=S.modals.shift();applyFx(md.o[0].fx||{})}}finally{busy=false}}}
-{const _ny=newYear;newYear=function(){_ny();try{if(LVL()==='rapido'&&!S.ended&&!Object.keys(S.plan).some(w=>+w>=S.w)){autoPlan('eq',0);TOAST=null}}catch(e){}}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 
 // =============== v4.4: balanceamento realista ===============
 let SLC={w:-1,n:0};
@@ -4066,8 +4297,8 @@ Object.assign(RARE,{phenw:1,fare:1});
 {const _ef=eff;eff=function(id,surf,tac,opp){const A=_ef.apply(this,arguments);try{if(A&&id!=='me'&&RK.pro){const r=RK.pro[id];if(r&&r<=10){const x=r<=3?1.3:.8;A.sv+=x;A.rt+=x}}if(A&&id==='me'&&S.me&&!S.ended){const p=fatPen();if(p){A.sv-=p;A.rt-=p}if(S.me.farewell&&S.me.legEnd){A.sv+=.3;A.rt+=.3}}}catch(e){}return A}}
 function depthKeep(){const top=ORD.pro.filter(id=>id!=='me').slice(0,10).map(id=>IDX.get(id)).filter(Boolean);if(top.length<10)return;const avg=top.reduce((s,p)=>s+p.r,0)/top.length;if(avg>=86)return;
  const C=S.pro.filter(p=>ageOf(p)<=24&&p.pot<94).sort((a,b)=>b.pot-a.pot).slice(0,4);C.forEach(p=>{p.pot=Math.min(95,p.pot+2+(86-avg)*.5);p.fit=Math.max(p.fit??.5,.65)})}
-{const _ny=newYear;newYear=function(){_ny();try{if(!S.ended){if(R()<.45)spawnPhenom();try{computeRanks();depthKeep()}catch(e){}bodyAsk()}}catch(e){console.error(e)}}}
-{const _af=applyFx;applyFx=function(fx){_af(fx);if(!fx)return;try{const m=S.me;if(fx.farewell){m.farewell=1;m.legEnd=meAge()+1;m.app=clamp((m.app??50)+5,0,100);m.fol=Math.round(m.fol*1.05);news(`🎻 ${m.name} anuncia que esta será a última temporada da carreira. Começa a turnê de despedida!`);hl('🎻 Anunciou a turnê de despedida');addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:`🎻 ${m.name} ${flag(m.c)} anuncia a última temporada. Cada jogo agora é uma despedida.`,k:'md'})}if(fx.retNow){setTimeout(()=>{try{CONFIRM_RESET=null;endCareer('escolha');save();render()}catch(e){}},0)}}catch(e){console.error(e)}}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _um=userMatch;userMatch=function(opp,ev,bo5,stage,pre){const res=_um.apply(this,arguments);try{const p=IDX.get(opp);if(res.win&&p&&p.phen)S.me.st.phenW=1}catch(e){}return res}}
 
 // QR Code Generator for JavaScript · Copyright (c) 2009 Kazuhiko Arase · MIT License · 'QR Code' é marca registrada da DENSO WAVE
@@ -4085,7 +4316,7 @@ function supportCard(){if(!pixOn())return'';return `<div class="card" id="apoio"
 function bkWeek(){const m=S.me;if(!m||S.ended||S.tour)return;const last=m.bkW;const asked=m.bkAskW;
  const due=(last==null&&asked==null&&S.w>=3)||(last==null&&asked!=null&&S.w-asked>=26)||(last!=null&&S.w-last>=26&&(asked==null||S.w-asked>=26));if(!due)return;m.bkAskW=S.w;
  S.modals.push({k:'Backup',e:'💾',ti:'Proteja a sua carreira',q:'Seu progresso fica salvo só neste aparelho. Se você limpar os dados do navegador, desinstalar o app ou trocar de celular, a carreira se perde. O backup é um arquivo pequeno: guarde no Drive, no WhatsApp ou no e-mail e importe em qualquer aparelho.',o:[{l:'Fazer backup agora',t:'Baixa ou compartilha o arquivo da carreira',fx:{bk:1}},{l:'Lembrar depois',t:'Aviso de novo em alguns meses do jogo',fx:{}}]})}
-{const _af=applyFx;applyFx=function(fx){_af(fx);if(fx&&fx.bk){try{shareSave()}catch(e){try{dlSave()}catch(e2){}}}}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 
 // =============== v4.6: contato, reportar problema e privacidade ===============
 // Preencha para ativar os botões de contato (deixe '' no que não usar).
@@ -4476,7 +4707,7 @@ function v5ProtTick(){const m=S.me;if(!m||S.ended)return;if(m.injury>0){m.injW=(
   if(m.prot&&m.prot.n>0){const r=m.prot.r;if(r<=t.cut)return{ok:1,main:1,prot:1,txt:'Ranking protegido'};if(t.q&&r<=t.q&&!s.ok)return{ok:1,main:0,prot:1,txt:'Qualifying (protegido)'}}}}catch(e){}return s}}
 {const _we=weekEvents;weekEvents=function(w){const L=_we(w);for(const e of L)if(e.w==null)e.w=w;return L}}
 {const _en=enter;enter=function(key){const e=weekEvents(S.w).find(x=>x.key===key),st=e?entryStatus(e):null;_en(key);if(S.tour&&e){S._pw=S.w;if(st&&st.prot&&S.me.prot){S.me.prot.n--;if(S.me.prot.n<=0)S.me.prot=null}}}}
-{const _ew=endWeek;endWeek=function(){if(S.modals.length)return _ew();try{const m=S.me;if(m&&!S.ended&&isPro()&&v5Commit()&&S._pw!==S.w&&!(m.injury>0)&&S.busy!==S.w){const md=weekEvents(S.w).find(e=>v5Mand(e)&&e.tier!=='GS');if(md){m.money-=V5FINE;news(`Multa de ${money(V5FINE)}: ${G('jogadores','jogadoras')} do top 30 são obrigados a jogar o ${md.name}.`)}}}catch(e){}try{v5ProtTick()}catch(e){}return _ew()}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // pauta: avisos
 {const _vp=v5Props;v5Props=function(){const R0=_vp();try{const m=S.me,dr=v5Drop(S.w);const md=isPro()&&v5Commit()?weekEvents(S.w).find(e=>v5Mand(e)&&e.tier!=='GS'):null;
  R0.L.forEach(p=>{if(/^enter\(/.test(p.a)){if(dr)p.tags.push(`<span class="v5t b">${dr} pts do ano passado saem nesta semana</span>`);const k=/enter\('([^']+)'\)/.exec(p.a);const e=k&&weekEvents(S.w).find(x=>x.key===k[1]);if(e&&v5Mand(e)&&v5Commit())p.tags.push('<span class="v5t m">obrigatório no top 30</span>')}
@@ -4514,10 +4745,8 @@ function v5InjTick(){const m=S.me;if(!m||S.ended)return;if(m.injR&&!(m.injury>0)
 {const _pm=playMatch;playMatch=function(pre){const T=S.tour,before=T?T.log.length:0;_pm(pre);try{const m=S.me,T2=S.tour;if(!T2||T2.over||S.modals.length||m.pain&&m.pain.w===S.w)return;const last=T2.log[T2.log.length-1];if(!last||T2.log.length===before||last.c!=='win')return;
   const r=LIVE&&LIVE.res?LIVE.res:null;const long=r?r.sets.length>=3:R()<.3;if(!long)return;const p=.05+.012*Math.max(0,meAgeF()-27)+((m.load||0)>70?.04:0)+(m.energy<35?.03:0);if(R()>=p)return;
   const k=v5InjRegion();m.painK=k;S.modals.push({k:'Atendimento médico',e:'',ti:`Incômodo: ${V5INJ[k][0].toLowerCase()}`,q:`Depois da partida longa, o fisioterapeuta encontrou um incômodo. Dá para seguir no torneio com dor, mas você joga abaixo do normal e pode virar lesão.`,o:[{l:'Jogar com dor',t:'Rende menos e corre risco de lesão',fx:{v5:'dor'}},{l:'Desistir do torneio',t:'W.O. na próxima rodada, sem risco',fx:{v5:'wo'}}]})}catch(e){console.error(e)}}}
-{const _ap=applyFx;applyFx=function(fx){_ap(fx);try{if(fx&&fx.v5==='dor'){S.me.pain={w:S.w,k:S.me.painK}}if(fx&&fx.v5==='wo'&&S.tour&&!S.tour.over){S.tour.log.push({c:'loss',t:'Desistência por lesão (W.O.)'});finishTour('Desistência (lesão)',null)}}catch(e){console.error(e)}}}
-{const _ew3=endWeek;endWeek=function(){if(S.modals.length)return _ew3();const m=S.me;try{if(m&&m.pain&&m.pain.w===S.w&&!(m.injury>0)&&R()<.25){S._painInj=1}}catch(e){}const r=_ew3();try{if(S._painInj){S._painInj=0;if(!(S.me.injury>0))injure(2,5)}if(S.me&&S.me.pain&&S.me.pain.w<S.w)S.me.pain=null;
- // risco extra com a idade nas semanas de torneio
- if(S.me&&!S.ended&&S._pw===S.w-1&&meAgeF()>=30&&!(S.me.injury>0)&&R()<.004*(meAgeF()-29))injure(1,4);v5InjTick()}catch(e){console.error(e)}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // histórico médico na aba Carreira
 {const _pv2=profileView;profileView=function(){let s=_pv2();try{const m=S.me,H=m.injH||[];if(PROFTAB==='stats'&&H.length)s+=`<div class="card"><h3>Histórico médico</h3>${m.injFx?`<p class="small" style="color:var(--gold);margin:0 0 8px">Voltando de ${V5INJ[m.injFx.k][0].toLowerCase()}: ${ATTR.find(x=>x[0]===m.injFx.a)[1].toLowerCase()} ${m.injFx.d} até ${wkDate(m.injFx.until)}.</p>`:''}${H.map(h=>`<div class="v5ch"><span class="v5chy">${h.y}</span><span><b>${V5INJ[h.k][0]}</b><small>${h.w} semana${h.w>1?'s':''} fora</small></span></div>`).join('')}</div>`}catch(e){}return s}}
 
@@ -4533,7 +4762,7 @@ function v5SponWeek(){const m=S.me;if(!m||S.ended||!isPro()||!(m.spons||[]).leng
  for(const lv of [100,50,20,10,1]){if(r<=lv&&m.v5hi>lv){const b=Math.round(sponPay()*(lv===1?20:lv===10?12:lv===20?8:lv===50?6:4));m.money+=b;news(`Bônus de patrocínio: entrar no top ${lv===1?'1 (número 1 do mundo!)':lv} rendeu ${money(b)} dos seus patrocinadores.`);break}}
  m.v5hi=Math.min(m.v5hi,r);
  (m.spons||[]).forEach(c=>{const sp=SPONSORS.find(x=>x.id===c.id);if(!sp||!sp.req||!sp.req.pro)return;const bad=r>sp.req.pro*2;if(bad&&(c.pm||1)>=1){c.pm=.7;news(`${sp.n} cortou 30% do contrato: o seu ranking caiu muito abaixo do combinado (top ${sp.req.pro}).`)}else if(!bad&&c.pm&&c.pm<1&&r<=sp.req.pro){c.pm=1;news(`${sp.n} restabeleceu o valor integral do contrato.`)}})}
-{const _ew4=endWeek;endWeek=function(){const go=!S.modals.length;const r=_ew4();if(go)try{v5SponWeek()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 
 // =============== v5.2 · 5) circuito vivo ===============
 const V5PS=[['Showman','Adora a torcida e as câmeras.'],['Frio','Não demonstra emoção em quadra.'],['Temperamental','Discute com o árbitro e quebra raquete.'],['Guerreiro','Nunca dá um ponto como perdido.'],['Discreto','Fala pouco e evita a imprensa.'],['Polêmico','Provoca rivais nas entrevistas.'],['Perfeccionista','Treina mais que todo mundo.']];
@@ -4556,8 +4785,7 @@ const v5Fed=()=>{const f=S.me&&S.me.fedProg;return f&&S.w<f.end?f:null};
 function v5PathModal(){const md=S.modals.find(x=>x.k==='Carreira'&&x.ti==='Hora de virar profissional?'&&!x.v5);if(!md)return;md.v5=1;
  md.o.push({l:'Universidade nos EUA (2 anos)',t:'Bolsa integral e treino forte, sem prêmios. Só circuito profissional nas férias de verão.',fx:{v5:'college'}},{l:'Programa da federação (2 anos)',t:'Ajuda de custo semanal e CT pago, mas convocações obrigatórias.',fx:{v5:'fedprog'}});
  md.q+=' Também dá para ir para uma universidade americana ou entrar no programa de desenvolvimento da federação.'}
-{const _ap2=applyFx;applyFx=function(fx){_ap2(fx);try{const m=S.me;if(fx&&fx.v5==='college'){const u=pick(V5UNI);m.college={uni:u,start:S.w,end:S.w+104,ncaa:0};m.proAsk=1;news(`Você aceitou a bolsa na ${u}. Dois anos de tênis universitário pela frente.`)}
- if(fx&&fx.v5==='fedprog'){m.fedProg={start:S.w,end:S.w+104};m.pro=true;news(`Você entrou no programa de desenvolvimento da federação: ajuda de custo e CT pagos por dois anos.`)}}catch(e){console.error(e)}}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _es2=entryStatus;entryStatus=function(ev){const s=_es2(ev);try{const c=v5Col(),t=TIERS[ev.tier];if(c&&t.cat==='pro'){const wk=(ev.w!=null?ev.w:S.w)%52;if(wk<21||wk>34)return{ok:0,txt:'Temporada universitária'}}}catch(e){}return s}}
 function v5PathWeek(){const m=S.me;if(!m||S.ended)return;const c=v5Col(),f=v5Fed();
  if(c){const wk=S.w%52;if(wk<21||wk>34){ATTR.forEach(([k])=>{if(k!=='me')m.attrs[k]=Math.min(m.pot||95,m.attrs[k]+.045)});m.attrs.me=Math.min(95,m.attrs.me+.03);m.money+=Math.round(weekCost()*.8)}
@@ -4565,7 +4793,7 @@ function v5PathWeek(){const m=S.me;if(!m||S.ended)return;const c=v5Col(),f=v5Fed
  if(m.college&&!c&&!m.college.done){m.college.done=1;m.pro=true;news(`Formado na ${m.college.uni}! Agora é tênis profissional em tempo integral.`)}
  if(f){m.money+=800+Math.round((CENTERS[m.center||0]||{c:0}).c*.8)}
  if(m.fedProg&&!f&&!m.fedProg.done){m.fedProg.done=1;news('O programa da federação terminou. A partir de agora, os custos são todos seus.')}}
-{const _ew5=endWeek;endWeek=function(){const go=!S.modals.length;const r=_ew5();if(go)try{v5PathWeek();v5PathModal()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _vs2=v5Season;v5Season=function(){let s=_vs2();try{const c=v5Col(),f=v5Fed();if(c||f){const b=c?`<div class="v5next" style="margin-top:12px">${esc(c.uni)} · universitário até ${wkDate(c.end)} ${year0(c.end)}. Circuito profissional só nas férias (semanas 22 a 35).${c.ncaa?` Títulos NCAA: ${c.ncaa}.`:''}</div>`:`<div class="v5next" style="margin-top:12px">Programa da federação até ${wkDate(f.end)} ${year0(f.end)}: US$ 800/sem e 80% do CT pagos.</div>`;s=s.replace(/<\/section>$/,b+'</section>')}}catch(e){}return s}}
 
 // =============== v5.2 · 7) regras de quadra ===============
@@ -4606,8 +4834,8 @@ function v5CFicha(c){const bot=S.pro.find(p=>p.co===c.id),sc=['#6b5a3a','#2a2218
 const v5Floor=r=>!r?0:r<=100?300000:r<=175?200000:r<=250?100000:0;
 function v5BaseYear(){const m=S.me;if(!m||S.ended||!isPro())return;const r=myRank('pro'),earned=(m.st.prize||0)-(m.v5py??(m.st.prize||0)),fl=v5Floor(r);m.v5py=m.st.prize||0;
  if(fl&&earned<fl){const pay=Math.round(fl-earned);m.money+=pay;news(`Renda mínima do circuito: você terminou o ano em #${r} e ganhou ${money(earned)} em prêmios. O circuito completou ${money(pay)} até o piso de ${money(fl)}.`)}}
-{const _ny=newYear;newYear=function(){try{v5BaseYear()}catch(e){console.error(e)}return _ny()}}
-{const _ew6=endWeek;endWeek=function(){try{if(S.me&&S.me.v5py==null)S.me.v5py=S.me.st.prize||0}catch(e){}return _ew6()}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // dificuldade Realista mais dura desde o início; pressão nas fases finais de Grand Slam
 {const _ef4=eff;eff=function(id,surf,t,o){const r=_ef4(id,surf,t,o);try{if(id==='me'&&r){if(S.diff==='real'){r.sv-=2.5;r.rt-=2.5}if(S.diff==='facil'){r.sv+=1.5;r.rt+=1.5}
  const T=S.tour;if(T&&!T.q&&T.br&&T.br.length<=8){const e=curEv();if(e&&e.tier==='GS'){const m=S.me,won=(m.st.titles||[]).filter(x=>x.tier==='GS').length,pen=clamp(4.5-1.2*won-((m.attrs.me??60)-60)*.06,0,5);r.sv-=pen;r.rt-=pen}}}}catch(e){}return r}}
@@ -4748,10 +4976,10 @@ function v5AlbScan(){const m=S.me;if(!m||!S.hist)return;m.alb=m.alb||{};for(cons
   const fl=sets[0]&&sets[0].split('-').map(x=>parseInt(x));if(fl&&fl[0]<fl[1])v5Unlock('vir');if(sets.length===5){const s1=sets[0].split('-').map(x=>parseInt(x)),s2=sets[1].split('-').map(x=>parseInt(x));if(s1[0]<s1[1]&&s2[0]<s2[1])v5Unlock('vir2')}}
  v5StampCheck()}
 {const _r7=render0;render0=function(){try{if(S&&S.me&&!MENU)v5AlbScan()}catch(e){console.error(e)}_r7()}}
-{const _ew7=endWeek;endWeek=function(){const go=!S.modals.length;const r=_ew7();if(go)try{v5AlbScan();const m=S.me;if(S.tour==null&&m){}}catch(e){}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // título em casa / superfícies / lucky loser / volta por cima: marca no fim do torneio
 {const _ft=finishTour;finishTour=function(res,pts){const T=S.tour,ev=T?curEv():null,ll=T&&T.ll;const r=_ft(res,pts);try{const m=S.me;if(ll)v5Unlock('ll');if(ev&&res==='Campeão'){const t=(m.st.titles||[])[m.st.titles.length-1];if(t&&ev.iso===COUNTRIES[m.c][0])t.home=1;m.surfT=new Set([...(m.surfT||[]),ev.surf]);if((m.injH||[]).some(h=>h.y===year()&&h.w>=8))v5Unlock('back')}}catch(e){}return r}}
-{const _ny2=newYear;newYear=function(){try{const m=S.me;if(m&&isPro()&&!(m.cvY>0))v5Unlock('clean');if(m)m.cvY=0}catch(e){}return _ny2()}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 {const _um2=userMatch;userMatch=function(...a){const r=_um2(...a);try{if(r&&r.cv&&r.cv.length)S.me.cvY=(S.me.cvY||0)+1}catch(e){}return r}}
 // tela do álbum (aba Carreira > Álbum)
 function v5AlbumView(){const m=S.me,A=m.alb||{},L=Object.entries(A).map(([id,e])=>({id:+id,...e,rr:v5Rar(e.best)})).sort((a,b)=>a.rr-b.rr||a.best-b.best);const got=Object.keys(m.stp||{}).length;
@@ -4791,7 +5019,7 @@ function v5OnView(){const c=v5OnCfg();if(!S.onl){return `<div class="card"><h3>R
  ${err?`<p class="small" style="color:var(--gold)">${err}</p>`:''}${L==null?'<p class="small mut">Carregando…</p>':L.length?L.map((e,i)=>row(e,i,V5ON.tab==='fr')).join(''):`<p class="small mut">${V5ON.tab==='fr'?'Adicione amigos pelo código para comparar carreiras.':'Ninguém no ranking ainda.'}</p>`}
  <p class="xs mut" style="margin-top:10px">Pontos de carreira: 1.000 por Slam, 40 por título, até 1.000 pelo melhor ranking e 1 a cada 2 vitórias.</p><button class="ghost" onclick="v5OnLeave()">Sair do ranking online neste save</button></div>`}
 {const _rv2=rankView;rankView=function(){v5RkOn();if(RKTAB!=='online')return _rv2();return v5Head('Classificação','Rankings','')+rankTabs()+v5OnView()}}
-{const _ny3=newYear;newYear=function(){const r=_ny3();try{v5OnSync(true)}catch(e){}return r}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 
 // =============== v5.6: visual da partida em tempo real (estádio, jogadores HQ, efeitos) ===============
 const V5INK='#140f0b',V5PAP='#F3ECDC';
@@ -5051,7 +5279,7 @@ function v5Count(a){const B=v5Split(a),W=CIRC()==='WTA',d=x=>x.slice().sort((p,q
  const fin=B.F.reduce((s,e)=>s+e[1],0);return{used,out,tot:used.reduce((s,e)=>s+e[1],0)+fin,fin,mand}}
 sumPts=function(a){return v5Count(a).tot};
 // zero obrigatório: top 30 que falta a um Masters/WTA 1000 obrigatório sem lesão
-{const _ew=endWeek;endWeek=function(){try{const m=S.me;if(m&&!S.ended&&isPro()&&typeof v5Commit==='function'&&v5Commit()&&S._zw!==S.w&&S._pw!==S.w&&!(m.injury>0)&&S.busy!==S.w){const md=weekEvents(S.w).find(e=>v5Mand(e)&&e.tier!=='GS');if(md){S._zw=S.w;(m.ptsPro=m.ptsPro||[]).push([S.w,0,v5PK(md)]);news(`Zero no ranking: faltar ao ${md.name} conta como um resultado de 0 ponto pelos próximos 12 meses.`)}}}catch(e){}return _ew()}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // quadro "como seu ranking conta"
 function v5RankBox(){try{if(RKTAB!=='pro'||!isPro())return'';const c=v5Count(S.me.ptsPro),W=CIRC()==='WTA',B=v5Split(S.me.ptsPro);const sm=k=>B[k].reduce((s,e)=>s+e[1],0);
  const gs=sm('G'),ms=c.used.filter(e=>e[2]==='M'||e[2]==='N').reduce((s,e)=>s+e[1],0),ot=c.used.filter(e=>e[2]!=='G'&&e[2]!=='M'&&e[2]!=='N').reduce((s,e)=>s+e[1],0),nO=c.used.filter(e=>e[2]!=='G'&&e[2]!=='M'&&e[2]!=='N').length;
@@ -5280,7 +5508,7 @@ function v5DbSimAll(){const D=V5DB;while(V5DB&&!D.out){const w=R()<v5DbP();const
 function v5DbNext(){V5DB.stage='intro';v5DbShow()}
 function v5DbClose(){V5DB=null;V5DBA=null;v5DbShow();render()}
 // se a semana avançar com as duplas abertas, termina simulando
-{const _ew=endWeek;endWeek=function(){if(V5DB){if(!V5DB.out)v5DbSimAll();V5DB=null;V5DBA=null;v5DbShow()}return _ew()}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // ---------- mini quadra de duplas ----------
 function v5DbPlay(){const D=V5DB;D.stage='play';D.pn=0;D.pw=0;D.pl=0;v5DbShow();v5DbPoint()}
 function v5DbPoint(){const D=V5DB;if(!D)return;V5DBA={phase:'wait',t0:performance.now(),ball:null,me:{x:.45},pa:{x:-.45},o1:{x:-.45},o2:{x:.45},sw:{},txt:'Prepare-se',sub:'',end:null,shots:0};setTimeout(()=>v5DbOppHit(true),650)}
@@ -5646,7 +5874,7 @@ let V5RT=null;
 function v5RetroData(){const m=S.me,s0=S.season||{w0:S.w-51,rp:null,fol:m.fol,prize:0},Y=year();const H=S.hist.filter(h=>h.w>=s0.w0&&h.tier!=='TEAM');
  const W=H.filter(h=>h.win),best=W.slice().sort((a,b)=>(a.or||999)-(b.or||999))[0]||null,ti=S.results.filter(r=>r.y===Y&&r.r==='Campeão');
  return{y:Y,w:W.length,l:H.length-W.length,ti:ti.map(r=>r.n),rp0:s0.rp,rp1:myRank(isPro()?'pro':'jr'),pro:isPro(),best:best&&{n:best.on,r:best.or,s:best.s,e:best.e,c:best.oc},prize:Math.max(0,(m.st.prize||0)-(s0.prize||0)),fol0:s0.fol||0,fol1:m.fol,gs:ti.filter((r,i)=>S.results.find(x=>x.y===Y&&x.n===r.n&&x.tier==='GS')).length}}
-{const _ny=newYear;newYear=function(){let d=null;try{if(!QUIET&&!SIMALL&&S&&S.me&&!S.ended)d=v5RetroData()}catch(e){}const r=_ny.apply(this,arguments);if(d&&(d.w+d.l)>0){V5RT={d,i:0};setTimeout(v5RtShow,400)}return r}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 function v5RtSlides(d){const rk=(a)=>a?'#'+a:'sem ranking',up=d.rp0&&d.rp1?d.rp0-d.rp1:null;
  return[`<span class="v5k a">Retrospectiva</span><h1 class="v5rth">Sua temporada ${d.y}</h1><p>Um ano de quadra. Bora relembrar?</p>`,
   `<span class="v5k a">Ranking</span><div class="v5rtbig"><small>${rk(d.rp0)}</small><b>→ ${rk(d.rp1)}</b></div><p>${up==null?'Seu primeiro ano no ranking.':up>0?`Você subiu ${up} posições.`:up<0?`Você caiu ${-up} posições. Ano que vem é revanche.`:'Você manteve a posição.'}</p>`,
@@ -5699,7 +5927,7 @@ function v5Tie5(ca,cb,log){const A=teamOf(ca),B=teamOf(cb);for(const T of[A,B]){
 {const _sc=specialCard;specialCard=function(){let s='';try{const k=specialToday();if(k!=='q2')s=_sc();if(k==='q2'&&!S.tour&&S.busy!==S.w){const m=S.me;s=`<div class="card" style="border-color:var(--gold)"><div class="mk" style="color:var(--gold)">🇺🇳 Convocação: ${TEAMN()} · Qualificatória 2</div><p class="small" style="margin:6px 0 6px">${COUNTRIES[m.c][1]} venceu em fevereiro e agora joga por uma vaga no Final 8 de novembro. Confronto em melhor de 5 jogos.</p>${lineupHtml(m.c)+dvDblToggle()}<div class="g2" style="margin-top:10px"><button onclick="playSpecial('q2',true)">Jogar</button><button class="sec" onclick="playSpecial('q2',false)">Recusar</button></div></div>`}
  else if(k==='q')s=s.replace('na qualificatória. Não vale pontos de ranking',`na qualificatória (${CIRC()==='WTA'?'abril, vale vaga nas Finais':'fevereiro, primeira de duas fases até o Final 8'}). Confronto em casa ou fora, melhor de 5 jogos. Não vale pontos de ranking`)}catch(e){}return s}}
 // ---------- inscrição: vale o ranking de 3 semanas antes; special exempt ----------
-{const _ew=endWeek;endWeek=function(){try{if(S&&S.me){const m=S.me;m.rkw=m.rkw||{};m.rkw[S.w]=myRank('pro')||null;for(const r of S.results.slice(0,3))if(r.w0==null&&r.y===year())r.w0=S.w;for(const k in m.rkw)if(+k<S.w-8)delete m.rkw[k]}}catch(e){}return _ew()}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 const V5DEAD=3;
 function v5DeadRank(){const m=S.me;const w=S.w-V5DEAD;return m.rkw&&m.rkw[w]!==undefined?m.rkw[w]:undefined}
 {const _es=entryStatus;entryStatus=function(ev){const st=_es(ev);try{const t=TIERS[ev.tier];if(!t||t.cat!=='pro'||!isPro()||['OLY','EXH','FIN','TEAM'].includes(ev.tier)||(ev.w!=null&&ev.w!==S.w))return st;
@@ -5792,7 +6020,7 @@ function v5RailUpd(){let el=document.getElementById('v5rail');const on=S&&!MENU&
  if(!on){if(el)el.remove();return}if(!el){el=document.createElement('aside');el.id='v5rail';el.setAttribute('aria-label','Resumo');document.body.appendChild(el)}
  let h='';try{h=v5RailNext()+v5RailRank()+v5RailRival()+v5RailGoals()}catch(e){console.error(e)}
  el.innerHTML=h+`<div class="v5rkeys"><b>Atalhos</b> <span class="v5kbd">1</span>–<span class="v5kbd">5</span> abas · <span class="v5kbd">Enter</span> confirma · <span class="v5kbd">Esc</span> volta · <span class="v5kbd">?</span> ajuda</div>`}
-{const _r=render;render=function(){_r.apply(this,arguments);try{v5RailUpd()}catch(e){}}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 window.addEventListener('resize',()=>{clearTimeout(window._v5rz);window._v5rz=setTimeout(()=>{try{v5RailUpd()}catch(e){}},150)});
 // atalhos de teclado
 let V5KH=false;
@@ -5825,7 +6053,7 @@ function v5RivalBlock(id,full){const p=IDX.get(id);if(!p)return'';const heat=Mat
  return `<div class="card v5rvb"><div class="row sb"><div class="mk" style="color:#ff8a65">⚔️ Rivalidade${id===S.rival?'':' antiga'}</div>${id===S.rival?`<span class="xs mut">${heat>=70?'🔥 em brasa':heat>=40?'esquentando':'morna'}</span>`:''}</div>
  <p class="small" style="margin:6px 0 10px;line-height:1.45">${v5RvLine(id)}</p>${v5RvCompare(id)}${v5RvTimeline(id,full?20:6)}</div>`}
 // histórico de rivais: arquiva quando o rival muda
-{const _ew=endWeek;endWeek=function(){try{if(S&&S.me){S.rivLog=S.rivLog||[];if(S._rvPrev!=null&&S._rvPrev!==S.rival){const p=IDX.get(S._rvPrev);if(p){const [w,l]=h2h(p.id);if(w+l>0&&!S.rivLog.some(x=>x.id===p.id))S.rivLog.unshift({id:p.id,n:p.n,c:p.c,w,l,to:year()})}}S._rvPrev=S.rival}}catch(e){}return _ew()}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // carta do jogador: história completa do confronto
 {const _pc=pcardView;pcardView=function(){let s=_pc();try{const p=IDX.get(PCARD);if(!p)return s;const M=v5RvMeets(p.id);if(p.id!==S.rival&&M.length<2)return s;const blk=v5RivalBlock(p.id,1);
   const k=s.lastIndexOf('</div></div>');s=k>0?s.slice(0,k)+blk+s.slice(k):s+blk}catch(e){console.error(e)}return s}}
@@ -5843,27 +6071,14 @@ function v5RvHeadline(opp,stage){const p=IDX.get(opp);if(!p)return'';const [w,l]
  return `<div class="card v5rvh"><div class="mk" style="color:#ff8a65">⚔️ Clássico</div><p style="margin:6px 0 0;font-weight:700;line-height:1.4">${H[0]}</p><p class="small mut" style="margin:6px 0 0">${v5RvLine(opp)}</p></div>`}
 {const _vm=v5Match;v5Match=function(){let s=_vm();try{const opp=oppOf();if(opp!==S.rival)return s;const T=S.tour,stage=T&&!T.q?roundName(T.br.length):'';const h=v5RvHeadline(opp,stage);const i=s.indexOf('<div class="v5vss">');s=i>0?s.slice(0,i)+h+s.slice(i):h+s}catch(e){}return s}}
 // depois do jogo contra o rival: manchete no noticiário
-{const _r=render;render=function(){try{if(S&&S.hist&&S.hist[0]){const h=S.hist[0];if(h.rv&&!h.rvN){h.rvN=1;const p=IDX.get(h.o);if(p){const [w,l]=h2h(h.o);const fin=h.rd==='Final';
-  const t=h.win?(fin?`🏆⚔️ ${S.me.name} vence ${p.n} na final de ${h.e} e ${w>l?`abre ${w} a ${l} no confronto`:w===l?`empata o clássico em ${w} a ${l}`:`diminui a diferença para ${w} a ${l}`}.`:w===l?`⚔️ Tudo igual: ${S.me.name} bate ${p.n} e empata o confronto em ${w} a ${l}.`:`⚔️ ${S.me.name} vence ${p.n} em ${h.e} (${h.s}). Confronto: ${w} a ${l}.`)
-   :(fin?`⚔️ ${p.n} vence a final de ${h.e} contra ${S.me.name}. Confronto: ${w} a ${l}.`:`⚔️ ${p.n} leva a melhor em ${h.e} (${h.s}). Confronto: ${w} a ${l}.`);news(t);if(fin)S.heat=clamp((S.heat||0)+8,0,100)}}}}catch(e){}return _r.apply(this,arguments)}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // =============== v5.9: metas da temporada — conversa de meio de ano com o treinador ===============
-{const _af=applyFx;applyFx=function(fx){_af(fx);try{if(fx&&fx.v5g){const m=S.me,g=(S.goals||[]).find(x=>x.k==='rank');
- if(fx.v5g==='focus'){m.money-=fx.cost||0;S.v5gF=S.w+8;news('🎯 Bloco de treino focado nas metas: 8 semanas de treino mais eficiente.')}
- if(fx.v5g==='lower'&&g){g.v=niceN(g.v*1.5);g.t=`Terminar o ano no top ${g.v} do ranking ${g.cat==='pro'?CIRC():'juvenil'}`;g.rew='+3 confiança';g.low=1;m.conf=clamp((m.conf??50)+3,10,95)}
- if(fx.v5g==='keep'){m.conf=clamp((m.conf??50)+(fx.conf||0),10,95)}}}catch(e){}}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 // bloco focado: treino rende mais
 {const _tr=train;train=function(){const r=_tr.apply(this,arguments);try{if(S.v5gF&&S.w<=S.v5gF){const a=S.me.attrs,k=pick(['sv','rt','fi','me']);a[k]=clamp(a[k]+.12,0,99)}}catch(e){}return r}}
 // conversa no meio da temporada (semana 26) e alerta na reta final (semana 40)
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{const wk=S.w%52;if(!S.goals||S.ended)return r;S.v5gc=S.v5gc||{};const key=year()+'-'+wk;
- if(wk===26&&!S.v5gc[key]){S.v5gc[key]=1;const c=myCoach(),who=c?esc(c.n):'Sua equipe';const P=S.goals.map(g=>({g,pr:goalProg(g)}));const ok=P.filter(x=>x.pr.ok).length,gR=P.find(x=>x.g.k==='rank');
-  const html=`<p class="small mut" style="margin:0 0 8px">${who} chamou você para conversar sobre a temporada.</p>${P.map(x=>`<div class="small" style="margin:4px 0">${x.pr.ok?'✅':'⏳'} ${esc(x.g.t)} <span class="mut">(${x.pr.txt})</span></div>`).join('')}<p class="small" style="margin:10px 0 0">${ok>=2?'"Metade do ano e estamos no caminho. Não é hora de relaxar."':gR&&!gR.pr.ok&&gR.pr.p<.6?'"A meta de ranking ficou longe. Ou a gente aperta o treino, ou ajusta o alvo."':'"Dá para chegar lá, mas o segundo semestre precisa ser melhor."'}</p>`;
-  const cost=Math.max(3000,Math.round((S.me.money||0)*.04/500)*500);
-  S.modals.push({k:'Conversa de meio de temporada',e:'🎯',ti:'Conversa de meio de temporada',q:'',html,o:[
-   {l:'Manter o plano',t:'Seguir como está. Confiança se a fase é boa.',fx:{v5g:'keep',conf:ok>=2?4:0}},
-   {l:`Bloco de treino focado (${money(cost)})`,t:'8 semanas de treino mais eficiente.',fx:{v5g:'focus',cost}},
-   ...(gR&&!gR.pr.ok&&!gR.g.low?[{l:'Ajustar a meta de ranking',t:'Alvo mais realista, recompensa menor.',fx:{v5g:'lower'}}]:[])]})}
- if(wk===40&&!S.v5gc[key]){S.v5gc[key]=1;const P=S.goals.map(g=>({g,pr:goalProg(g)})).filter(x=>!x.pr.ok);if(P.length)news(`🎯 Faltam 12 semanas. Metas em aberto: ${P.map(x=>x.g.t.toLowerCase()).join('; ')}.`);else news('🎯 Todas as metas do ano já estão cumpridas. O resto da temporada é bônus.')}}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 
 // =============== v5.9: carreira rápida (5 temporadas, menos interrupções) ===============
 const V5QN=5;
@@ -5873,7 +6088,7 @@ const v5Quick=()=>!!(S&&S.quick);
 {const _pc=pressConf;pressConf=function(){if(v5Quick())return;return _pc.apply(this,arguments)}}
 {const _mu=v5Must;v5Must=function(){const L=_mu();return v5Quick()?L.filter(x=>x.id!=='dm'):L}}
 // planejamento automático a cada ano novo e fim após 5 temporadas
-{const _ny=newYear;newYear=function(){const r=_ny.apply(this,arguments);try{if(v5Quick()&&!S.ended){const done=year()-S.quick.y0;if(done>=S.quick.n){endCareer(`Fim da carreira rápida: ${S.quick.n} temporadas.`)}else{try{autoPlan('eq')}catch(e){}news(`⏱️ Carreira rápida: temporada ${done+1} de ${S.quick.n}.`)}}}catch(e){console.error(e)}return r}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 // indicador no topo da semana
 {const _hv=homeView;homeView=function(){let s=_hv();try{if(v5Quick()&&!S.ended){const n=year()-S.quick.y0+1;s=`<div class="v5qk"><span>⏱️ Carreira rápida</span><b>Temporada ${n} de ${S.quick.n}</b><i style="--p:${Math.round(((n-1)*52+S.w%52)/(S.quick.n*52)*100)}%"></i></div>`+s}}catch(e){}return s}}
 
@@ -6072,7 +6287,7 @@ function v5WiOpt(){return `<button class="opt${v5WiOn()?' on':''}" style="margin
 const V5PKT=['GS','M1000','FIN','OLY'];
 {const _tr=train;train=function(){try{if(S&&!S.tour)S._wk='train'}catch(e){}return _tr.apply(this,arguments)}}
 {const _rs=rest;rest=function(){try{if(S&&!S.tour)S._wk='rest'}catch(e){}return _rs.apply(this,arguments)}}
-{const _ew=endWeek;endWeek=function(){try{if(S&&S.me){const k=S.tour?((S.tour.br&&S.tour.br.length<=2)||(S.results[0]&&S.results[0].w0===S.w&&/Campeão|Final|Semifinal/.test(S.results[0].r))?'deep':'tour'):(S._wk||'train');S.me.wlog=S.me.wlog||{};S.me.wlog[S.w]=k;for(const w in S.me.wlog)if(+w<S.w-10)delete S.me.wlog[w];S._wk=null}}catch(e){}return _ew()}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 function v5Peak(w){const m=S.me,L=m.wlog||{};w=w==null?S.w:w;let pk=60;const last=L[w-1];
  pk+=last==='rest'?16:last==='train'?8:last==='deep'?-10:last==='tour'?-3:0;
  let n=0;for(let k=w-4;k<w;k++)if(L[k]==='tour'||L[k]==='deep')n++;if(n>=3)pk-=(n-2)*12;
@@ -6159,7 +6374,7 @@ function bcDot(el){try{if(!el||el.nodeType!==1||el.closest(BCPX))return;const tx
 function bcDotScan(root){if(!root||root.nodeType!==1)return;const L=root.querySelectorAll('p,small,span,div,li,dd,.small,.xs');for(const el of L){if(el.children.length>3)continue;bcDot(el)}}
 (function(){try{let busy=0;const mo=new MutationObserver(ms=>{if(busy)return;busy=1;try{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType===1){bcDot(n);bcDotScan(n)}})}finally{busy=0}});const go2=()=>mo.observe(document.body,{childList:true,subtree:true});document.body?go2():document.addEventListener('DOMContentLoaded',go2)}catch(e){}})();
 // ---------- depois de cada render ----------
-{const _r=render;render=function(){_r.apply(this,arguments);try{bcCount()}catch(e){}}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // guias abertos só nas primeiras visitas de cada aba
 {const _g2=go;go=function(t){try{OPTS.bcSeen=OPTS.bcSeen||{};OPTS.bcSeen[t]=(OPTS.bcSeen[t]||0)+1;if(OPTS.bcSeen[t]>=3){OPTS.gdOff=OPTS.gdOff||{};if(OPTS.gdOff[t]==null)OPTS.gdOff[t]=true}localStorage.setItem('breakpoint_opts',JSON.stringify(OPTS))}catch(e){}return _g2.apply(this,arguments)}}
 
@@ -6257,7 +6472,7 @@ function bcMenuFix(){try{if(INMENU!==true)return;const box=document.querySelecto
  for(const [key,title,pres] of BCMSEC)sec(key,title,pres.map(take).filter(Boolean));
  sec('mais','Mais',items.splice(0));
  if(mp)box.append(...mp.els);box.append(...tail)}catch(e){console.error(e)}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);bcMenuFix();return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // =============== v6.2 · estilo, mão e personalidade explicados e com efeito real no jogo ===============
 const BCPICK={
@@ -6316,7 +6531,7 @@ function bcPrev(){const F=FORM;if(F.coach)return'';const age=F.leg?(+F.age||31):
 {const _o=v5OppServe;v5OppServe=function(){if(!IM||!IM.E||!V5A)return;return _o.apply(this,arguments)}}
 {const _c=v5ArcCommit;v5ArcCommit=function(){if(!V5A||!V5A.end||!IM||!IM.E)return;return _c.apply(this,arguments)}}
 // caixa sempre em valores inteiros
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{if(S&&S.me&&Number.isFinite(S.me.money))S.me.money=Math.round(S.me.money)}catch(e){}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 
 // =============== v6.3 · todo atleta tem técnico ===============
 BCPICK.co0={t:'Primeiro técnico',o:{
@@ -6339,7 +6554,7 @@ function bcCoUp(){try{const m=S.me,c=myCoach();if(S.cm||!c)return false;if(!(c.c
 // o técnico do clube e a família não renovam contrato nem pedem demissão
 {const _cw=coachWeek;coachWeek=function(){const c=myCoach();if(c&&(c.club||c.fam)){S.me.cUntil=S.w+52;return}return _cw.apply(this,arguments)}}
 // nunca fica sem técnico: ao dispensar, perder o técnico ou ficar sem dinheiro, volta o do clube
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);bcEnsureCo();return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _f=fireCoach;fireCoach=function(){const r=_f.apply(this,arguments);bcEnsureCo();try{save();render()}catch(e){}return r}}
 // todos os atletas do circuito têm técnico (profissionais e juvenis)
 {const _a=assignCoaches;assignCoaches=function(){const r=_a.apply(this,arguments);try{const used=new Set();S.pro.concat(S.jr).forEach(p=>{if(p.co&&COI.get(p.co))used.add(p.co)});
@@ -6347,9 +6562,9 @@ function bcCoUp(){try{const m=S.me,c=myCoach();if(S.cm||!c)return false;if(!(c.c
   const mine=new Set([S.me&&S.me.coachId,S.me&&S.me.clubCo,S.me&&S.me.famCo]);S.coaches=S.coaches.filter(c=>!c.club||used.has(c.id)||mine.has(c.id));COI=new Map();S.coaches.forEach(c=>COI.set(c.id,c));
   for(const p of S.pro.concat(S.jr)){if(p.co&&COI.get(p.co))continue;const c=mkCoach(1);c.club=1;c.sal=0;c.c=p.c;S.coaches.push(c);COI.set(c.id,c);p.co=c.id}}catch(e){}return r}}
 // juvenis que entram no circuito ao longo do jogo também ganham técnico
-{const _ew2=endWeek;endWeek=function(){const r=_ew2.apply(this,arguments);try{if(S&&S.coaches&&S.w%4===0){for(const p of S.pro.concat(S.jr)){if(p.co&&COI.get(p.co))continue;const c=mkCoach(1);c.club=1;c.sal=0;c.c=p.c;S.coaches.push(c);COI.set(c.id,c);p.co=c.id}}}catch(e){}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // saves antigos: garante técnico já na primeira tela
-{const _r=render;render=function(...a){try{if(S&&S.me&&!S.cm&&!S.ended&&S.coaches&&!S.me.coachId&&!MENU)bcEnsureCo()}catch(e){}return _r.apply(this,a)}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // =============== v6.4 · modo treinador novo: você cria o técnico, escolhe o talento na peneira e cuida da equipe ===============
 BCPICK.cori={t:'Sua origem',o:{
@@ -6448,17 +6663,13 @@ function bcTrainMul(k){const c=S.cm;if(!bcV2())return 1;let f=1+.04*(c.sk.dev||0
    if(x.tr<12){news(`🚪 ${x.n} perdeu a confiança no seu trabalho e saiu da equipe.`);cmDrop(x.id)}}}catch(e){}return r}}
 {const _o=cmOffer;cmOffer=function(){try{const c=S.cm;if(bcV2()&&c.dem==='excl'&&S.w<(c.since||0)+52)return}catch(e){}return _o.apply(this,arguments)}}
 // experiência e pontos de habilidade; o box volta para o atleta principal depois da semana
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{if(bcV2()){const c=S.cm,m=S.me;const dw=Math.max(0,m.st.w-(c.lw??m.st.w)),tt=m.st.titles.length+m.st.jrTitles.length,dt=Math.max(0,tt-(c.lt2??tt));c.lw=m.st.w;c.lt2=tt;c.xp=(c.xp||0)+dw*2+dt*15;
-  while(c.xp>=40){c.xp-=40;c.pts=(c.pts||0)+1;news('📈 Você ganhou um ponto de habilidade de técnico.')}
-  if(c.boostId){const q=IDX.get(c.boostId);if(q)q.r-=1.5;c.boostId=null}c.box='me';if(!['sim','fast'].includes(m.pmode))m.pmode='sim'}}catch(e){}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // quem treina é você
 {const _v=v5Who;v5Who=function(kind){if(bcV2()&&kind==='coach')return[S.cm.n.split(' ')[0],'você, técnico'];return _v.apply(this,arguments)}}
 // partidas do box: sem opção de jogar os pontos
 {const _s=v5SetMM;v5SetMM=function(k){if(bcV2()&&k==='play')k='watch';return _s.call(this,k)}}
 // montagem na tela
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(PEN&&(!S||MENU)){const app=document.getElementById('app');if(app)app.innerHTML=bcPenView();return v}bcCoachForm();
- if(bcV2()&&!MENU){if(!['sim','fast'].includes(S.me.pmode))S.me.pmode='sim';document.querySelectorAll('[onclick^="v5SetMM(\'play\')"],[onclick^="v5SetPM("]').forEach(e=>e.style.display='none');
-  if(TAB==='home'&&!S.tour){const wk=document.querySelector('.bcwk');if(wk&&!document.querySelector('.bcteam'))wk.insertAdjacentHTML('afterend',bcTeamPanel())}}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // =============== v6.5 · prêmios do técnico: prêmios da temporada, conquistas e sala de troféus ===============
 const BCAW={
@@ -6514,7 +6725,7 @@ function bcMsCheck(){const c=S.cm;if(!c||!c.v2||S.ended)return;const m=S.me;c.tr
  const formed=(c.formed||[]).filter(f=>f.hi&&f.hi<=100).length+cmPups().filter(x=>x.hi&&x.hi<=100).length+((m.st.hiPro||999)<=100?1:0);
  const T={t1:tt.length>0,jgs:m.st.jrTitles.some(t=>t.tier==='JGS'),top100:best&&best<=100,top10:best&&best<=10,gs:m.st.titles.some(t=>t.tier==='GS'),n1:best===1,w100:c.cw>=100,team4:cmPups().length>=3,acad3:(c.acad||0)>=3,form3:formed>=3};
  for(const [k] of BCMIL)if(T[k]&&!bcHas(k))bcGive(k,year())}
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{if(bcV2())bcMsCheck()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // sala de troféus
 function bcTroCard(){const c=S.cm,T=c.tro||[];const aw=T.filter(t=>BCAW[t.k]),ms=new Set(T.filter(t=>!BCAW[t.k]).map(t=>t.k));
  const cnt=k=>aw.filter(t=>t.k===k).length;
@@ -6525,7 +6736,7 @@ function bcTroCard(){const c=S.cm,T=c.tro||[];const aw=T.filter(t=>BCAW[t.k]),ms
  <p class="xs mut" style="margin:10px 0 0">Os prêmios de técnico saem no fim de cada temporada. Cada troféu dá dinheiro e pontos de habilidade. O Técnico do Ano também aumenta a sua reputação.</p></div>`}
 {const _tp=bcTeamPanel;bcTeamPanel=function(){let h=_tp();try{const T=S.cm.tro||[];if(T.length){const last=T[T.length-1],A=BCAW[last.k],M=BCMIL.find(x=>x[0]===last.k);
  const strip=`<button class="bctrs" onclick="PROFTAB='career';go('me')"><span>🏆 ${T.length} troféu${T.length===1?'':'s'}</span><em>Último: ${A?A.i+' '+A.n+' '+last.y:M[1]+' '+M[2]}</em><i>›</i></button>`;h=h.replace(/<\/div>$/,strip+'</div>')}}catch(e){}return h}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(bcV2()&&!MENU&&TAB==='me'&&!document.querySelector('.bctro')){const ct=document.querySelector('.bcsoc')||document.querySelector('#app .cnt > *');if(ct)ct.insertAdjacentHTML('afterend',bcTroCard())}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // =============== v6.6 · níveis de técnico (1 a 10) em todos os modos ===============
 const BCLVN=['','Iniciante','Iniciante','Regional','Regional','Nacional','Nacional','Internacional','Internacional','Elite','Elite'];
@@ -6553,7 +6764,7 @@ function bcLvUp(lv,mine,c){const nm=mine?S.cm.n:c.n,tn=bcLvName(lv);
  if(mine){const fx=[`treino ${Math.round((bcLvMul(lv)-1)*100)}% mais rendoso`];if(lv===4||lv===8)fx.push('+1 vaga na equipe');if(lv===6)fx.push('+1 estrela de reputação');
   news(`📈 Você subiu para o nível ${lv}: ${G('técnico','técnica')} ${tn.toLowerCase()}.`);S.modals.push({k:'Nível',e:'📈',ti:`Nível ${lv} · ${tn}`,q:`Sua experiência no circuito cresceu. Agora: ${fx.join(', ')}.`,o:[{l:'Continuar',t:'Mais experiência vem de vitórias, títulos e prêmios',fx:{}}]})}
  else{news(`🧑‍🏫 ${nm} subiu para o nível ${lv} (${tn.toLowerCase()}): o treino rende mais${c.sal>0?` e o salário vai para ${money(c.sal)}/sem`:''}.`);TOAST=`${nm.split(' ')[0]} subiu para o nível ${lv}.`}}
-{const _ew=endWeek;endWeek=function(){const w0=S&&S.w;const r=_ew.apply(this,arguments);try{if(S&&S.me&&!S.ended&&S.w!==w0)bcLvWeek()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // painel do nível
 function bcLvBar(lv,x,need,cap,lbl){const top=lv>=cap;return `<div class="bclv"><div class="bclvh"><b>Nível ${lv}</b><span>${bcLvName(lv)}</span>${lbl?`<em>${lbl}</em>`:''}</div><div class="bclvt">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<u class="${i<=lv?'on':''}${i>cap?' x':''}"></u>`).join('')}</div><div class="xs mut">${top?(lv>=10?'Nível máximo.':'Chegou ao teto deste técnico.'):`${Math.round(x)}/${need} de experiência para o nível ${lv+1}.`}</div></div>`}
 // carreira: nível do seu técnico na aba Equipe
@@ -6562,8 +6773,7 @@ function bcLvBar(lv,x,need,cap,lbl){const top=lv>=cap;return `<div class="bclv">
 {const _h=v5Hdr;v5Hdr=function(){let s=_h.apply(this,arguments);try{if(bcV2()){const lv=bcMyLv();s=s.replace(/(<div class="bcwho"><b>[^<]*<\/b><span>)(Técnic[oa]) ★+/,`$1$2 nível ${lv}`)}}catch(e){}return s}}
 {const _tp=bcTeamPanel;bcTeamPanel=function(){let h=_tp();try{const c=S.cm,lv=bcMyLv(),nx=BCLVX[Math.min(10,lv+1)];const pnl=bcLvBar(lv,(c.txp||0)-BCLVX[lv],lv>=10?1:nx-BCLVX[lv],10,`treino +${Math.round((bcLvMul(lv)-1)*100)}%`);h=h.replace('<div class="bcsk">','<div class="bcsk">'+pnl)}catch(e){}return h}}
 // selo de nível nos técnicos do mercado e na partida; modo treinador sem "jogar os pontos" na preparação
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&!MENU){document.querySelectorAll('.v5co[onclick]').forEach(b=>{if(b.querySelector('.bclvb'))return;const id=(b.getAttribute('onclick').match(/V5CO='([^']+)'/)||[])[1];const c=id&&COI.get(id);if(!c)return;const lv=bcCoLv(c);const t=b.querySelector('b');if(t)t.insertAdjacentHTML('afterend',` <span class="bclvb">Nv ${lv}</span>`)});
-  if(bcV2())document.querySelectorAll('[onclick^="S.me.pmode=\'key\'"],[onclick^="S.me.pmode=\'all\'"]').forEach(e=>e.style.display='none')}}catch(e){}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // =============== v6.7 · traduções das novidades v6.x ===============
 try{Object.assign(V5I18N,{"Mão": ["Hand", "Mano"], "O padrão do circuito.": ["The tour standard.", "Lo habitual en el circuito."], "Canhoto": ["Left-handed", "Zurdo"], "Destro": ["Right-handed", "Diestro"], "Raro no circuito: o efeito do saque abre a quadra.": ["Rare on tour: the spin on the serve opens the court.", "Raro en el circuito: el efecto del saque abre la pista."], "＋ Sem ajustes: o jogo de sempre.": ["＋ No adjustments: the usual game.", "＋ Sin ajustes: el juego de siempre."], "＋ Saque +2 desde o início.": ["＋ Serve +2 from the start.", "＋ Saque +2 desde el inicio."], "＋ Adversários estranham: +0,3 no saque em toda partida.": ["＋ Opponents aren't used to it: +0.3 on serve every match.", "＋ Los rivales no se acostumbran: +0,3 en el saque en cada partido."], "Estilo de jogo": ["Playing style", "Estilo de juego"], "Personalidade": ["Personality", "Personalidad"], "Fundo de quadra": ["Baseliner", "Fondista"], "Sacador": ["Big server", "Sacador"], "Contra-golpeador": ["Counterpuncher", "Contragolpeador"], "Completo": ["All-rounder", "Completo"], "Constrói o ponto com golpes pesados da linha de base.": ["Builds the point with heavy groundstrokes from the baseline.", "Construye el punto con golpes pesados desde el fondo."], "Ganha pontos rápidos com o saque e sobe à rede.": ["Wins quick points with the serve and comes to the net.", "Gana puntos rápidos con el saque y sube a la red."], "Devolve tudo e vence pelo cansaço.": ["Gets everything back and wins by wearing opponents down.", "Devuelve todo y gana por desgaste."], "Sem ponto fraco e sem arma decisiva.": ["No weak spot and no decisive weapon.", "Sin punto débil ni arma decisiva."], "＋ Forehand +4, backhand +3 e físico +1.": ["＋ Forehand +4, backhand +3 and fitness +1.", "＋ Derecha +4, revés +3 y físico +1."], "＋ Rende mais no saibro (+1).": ["＋ Better on clay (+1).", "＋ Rinde más en arcilla (+1)."], "＋ Na quadra, seus golpes de fundo pressionam mais.": ["＋ On court, your groundstrokes put more pressure.", "＋ En pista, tus golpes de fondo presionan más."], "− Voleio −3.": ["− Volley −3.", "− Volea −3."], "− Rende menos na grama (−0,6).": ["− Worse on grass (−0.6).", "− Rinde menos en hierba (−0,6)."], "− Desgasta coxa e tornozelo.": ["− Wears out thighs and ankles.", "− Desgasta muslos y tobillos."], "＋ Saque +6 e voleio +2.": ["＋ Serve +6 and volley +2.", "＋ Saque +6 y volea +2."], "＋ Rende mais na grama (+1) e na quadra dura (+0,4).": ["＋ Better on grass (+1) and hard courts (+0.4).", "＋ Rinde más en hierba (+1) y en pista dura (+0,4)."], "＋ Na quadra, seu saque força mais erros.": ["＋ On court, your serve forces more errors.", "＋ En pista, tu saque fuerza más errores."], "− Devolução −2.": ["− Return −2.", "− Resto −2."], "− Sofre no saibro (−0,8).": ["− Struggles on clay (−0.8).", "− Sufre en arcilla (−0,8)."], "− Desgasta mais o ombro.": ["− Wears out the shoulder.", "− Desgasta más el hombro."], "＋ Devolução +4 e físico +4.": ["＋ Return +4 and fitness +4.", "＋ Resto +4 y físico +4."], "＋ Cansa 30% menos em jogos longos.": ["＋ 30% less tired in long matches.", "＋ Se cansa un 30% menos en partidos largos."], "＋ Na quadra, alcança mais bolas.": ["＋ On court, reaches more balls.", "＋ En pista, llega a más bolas."], "− Saque −3.": ["− Serve −3.", "− Saque −3."], "− Rende menos na grama (−0,4).": ["− Worse on grass (−0.4).", "− Rinde menos en hierba (−0,4)."], "＋ +1 em todos os atributos.": ["＋ +1 to every attribute.", "＋ +1 en todos los atributos."], "＋ Rende bem em todos os pisos (+0,3 em cada).": ["＋ Good on every surface (+0.3 on each).", "＋ Rinde bien en todas las superficies (+0,3 en cada una)."], "− Sem um piso onde é especialista.": ["− No specialist surface.", "− Sin una superficie de especialista."], "− Nenhum golpe decide sozinho.": ["− No shot wins matches on its own.", "− Ningún golpe decide por sí solo."], "Calmo e exemplar": ["Calm and exemplary", "Tranquilo y ejemplar"], "Normal": ["Normal", "Normal"], "Explosivo": ["Hot-headed", "Explosivo"], "Cabeça fria nos momentos decisivos.": ["Cool head in the big moments.", "Cabeza fría en los momentos decisivos."], "Equilibrado dentro e fora da quadra.": ["Balanced on and off the court.", "Equilibrado dentro y fuera de la pista."], "Joga com raça e vira jogos, mas pode perder a cabeça.": ["Fights hard and turns matches around, but can lose their head.", "Juega con garra y remonta, pero puede perder la cabeza."], "＋ Mais forte em break points e tie-breaks.": ["＋ Stronger on break points and tie-breaks.", "＋ Más fuerte en break points y tie-breaks."], "＋ A confiança cai menos depois de derrotas.": ["＋ Confidence drops less after losses.", "＋ La confianza cae menos tras las derrotas."], "＋ Patrocinadores pagam 10% a mais.": ["＋ Sponsors pay 10% more.", "＋ Los patrocinadores pagan un 10% más."], "− Seguidores crescem mais devagar.": ["− Followers grow more slowly.", "− Los seguidores crecen más despacio."], "− Não ganha impulso quando está atrás no placar.": ["− No boost when trailing.", "− No se impulsa cuando va por detrás."], "＋ Sem riscos de comportamento.": ["＋ No behaviour risks.", "＋ Sin riesgos de comportamiento."], "＋ Imagem neutra com torcida e patrocinadores.": ["＋ Neutral image with fans and sponsors.", "＋ Imagen neutra con afición y patrocinadores."], "− Sem bônus especiais.": ["− No special bonuses.", "− Sin bonificaciones especiales."], "＋ Cresce quando está perdendo no placar.": ["＋ Gets stronger when trailing.", "＋ Crece cuando va perdiendo."], "＋ A confiança sobe mais com vitórias.": ["＋ Confidence rises more with wins.", "＋ La confianza sube más con las victorias."], "＋ Seguidores crescem mais rápido.": ["＋ Followers grow faster.", "＋ Los seguidores crecen más rápido."], "− Erra mais em pontos de pressão.": ["− More errors on pressure points.", "− Falla más en puntos de presión."], "− Risco de advertência e multa.": ["− Risk of warnings and fines.", "− Riesgo de advertencias y multas."], "− Patrocinadores pagam 8% a menos.": ["− Sponsors pay 8% less.", "− Los patrocinadores pagan un 8% menos."], "Como você começa": ["How you start", "Cómo empiezas"], "Rendimento por piso": ["Performance by surface", "Rendimiento por superficie"], "Primeiro técnico": ["First coach", "Primer entrenador"], "Técnico do clube": ["Club coach", "Entrenador del club"], "Quem cuida dos talentos do seu clube.": ["Looks after your club's young talent.", "Cuida de los talentos de tu club."], "Família": ["Family", "Familia"], "Quem te ensinou a jogar.": ["The one who taught you to play.", "Quien te enseñó a jugar."], "Ex-jogador da região": ["Local former player", "Exjugador de la zona"], "Já jogou o circuito e conhece o caminho.": ["Played the tour and knows the way.", "Jugó el circuito y conoce el camino."], "＋ Grátis.": ["＋ Free.", "＋ Gratis."], "＋ Treino rende 20% mais do que treinar sozinho.": ["＋ Training is 20% better than training alone.", "＋ El entreno rinde un 20% más que entrenar solo."], "− Sem especialidade.": ["− No speciality.", "− Sin especialidad."], "− Divide a atenção com outros alunos.": ["− Shares attention with other students.", "− Reparte la atención con otros alumnos."], "＋ Grátis e confiança total.": ["＋ Free, with total trust.", "＋ Gratis y con confianza total."], "＋ Nunca pede aumento e nunca vai embora.": ["＋ Never asks for a raise and never leaves.", "＋ Nunca pide aumento ni se va."], "− Conhecimento técnico limitado: treino rende só 10% a mais.": ["− Limited know-how: training is only 10% better.", "− Conocimiento técnico limitado: el entreno rinde solo un 10% más."], "＋ Especialista em um golpe: esse treino rende 30% a mais.": ["＋ Specialist in one shot: that training is 30% better.", "＋ Especialista en un golpe: ese entreno rinde un 30% más."], "＋ Treino rende 20% mais no geral.": ["＋ Training is 20% better overall.", "＋ El entreno rinde un 20% más en general."], "− Cobra US$ 200 por semana.": ["− Charges US$ 200 a week.", "− Cobra US$ 200 por semana."], "− Pode ir embora se a confiança cair.": ["− May leave if trust drops.", "− Puede irse si cae la confianza."], "Seu visual de técnico": ["Your coach look", "Tu aspecto de entrenador"], "Seu país": ["Your country", "Tu país"], "Você é": ["You are", "Eres"], "Técnico": ["Coach (m)", "Entrenador"], "Técnica": ["Coach (f)", "Entrenadora"], "Sua origem": ["Your background", "Tu origen"], "Ex-jogador": ["Former player", "Exjugador"], "Você já jogou o circuito.": ["You played on tour.", "Jugaste el circuito."], "Estudioso do jogo": ["Student of the game", "Estudioso del juego"], "Vive de vídeo e estatística.": ["Lives on video and stats.", "Vive de vídeo y estadística."], "Preparador físico": ["Fitness coach", "Preparador físico"], "Corpo em primeiro lugar.": ["Body first.", "El cuerpo primero."], "Psicólogo esportivo": ["Sports psychologist", "Psicólogo deportivo"], "Cabeça de campeão.": ["A champion's mind.", "Mente de campeón."], "＋ Quando você está no box, seu atleta ganha +0,3 no saque e na devolução.": ["＋ When you're in the box, your player gets +0.3 on serve and return.", "＋ Cuando estás en el box, tu jugador gana +0,3 en saque y resto."], "− Sem bônus no treino.": ["− No training bonus.", "− Sin bonificación de entreno."], "＋ Ajustes nos intervalos de set 50% mais fortes.": ["＋ Set-break adjustments 50% stronger.", "＋ Ajustes entre sets un 50% más fuertes."], "＋ O atleta segue mais as suas instruções.": ["＋ Your player follows your instructions more.", "＋ El jugador sigue más tus instrucciones."], "＋ Os olheiros erram menos na peneira.": ["＋ Scouts are more accurate at the trial.", "＋ Los ojeadores fallan menos en la prueba."], "− Sem bônus físico.": ["− No fitness bonus.", "− Sin bonificación física."], "＋ Cansaço 15% menor nas partidas.": ["＋ 15% less fatigue in matches.", "＋ Un 15% menos de cansancio en los partidos."], "＋ A carga física cai mais rápido.": ["＋ Physical load drops faster.", "＋ La carga física baja más rápido."], "＋ Treino de físico rende 10% a mais.": ["＋ Fitness training is 10% better.", "＋ El entreno físico rinde un 10% más."], "− Ajustes táticos sem bônus.": ["− No tactical bonus.", "− Ajustes tácticos sin bonificación."], "＋ A confiança cai 40% menos depois de derrotas.": ["＋ Confidence drops 40% less after losses.", "＋ La confianza cae un 40% menos tras las derrotas."], "＋ Treino mental rende 30% a mais.": ["＋ Mental training is 30% better.", "＋ El entreno mental rinde un 30% más."], "− Sem bônus técnico.": ["− No technical bonus.", "− Sin bonificación técnica."], "Sua filosofia": ["Your philosophy", "Tu filosofía"], "Ofensiva": ["Attacking", "Ofensiva"], "Defensiva": ["Defensive", "Defensiva"], "Formadora": ["Development", "Formativa"], "Ganhar o ponto antes do adversário.": ["Win the point before the opponent does.", "Ganar el punto antes que el rival."], "Devolver tudo e esperar o erro.": ["Get everything back and wait for the error.", "Devolver todo y esperar el error."], "Construir o atleta para o futuro.": ["Build the player for the future.", "Construir al jugador para el futuro."], "＋ Saque, forehand e voleio evoluem 15% mais rápido.": ["＋ Serve, forehand and volley improve 15% faster.", "＋ Saque, derecha y volea mejoran un 15% más rápido."], "− Devolução e físico sem bônus.": ["− No bonus for return and fitness.", "− Resto y físico sin bonificación."], "＋ Devolução, backhand e físico evoluem 15% mais rápido.": ["＋ Return, backhand and fitness improve 15% faster.", "＋ Resto, revés y físico mejoran un 15% más rápido."], "− Saque e voleio sem bônus.": ["− No bonus for serve and volley.", "− Saque y volea sin bonificación."], "＋ Atletas de até 18 anos evoluem 12% mais rápido em tudo.": ["＋ Players up to 18 improve 12% faster in everything.", "＋ Los jugadores de hasta 18 años mejoran un 12% más rápido en todo."], "＋ Seus alunos também crescem mais.": ["＋ Your students improve more too.", "＋ Tus alumnos también crecen más."], "− Depois dos 18, sem bônus.": ["− No bonus after 18.", "− Después de los 18, sin bonificación."], "🧑‍🏫 Como funciona": ["🧑‍🏫 How it works", "🧑‍🏫 Cómo funciona"], "＋ Você não joga os pontos: assiste do box e ajusta nos intervalos.": ["＋ You don't play the points: you watch from the box and adjust at set breaks.", "＋ No juegas los puntos: miras desde el box y ajustas entre sets."], "＋ Começa com 1 atleta, escolhido na peneira, e chega a 4 com a academia.": ["＋ Start with 1 player picked at the trial, and reach 4 with the academy.", "＋ Empiezas con 1 jugador elegido en la prueba y llegas a 4 con la academia."], "＋ Ganha pontos de habilidade com vitórias e títulos.": ["＋ Earn skill points with wins and titles.", "＋ Ganas puntos de habilidad con victorias y títulos."], "Ir para a peneira →": ["Go to the trial →", "Ir a la prueba →"], "Seu nome (treinador)": ["Your name (coach)", "Tu nombre (entrenador)"], "Sua idade (treinador)": ["Your age (coach)", "Tu edad (entrenador)"], "‹ Voltar para o técnico": ["‹ Back to the coach", "‹ Volver al entrenador"], "Escolha seu talento.": ["Pick your talent.", "Elige tu talento."], "Nível hoje": ["Level today", "Nivel hoy"], "Potencial": ["Potential", "Potencial"], "✅ Sem exigências.": ["✅ No demands.", "✅ Sin exigencias."], "💸 A família pede ajuda de custo: US$ 120 por semana da sua conta.": ["💸 The family asks for an allowance: US$ 120 a week from your account.", "💸 La familia pide una ayuda: US$ 120 por semana de tu cuenta."], "🔒 Quer exclusividade: nada de outros alunos no primeiro ano.": ["🔒 Wants exclusivity: no other students in the first year.", "🔒 Quiere exclusividad: ningún otro alumno el primer año."], "🏆 Muito competitivo: já começa confiando em você.": ["🏆 Very competitive: already trusts you.", "🏆 Muy competitivo: ya empieza confiando en ti."], "🙈 Tímido: começa desconfiado, mas a confiança cresce 30% mais rápido.": ["🙈 Shy: starts wary, but trust grows 30% faster.", "🙈 Tímido: empieza desconfiado, pero la confianza crece un 30% más rápido."], "Sua conta": ["Your account", "Tu cuenta"], "Confia em você": ["Trusts you", "Confía en ti"], "Quem tem você no box joga melhor.": ["Whoever has you in the box plays better.", "Quien te tiene en el box juega mejor."], "🪑 No box": ["🪑 In the box", "🪑 En el box"], "Ir ao box": ["Go to the box", "Ir al box"], "🎾 Competir": ["🎾 Compete", "🎾 Competir"], "🏋️ Treinar forte": ["🏋️ Train hard", "🏋️ Entrenar duro"], "🛌 Descansar": ["🛌 Rest", "🛌 Descansar"], "Construa uma quadra própria na aba Equipe para abrir vaga para mais um atleta.": ["Build your own court in the Team tab to open a spot for another player.", "Construye una pista propia en la pestaña Equipo para abrir plaza a otro jugador."], "Você tem vaga: propostas de novos alunos chegam conforme a sua reputação cresce.": ["You have a spot: offers from new students arrive as your reputation grows.", "Tienes plaza: llegan propuestas de alumnos a medida que crece tu reputación."], "📊 Leitura de jogo": ["📊 Game reading", "📊 Lectura de juego"], "🌱 Desenvolvimento": ["🌱 Development", "🌱 Desarrollo"], "🔥 Motivação": ["🔥 Motivation", "🔥 Motivación"], "💼 Gestão": ["💼 Management", "💼 Gestión"], "+10% na força dos ajustes por nível.": ["+10% adjustment strength per level.", "+10% de fuerza en los ajustes por nivel."], "+4% no treino e +10% na evolução dos alunos por nível.": ["+4% training and +10% student growth per level.", "+4% en el entreno y +10% en la evolución de los alumnos por nivel."], "A confiança em você sobe 10% mais e o atleta segue mais as instruções.": ["Trust in you rises 10% more and the player follows instructions more.", "La confianza en ti sube un 10% más y el jugador sigue más las instrucciones."], "+5% na sua renda por nível e +1 vaga na equipe nos níveis 2 e 4.": ["+5% income per level and +1 team spot at levels 2 and 4.", "+5% de ingresos por nivel y +1 plaza en el equipo en los niveles 2 y 4."], "Iniciante": ["Beginner", "Principiante"], "Regional": ["Regional", "Regional"], "Nacional": ["National", "Nacional"], "Internacional": ["International", "Internacional"], "Elite": ["Elite", "Élite"], "Nível máximo.": ["Max level.", "Nivel máximo."], "Chegou ao teto deste técnico.": ["This coach has reached their ceiling.", "Este entrenador llegó a su techo."], "Mais experiência vem de vitórias, títulos e prêmios": ["More experience comes from wins, titles and awards", "Más experiencia llega con victorias, títulos y premios"], "O técnico ganha experiência trabalhando com você: vitórias e títulos ajudam. Cada nível deixa o treino mais rendoso. A família chega no máximo ao nível 2.": ["The coach gains experience working with you: wins and titles help. Each level makes training better. Family coaches reach level 2 at most.", "El entrenador gana experiencia trabajando contigo: las victorias y los títulos ayudan. Cada nivel hace que el entreno rinda más. La familia llega como máximo al nivel 2."], "O técnico ganha experiência trabalhando com você: vitórias e títulos ajudam. Cada nível deixa o treino mais rendoso. O técnico do clube chega no máximo ao nível 3.": ["The coach gains experience working with you: wins and titles help. Each level makes training better. The club coach reaches level 3 at most.", "El entrenador gana experiencia trabajando contigo: las victorias y los títulos ayudan. Cada nivel hace que el entreno rinda más. El entrenador del club llega como máximo al nivel 3."], "Sala de troféus": ["Trophy room", "Sala de trofeos"], "ainda não": ["not yet", "todavía no"], "Técnico do Ano": ["Coach of the Year", "Entrenador del Año"], "Formador do Ano": ["Developer of the Year", "Formador del Año"], "Trabalho do Ano": ["Job of the Year", "Trabajo del Año"], "Técnico Revelação": ["Breakthrough Coach", "Entrenador Revelación"], "Primeiro título": ["First title", "Primer título"], "Campeão de Slam juvenil": ["Junior Slam champion", "Campeón de Slam junior"], "Top 100": ["Top 100", "Top 100"], "Top 10": ["Top 10", "Top 10"], "Campeão de Grand Slam": ["Grand Slam champion", "Campeón de Grand Slam"], "Número 1 do mundo": ["World number 1", "Número 1 del mundo"], "100 vitórias": ["100 wins", "100 victorias"], "Equipe completa": ["Full team", "Equipo completo"], "Alto rendimento": ["High performance", "Alto rendimiento"], "Fábrica de talentos": ["Talent factory", "Fábrica de talentos"], "Um atleta seu ganha um torneio.": ["One of your players wins a tournament.", "Un jugador tuyo gana un torneo."], "Um atleta seu ganha um Grand Slam juvenil.": ["One of your players wins a junior Grand Slam.", "Un jugador tuyo gana un Grand Slam junior."], "Um atleta seu entra no top 100.": ["One of your players enters the top 100.", "Un jugador tuyo entra en el top 100."], "Um atleta seu entra no top 10.": ["One of your players enters the top 10.", "Un jugador tuyo entra en el top 10."], "Um atleta seu ganha um Grand Slam.": ["One of your players wins a Grand Slam.", "Un jugador tuyo gana un Grand Slam."], "Um atleta seu chega ao topo do ranking.": ["One of your players reaches the top of the rankings.", "Un jugador tuyo llega a lo más alto del ranking."], "Seus atletas somam 100 vitórias com você.": ["Your players win 100 matches with you.", "Tus jugadores suman 100 victorias contigo."], "Você treina 4 atletas ao mesmo tempo.": ["You coach 4 players at the same time.", "Entrenas a 4 jugadores a la vez."], "Você constrói a academia de alto rendimento.": ["You build the high-performance academy.", "Construyes la academia de alto rendimiento."], "3 atletas formados por você chegam ao top 100.": ["3 players you developed reach the top 100.", "3 jugadores formados por ti llegan al top 100."], "Os prêmios de técnico saem no fim de cada temporada. Cada troféu dá dinheiro e pontos de habilidade. O Técnico do Ano também aumenta a sua reputação.": ["Coach awards come at the end of each season. Every trophy gives money and skill points. Coach of the Year also raises your reputation.", "Los premios de entrenador llegan al final de cada temporada. Cada trofeo da dinero y puntos de habilidad. El Entrenador del Año también sube tu reputación."], "Prêmios de técnico": ["Coach awards", "Premios de entrenador"], "outro técnico": ["another coach", "otro entrenador"], "você!": ["you!", "¡tú!"], "Subir ao palco": ["Go up on stage", "Subir al escenario"], "Comemorar": ["Celebrate", "Celebrar"], "O troféu vai para a sua sala de troféus": ["The trophy goes to your trophy room", "El trofeo va a tu sala de trofeos"], "Prêmio": ["Award", "Premio"], "A personalidade vem da criação. O comportamento do dia a dia muda com suas escolhas.": ["Personality comes from creation. Day-to-day behaviour changes with your choices.", "La personalidad viene de la creación. El comportamiento del día a día cambia con tus decisiones."], "Mudar de estilo exige 12 semanas de adaptação.": ["Changing style takes 12 weeks to adapt.", "Cambiar de estilo exige 12 semanas de adaptación."], "Você já pode pagar um treinador melhor": ["You can now afford a better coach", "Ya puedes pagar un entrenador mejor"], "Prêmios da temporada": ["Season awards", "Premios de la temporada"], "Ver a retrospectiva do ano": ["See the year in review", "Ver el resumen del año"], "Seu ano em telas animadas, com card para compartilhar": ["Your year in animated screens, with a card to share", "Tu año en pantallas animadas, con tarjeta para compartir"], "⚖️ Completo": ["⚖️ All-rounder", "⚖️ Completo"], "🔥 Explosivo": ["🔥 Hot-headed", "🔥 Explosivo"], "🙂 Normal": ["🙂 Normal", "🙂 Normal"], "🚀 Sacador": ["🚀 Big server", "🚀 Sacador"], "🧘 Calmo e exemplar": ["🧘 Calm and exemplary", "🧘 Tranquilo y ejemplar"], "🧱 Fundo de quadra": ["🧱 Baseliner", "🧱 Fondista"], "🛡️ Contra-golpeador": ["🛡️ Counterpuncher", "🛡️ Contragolpeador"], "Escolha o que fazer. O jogo cuida do resto.": ["Choose what to do. The game handles the rest.", "Elige qué hacer. El juego se encarga del resto."], "Vem aí": ["Coming up", "Próximamente"], "Extras da semana": ["Week extras", "Extras de la semana"], "Confiança": ["Confidence", "Confianza"], "Caixa": ["Cash", "Caja"], "Energia": ["Energy", "Energía"], "Ranking": ["Ranking", "Ranking"], "Rank juvenil": ["Junior rank", "Ranking junior"], "Social": ["Social", "Social"], "‹ Voltar para Carreira": ["‹ Back to Career", "‹ Volver a Carrera"], "Resumo da temporada": ["Season summary", "Resumen de la temporada"], "Vitórias-Derrotas": ["Wins-Losses", "Victorias-Derrotas"], "Seguidores": ["Followers", "Seguidores"], "Evolução (geral)": ["Progress (overall)", "Evolución (general)"], "Técnico dele": ["His coach", "Su entrenador"], "Técnica dele": ["His coach", "Su entrenadora"], "Técnico dela": ["Her coach", "Su entrenador"], "Técnica dela": ["Her coach", "Su entrenadora"], "Você": ["You", "Tú"], "Seu técnico": ["Your coach", "Tu entrenador"], "Sua técnica": ["Your coach", "Tu entrenadora"], "Vantagem no banco: seu técnico tem mais experiência.": ["Bench advantage: your coach is more experienced.", "Ventaja en el banquillo: tu entrenador tiene más experiencia."], "Desvantagem no banco: o técnico adversário é bem mais experiente.": ["Bench disadvantage: the opposing coach is far more experienced.", "Desventaja en el banquillo: el entrenador rival tiene mucha más experiencia."], "Bancos equilibrados.": ["Evenly matched benches.", "Banquillos igualados."], "Técnico de clube": ["Club coach", "Entrenador de club"], "dinheiro parado": ["idle money", "dinero parado"], "Torneio da semana": ["Tournament this week", "Torneo de la semana"], "Automático": ["Automatic", "Automático"], "⚔️ Duelo de técnicos": ["⚔️ Coach duel", "⚔️ Duelo de entrenadores"], "confrontos": ["head-to-head", "enfrentamientos"], "Sem atletas no momento": ["No players at the moment", "Sin jugadores por ahora"], "Fazer proposta": ["Make an offer", "Hacer una oferta"], "Sem custo, mas o rival fica mais forte": ["No cost, but your rival gets stronger", "Sin coste, pero el rival se hace más fuerte"], "Compartilhar o troféu": ["Share the trophy", "Compartir el trofeo"], "Imagem pronta para Instagram e X": ["Image ready for Instagram and X", "Imagen lista para Instagram y X"]});V5I18NP.push(...[["^(\\d{4}) · semana (\\d+) de 52 · (.+)$", "$1 · week $2 of 52 · $3", "$1 · semana $2 de 52 · $3"], ["^Próximo Slam em (\\d+) sem\\.$", "Next Slam in $1 wk.", "Próximo Slam en $1 sem."], ["^Temporada (\\d{4}) · Slam em (\\d+) sem\\.$", "Season $1 · Slam in $2 wk.", "Temporada $1 · Slam en $2 sem."], ["^Temporada (\\d{4}) · (.+)$", "Season $1 · $2", "Temporada $1 · $2"], ["^(.+) · (\\d+) anos$", "$1 · $2 years old", "$1 · $2 años"], ["^(.+) na prática$", "$1 in practice", "$1 en la práctica"], ["^Duro ([+\\-−]?[\\d,]+)$", "Hard $1", "Dura $1"], ["^Saibro ([+\\-−]?[\\d,]+)$", "Clay $1", "Arcilla $1"], ["^Grama ([+\\-−]?[\\d,]+)$", "Grass $1", "Hierba $1"], ["^Sua equipe · (\\d+/\\d+)$", "Your team · $1", "Tu equipo · $1"], ["^Nível (\\d+)$", "Level $1", "Nivel $1"], ["^Nível (\\d+) · (.+)$", "Level $1 · $2", "Nivel $1 · $2"], ["^Nv (\\d+)$", "Lv $1", "Nv $1"], ["^Técnic[oa] nível (\\d+) · (.+)$", "Coach level $1 · $2", "Entrenador nivel $1 · $2"], ["^treino \\+(\\d+)%$", "training +$1%", "entreno +$1%"], ["^(\\d+)/(\\d+) de experiência para o nível (\\d+)\\.$", "$1/$2 experience to level $3.", "$1/$2 de experiencia para el nivel $3."], ["^Próximo ponto: (\\d+)/(\\d+)$", "Next point: $1/$2", "Próximo punto: $1/$2"], ["^(\\d+) pontos? para usar$", "$1 point(s) to spend", "$1 punto(s) para usar"], ["^Suas habilidades ([▾▸])$", "Your skills $1", "Tus habilidades $1"], ["^Peneira · (.+)$", "Trial · $1", "Prueba · $1"], ["^Treinar (.+) →$", "Train $1 →", "Entrenar a $1 →"], ["^Conquistas · (\\d+/\\d+)$", "Achievements · $1", "Logros · $1"], ["^(\\d+) troféus? · reputação (★+)$", "$1 trophies · reputation $2", "$1 trofeos · reputación $2"], ["^🏆 (\\d+) troféus?$", "🏆 $1 trophies", "🏆 $1 trofeos"], ["^Último: (.+)$", "Latest: $1", "Último: $1"], ["^(\\d+)× · (.+)$", "$1× · $2", "$1× · $2"], ["^(.+) · (\\d+) anos · canhoto$", "$1 · $2 years old · left-handed", "$1 · $2 años · zurdo"], ["^sem ranking · nível (\\d+)$", "unranked · level $1", "sin ranking · nivel $1"], ["^#(\\d+) juvenil · nível (\\d+) · (\\d+) anos$", "#$1 junior · level $2 · $3 years old", "#$1 junior · nivel $2 · $3 años"], ["^#(\\d+) (ATP|WTA|juvenil) · nível (\\d+)$", "#$1 $2 · level $3", "#$1 $2 · nivel $3"], ["^(.+?) · (US\\$ [^+]+\\+ )?(\\d+) pt$", "$1 · $2$3 pt", "$1 · $2$3 pt"], ["^Nível (\\d+) · (.+)$", "Level $1 · $2", "Nivel $1 · $2"], ["^Sua experiência no circuito cresceu\\. Agora: (.+)\\.$", "Your experience on tour has grown. Now: $1.", "Tu experiencia en el circuito creció. Ahora: $1."], ["^Quatro (meninos|meninas) fizeram o teste hoje\\..*$", "Four players tried out today. Potential is a scouting estimate. Tap to compare and pick one.", "Cuatro jugadores hicieron la prueba hoy. El potencial es una estimación de los ojeadores. Toca para comparar y elige uno."], ["^(\\S+ .+?) · (\\S+) Filosofia (\\S+)\\. Vitórias e títulos dão experiência\\.$", "$1 · $2 $3 philosophy. Wins and titles give experience.", "$1 · $2 Filosofía $3. Las victorias y los títulos dan experiencia."], ["^O técnico ganha experiência trabalhando com você: vitórias e títulos ajudam\\. Cada nível deixa o treino mais rendoso\\. Este técnico pode chegar ao nível (\\d+)\\.$", "The coach gains experience working with you: wins and titles help. Each level makes training better. This coach can reach level $1.", "El entrenador gana experiencia trabajando contigo: las victorias y los títulos ayudan. Cada nivel hace que el entreno rinda más. Este entrenador puede llegar al nivel $1."], ["^(★+|Técnico de clube) · nível (\\d+) · (.+)$", "$1 · level $2 · $3", "$1 · nivel $2 · $3"], ["^nível (\\d+) · (.+)$", "level $1 · $2", "nivel $1 · $2"], ["^Melhor atleta: (.+) \\((.+)\\)$", "Best player: $1 ($2)", "Mejor jugador: $1 ($2)"], ["^Disputa por (.+)$", "Battle for $1", "Disputa por $1"], ["^Deixar para (.+)$", "Leave it to $1", "Dejárselo a $1"]].map(([r,e,s])=>[new RegExp(r),e,s]))}catch(e){console.error(e)}
@@ -6604,7 +6814,7 @@ async function bcAwShare(i){try{const c=S.cm,t=(c.tro||[])[i];if(!t)return;const
  g.fillStyle=HI;g.fillRect(0,H-150,W,150);g.fillStyle=BAR;g.textAlign='left';g.font=`800 52px ${FC}`;g.fillText('BREAKPOINT',80,H-62);g.textAlign='right';g.font=`600 30px ${FD}`;g.fillText('breakpoint-vercel-one.vercel.app',W-80,H-62);
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],`breakpoint_${t.k}_${t.y}.png`,{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:`${nm} · Breakpoint Tênis`});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}}catch(e){console.error(e)}}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcShare!=null){const i=fx.bcShare;setTimeout(()=>bcAwShare(i),0)}}catch(e){}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 // cerimônia ganha o botão de compartilhar
 {const _g=bcGive;bcGive=function(k,y,why,quiet){const r=_g.apply(this,arguments);try{const c=S.cm,md=S.modals[S.modals.length-1];if(!quiet&&md&&md.k==='Prêmio')md.o.push({l:'Compartilhar o troféu',t:'Imagem pronta para Instagram e X',fx:{bcShare:c.tro.length-1}})}catch(e){}return r}}
 // sala de troféus: tocar num prêmio ganho gera a imagem
@@ -6640,10 +6850,8 @@ function bcRivWeek(){const c=S.cm;if(!bcV2())return;bcRivInit();const rc=bcRiv()
    else S.modals.push({k:'Duelo de técnicos',e:'⚔️',ti:`Disputa por ${p.n}`,q:`${flag(p.c)} ${p.n}, ${ageOf(p)} anos (olheiros: ${scoutTxt(p.pot)}), está entre você e ${rc.n}. Uma proposta melhor pode decidir.`,o:[{l:'Fazer proposta',t:`US$ 5 mil da sua conta · chance maior com mais reputação e nível`,fx:{bcTal:[p.id,1]}},{l:`Deixar para ${rc.n.split(' ')[0]}`,t:'Sem custo, mas o rival fica mais forte',fx:{bcTal:[p.id,0]}}]})}}
  // fim de temporada: o rival sobe de nível quando os atletas dele evoluem
  if(S.w%52===0){const best=Math.min(...bcRivA().map(p=>RK.pro[p.id]||RK.jr[p.id]*3||999));if(best<=150&&rc.lv<10&&R()<.7){rc.lv++;news(`⚔️ ${rc.n}, seu rival, subiu para o nível ${rc.lv}.`)}}}
-{const _ew=endWeek;endWeek=function(){const w0=S&&S.w;const r=_ew.apply(this,arguments);try{if(S&&S.w!==w0)bcRivWeek()}catch(e){console.error(e)}return r}}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcTal){const [id,bid]=fx.bcTal,c=S.cm,rc=bcRiv(),p=IDX.get(id);if(!p||!rc)return r;
- if(bid&&c.wallet>=5000){c.wallet-=5000;const pr=clamp(.5+(cmRep()-Math.ceil(rc.lv/2))*.12+(bcMyLv()-rc.lv)*.04,.15,.85);if(R()<pr){cmAddPup(id);news(`⚔️ Você venceu a disputa: ${p.n} escolheu treinar com você.`)}else{c.rvA.push(id);p.co=rc.id;news(`⚔️ ${p.n} preferiu ${rc.n}. Fica para a próxima.`)}}
- else{if(bid)TOAST='Você não tem US$ 5 mil na sua conta.';c.rvA.push(id);p.co=rc.id;news(`⚔️ ${p.n} agora treina com ${rc.n}.`)}}}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 // o rival disputa os prêmios da temporada
 {const _sc=bcSeasonCoach;bcSeasonCoach=function(){const c=S.cm;const done=c&&c.sy&&c.sy[year()];let h=_sc();try{if(done||!bcV2())return h;const rc=bcRiv();if(!rc)return h;const won=(c.sy[year()]||{}).won||[];
  const best=Math.min(...bcRivA().map(p=>RK.pro[p.id]||999).concat([999]));const sc=(best<=1?10:best<=5?8:best<=10?6.5:best<=20?5:best<=50?3.5:best<=100?2.5:0)+R()*4+rc.lv*.3;
@@ -6730,8 +6938,8 @@ function bcHintCard(){const o=S.ob;if(!o||S.ended||S.tour)return'';o.h=o.h||{};f
 {const _ng=newGame;newGame=function(o){const r=_ng.apply(this,arguments);try{S.ob=null;bcObInit()}catch(e){}return r}}
 {const _sp=setPreset;setPreset=function(){const r=_sp.apply(this,arguments);try{if(S.ob)S.ob.tr=1}catch(e){}return r}}
 {const _sd=setDay;setDay=function(){const r=_sd.apply(this,arguments);try{if(S.ob)S.ob.tr=1}catch(e){}return r}}
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{bcObTick()}catch(e){}return r}}
-{const _r=render;render=function(...a){try{if(S&&S.ob&&!MENU)bcObTick()}catch(e){}const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.tour&&!S.modals.length){const wk=document.querySelector('.bcwk');if(wk&&!document.querySelector('.bcob,.bchint')){const h=bcObCard()+bcHintCard();if(h)wk.insertAdjacentHTML('afterend',h)}}}catch(e){console.error(e)}return v}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------- conquistas: novas, cerimônia e cartão ----------
 const bcStreak=()=>{let b=0,c=0;for(const h of (S.hist||[]).slice().reverse()){if(h.tier==='TEAM')continue;if(h.win){c++;b=Math.max(b,c)}else c=0}return b};
@@ -6753,7 +6961,7 @@ function bcAchShare(id){const a=bcAchOf(id),m=S.me;if(!a||!(m.ach||{})[id])retur
  bcShareCard({kick:'Conquista desbloqueada',tag:RARL[rr][0],col:rr>=3?'#FFD400':rr===2?'#B388FF':rr===1?'#39C0FF':'#FFE14D',icon:a[1],title:a[2],big:year0(m.ach[id]),name:m.name,sub:`${COUNTRIES[m.c][1]} · ${myRank('pro')?'#'+myRank('pro')+' do mundo':myRank('jr')?'#'+myRank('jr')+' juvenil':'Breakpoint Tênis'}`,why:a[3],file:`breakpoint_conquista_${id}`})}
 {const _c=checkAch;checkAch=function(){const m=S.me,b=new Set(Object.keys(m.ach||{}));const r=_c.apply(this,arguments);try{if(QUIET||bcV2())return r;const nw=Object.keys(m.ach||{}).filter(k=>!b.has(k)).map(bcAchOf).filter(Boolean).sort((x,y)=>(RARE[y[0]]??1)-(RARE[x[0]]??1));const a=nw[0];
  if(a&&(RARE[a[0]]??1)>=1&&!S.modals.some(x=>x.k==='Conquista')){const rr=RARE[a[0]]??1;S.modals.push({k:'Conquista',e:a[1],ti:a[2],q:`${a[3]}. Conquista ${RARL[rr][0].toLowerCase()}${nw.length>1?`, junto com mais ${nw.length-1}`:''}.`,html:`<div class="bcachm">${badgeSVG(a[0],a[1],true)}</div>`,o:[{l:'Continuar',t:'',fx:{}},{l:'Compartilhar a conquista',t:'Imagem pronta para Instagram e X',fx:{bcAch:a[0]}}]})}}catch(e){console.error(e)}return r}}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcAch){const id=fx.bcAch;setTimeout(()=>bcAchShare(id),0)}}catch(e){}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _ac=achCard;achCard=function(){let h=_ac.apply(this,arguments);try{const A=S.me.ach||{};ACH.forEach(([id,e,nm,d])=>{h=h.replace(`<div class="bdg on" title="${esc(d)}">${badgeSVG(id,e,true)}`,`<div class="bdg on" role="button" title="${esc(d)}" onclick="bcAchShare('${id}')">${badgeSVG(id,e,true)}`).replace(`<div class="bdg " title="${esc(d)}">${badgeSVG(id,e,false)}`,`<div class="bdg " role="button" title="${esc(d)}" onclick="TOAST='🔒 ${esc(d).replace(/'/g,'’')}.';render()">${badgeSVG(id,e,false)}`)});
  h=h.replace('</h3>','</h3><div class="xs mut" style="margin:-2px 0 6px">Toque numa conquista para gerar a imagem e compartilhar.</div>')}catch(e){}return h}}
 
@@ -6768,7 +6976,7 @@ function bcSelCard(){const m=S.me,st=m.st,H=(S.hist||[]).filter(h=>h.tier==='TEA
   <div><b>${cv}</b><span>convocaç${cv===1?'ão':'ões'}</span></div><div><b>${wl(dv)}</b><span>na ${TEAMN()}</span></div><div><b>${tw}</b><span>título${tw===1?'':'s'} por equipe</span></div><div><b>${md.length+pn.length}</b><span>medalha${md.length+pn.length===1?'':'s'}</span></div></div>
   ${md.length||pn.length?`<div class="bcselm">${md.map(x=>`<span>${ic(x.k)} Olimpíadas ${x.y}</span>`).join('')}${pn.map(x=>`<span>${ic(x.k)} Pan-Americano ${x.y}</span>`).join('')}</div>`:''}
   ${(st.dv&&st.dv.y||[]).length?`<div class="xs mut" style="margin-top:6px">Convocações em ${st.dv.y.join(', ')}.</div>`:''}</div>`}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='me'&&PROFTAB==='career'&&!document.querySelector('.bcsel')){const w=document.querySelector('.card.wiki');if(w)w.insertAdjacentHTML('afterend',bcSelCard())}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------- Jogos Pan-Americanos (países das Américas, a cada 4 anos) ----------
 const BCAMER=['BR','AR','US','CA','CL','CO','MX','PE','PY','BO'];
@@ -6795,10 +7003,10 @@ function bcPanPlay(acc){const m=S.me,y=year(),[city,iso]=bcPanHost(y);S.pan={y,d
  else news(`🌎 ${m.name} se despede dos Jogos Pan-Americanos de ${city}.`);
  S.busy=S.w;S.busyName='Jogos Pan-Americanos';S.busyMsg='Você jogou os Jogos Pan-Americanos nesta semana.';
  S.modals.push({k:'Seleção',e:'🌎',ti:`Jogos Pan-Americanos ${y}`,q:'',html:`<p><b>${esc(city)} · quadra dura</b></p>${log.map(x=>`<div class="small">${x}</div>`).join('')}<p style="font-weight:700" class="${med?'win':'loss'}">${med==='ouro'?'🥇 MEDALHA DE OURO!':med==='prata'?'🥈 Medalha de prata.':med==='bronze'?'🥉 Medalha de bronze.':'Sem medalha desta vez.'}</p>`,o:[{l:'Continuar',t:'',fx:{}}].concat(med?[{l:'Compartilhar a medalha',t:'Imagem pronta para Instagram e X',fx:{bcPanSh:med}}]:[])});try{checkAch()}catch(e){}save();render()}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcPanSh){const k=fx.bcPanSh,m=S.me,y=year();setTimeout(()=>bcShareCard({kick:'Jogos Pan-Americanos',tag:String(y),icon:k==='ouro'?'🥇':k==='prata'?'🥈':'🥉',title:`Medalha de ${k}`,big:bcPanHost(y)[0],name:m.name,sub:`${COUNTRIES[m.c][1]} · tênis, simples`,file:`breakpoint_pan_${y}`}),0)}}catch(e){}return r}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.tour&&!S.modals.length&&!document.querySelector('.bcpan')){const h=bcPanCard();if(h){const wk=document.querySelector('.bcwk');if(wk)wk.insertAdjacentHTML('afterend',h)}}}catch(e){console.error(e)}return v}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // a semana do Pan não passa em branco: se o jogador avançar sem responder, conta como recusa silenciosa
-{const _ew=endWeek;endWeek=function(){try{if(!S.modals.length&&!S.tour&&bcPanOk())S.pan={y:year(),done:1}}catch(e){}return _ew.apply(this,arguments)}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 
 // ---------- técnico capitão da seleção (modo treinador) ----------
 BCMIL.push(['capt','🇺🇳','Capitão campeão','Sua seleção vence a competição por equipes com você de capitão.',40000,2]);
@@ -6812,7 +7020,7 @@ function bcCapInvite(){const c=S.cm,y=year(),sp=SPW(),wk=S.w%52;if(!bcV2()||S.en
  if(wk!==((sp.q-2+52)%52))return;c.capInv[y]=1;const ci=c.c??S.me.c;if(teamOf(ci).length<3)return;
  S.modals.push({k:'Seleção',e:'🇺🇳',ti:`Convite da federação: capitã${c.f?'':'o'} da seleção`,q:`A federação ${flag(ci)} quer você no comando da seleção na ${TEAMN()} de ${y}. Os jogadores convocados rendem mais com você (+${(1+.2*bcMyLv()).toFixed(1).replace('.',',')} no nível) e cada confronto vencido dá experiência de técnico.`,html:`<div class="xs mut" style="margin-top:6px">${lineupHtml(ci).replace(/Capitão: [^<]*/,'Convocados hoje')}</div>`,
   o:[{l:'Aceitar o convite',t:'Você comanda a seleção nesta temporada',fx:{bcCap:1}},{l:'Recusar',t:'Foco total na sua equipe',fx:{}}]})}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcCap){const c=S.cm,ci=c.c??S.me.c;c.cap={y:year(),c:ci,res:[],q:null,fin:0};S.capt=S.capt||{};S.capt[ci]=c.n;news(`🇺🇳 ${c.n} é ${c.f?'a nova capitã':'o novo capitão'} da seleção ${flag(ci)} na ${TEAMN()}.`);try{addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:`🇺🇳 Seleção ${flag(ci)} anuncia ${c.n} como ${c.f?'capitã':'capitão'} na ${TEAMN()} ${year()}.`,k:'md'})}catch(e){}}}catch(e){}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 // qualificatória: se o atleta principal não jogou por essa seleção, o confronto acontece do mesmo jeito
 function bcCapQual(wk){const c=S.cm,cc=bcCapC();if(cc==null||c.cap.q!=null||wk!==SPW().q)return;
  const others=teamCountries().filter(x=>x!==cc);if(!others.length)return;const opp=pick(others),log=[];const w=tie(cc,opp,log);c.cap.q=w?1:0;
@@ -6827,7 +7035,7 @@ function bcCapQual(wk){const c=S.cm,cc=bcCapC();if(cc==null||c.cap.q!=null||wk!=
 function bcCapClose(wk){const c=S.cm,cc=bcCapC();if(cc==null||c.cap.fin||wk!==SPW().f)return;c.cap.fin=1;const F=(c.cap.res||[]).filter(x=>x.f);const champ=F.length>=3&&F.every(x=>x.win);
  if(champ){if(!bcHas('capt'))bcGive('capt',year(),`Seleção ${flag(cc)} campeã com você no comando.`);else{c.wallet+=40000;news(`🇺🇳 Seleção ${flag(cc)} campeã de novo com ${c.n} no comando! Bônus de ${money(40000)}.`)}c.trust=clamp(c.trust+5,0,100)}
  else if(!F.length&&c.cap.q)news(`🇺🇳 A seleção ${flag(cc)} se classificou, mas ficou fora da chave das Finais deste ano.`);else if(F.length)news(`🇺🇳 Campanha da seleção ${flag(cc)} encerrada: ${F.filter(x=>x.win).length} vitória${F.filter(x=>x.win).length===1?'':'s'} nas Finais.`)}
-{const _ew=endWeek;endWeek=function(){const w0=S.w,wk=S.w%52;const r=_ew.apply(this,arguments);try{if(S.w!==w0&&bcV2()&&!S.ended){bcCapQual(wk);bcCapClose(wk);bcCapInvite()}}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // painel da equipe: faixa da seleção
 {const _tp=bcTeamPanel;bcTeamPanel=function(){let h=_tp();try{const c=S.cm,cc=bcCapC();if(cc!=null){const R0=c.cap.res||[];const s=`<div class="bcrv bccap"><b>🇺🇳 Capitã${c.f?'':'o'} da seleção ${flag(cc)} · ${TEAMN()} ${year()}</b><span>${c.cap.q==null?'Qualificatória em breve':c.cap.q?'Classificados para as Finais':'Eliminados na qualificatória'} · confrontos ${R0.filter(x=>x.win).length}-${R0.filter(x=>!x.win).length}</span></div>`;const i=h.lastIndexOf('</div>');h=h.slice(0,i)+s+h.slice(i)}else if(bcV2()&&bcMyLv()<4){}}catch(e){}return h}}
 
@@ -6842,8 +7050,7 @@ const bcStCost=()=>{const s=bcSt();return Object.keys(BCSTF).reduce((t,k)=>t+BCS
 function bcStSet(k,lv){const s=bcSt(),c=S.cm;lv=clamp(lv,0,3);if(k==='sc'&&lv>(s.sc||0)&&bcSlots()<1){TOAST='O olheiro só ajuda quando você tem vaga para alunos. Construa a academia ou suba a habilidade Gestão.';render();return}if(lv>(s[k]||0)&&c.wallet<BCSTF[k].c[lv]*2){TOAST=`Sua conta precisa de pelo menos ${money(BCSTF[k].c[lv]*2)} para contratar.`;render();return}
  const up=lv>(s[k]||0);s[k]=lv;news(up?`🧰 ${BCSTF[k].n} ${lv>1?'promovido ao nível '+lv:'contratado'} (${money(BCSTF[k].c[lv])}/sem).`:lv?`🧰 ${BCSTF[k].n} rebaixado ao nível ${lv}.`:`🧰 Você dispensou o ${BCSTF[k].n.toLowerCase()}.`);if(k==='sc'&&up&&!c.scW)c.scW=S.w;save();render()}
 // salário semanal e efeitos
-{const _ew=endWeek;endWeek=function(){const w0=S.w;const r=_ew.apply(this,arguments);try{if(S.w!==w0&&bcV2()&&!S.ended){const c=S.cm,s=bcSt(),cost=bcStCost();if(cost){c.wallet-=cost;if(c.wallet<0){const k=Object.keys(BCSTF).filter(k=>s[k]).sort((a,b)=>BCSTF[b].c[s[b]]-BCSTF[a].c[s[a]])[0];if(k){s[k]=0;news(`💸 Sem dinheiro na conta: o ${BCSTF[k].n.toLowerCase()} deixou a equipe.`)}}}
-  if(s.fis)S.me.energy=clamp(S.me.energy+s.fis,0,100);bcScWeek()}}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _p=cmPupWeek;cmPupWeek=function(){const r=_p.apply(this,arguments);try{if(bcV2()){const c=S.cm,s=bcSt();for(const x of (c.pup||[])){const p=IDX.get(x.id);if(!p)continue;if(s.pf&&p.r<p.pot)p.r=Math.min(p.pot,p.r+.0035*s.pf*(x.foc==='treino'?1.5:1));if(s.fis&&String(c.box)!==String(x.id))x.tr=clamp((x.tr??60)+.02*s.fis,0,100)}}}catch(e){}return r}}
 {const _g=gain;gain=function(k,base){const lv=bcStLv('pf');return _g.call(this,k,lv?base*(k==='fi'?1+.1*lv:1+.03*lv):base)}}
 {const _i=injure;injure=function(a,b){const lv=bcStLv('fis');if(lv&&R()<.1*lv){news('🩺 O fisioterapeuta da equipe segurou a dor a tempo: nada de lesão.');return}return _i.apply(this,arguments)}}
@@ -6861,7 +7068,7 @@ const bcScOdds=()=>clamp(.4+.06*bcMyLv()+.05*(cmRep()-1),.4,.95);
 function bcScInvite(id){const c=S.cm,p=IDX.get(id);if(!p)return;if(!bcFree()){TOAST='Sem vaga na equipe. Libere uma vaga ou construa estrutura para mais alunos.';return}
  if(R()<bcScOdds()){c.pup=c.pup||[];c.pup.push({id,since:S.w,r0:p.r,n:p.n,c:p.c,t:0,tr:58,foc:'comp'});c.pupN=(c.pupN||0)+1;c.rad=(c.rad||[]).filter(x=>x.id!==id);news(`🔭 ${flag(p.c)} ${p.n} aceitou o convite e entrou na sua equipe.`);TOAST=`✅ ${p.n} entrou na sua equipe`}
  else{c.rad=(c.rad||[]).filter(x=>x.id!==id);c.rad.push({id,w:S.w,no:S.w});news(`🔭 ${p.n} agradeceu o convite, mas preferiu esperar. Fica no seu radar.`);TOAST=`${p.n} preferiu esperar`}}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcScIn!=null)bcScInvite(fx.bcScIn);if(fx&&fx.bcScR!=null){const c=S.cm;c.rad=(c.rad||[]).filter(x=>x.id!==fx.bcScR);c.rad.push({id:fx.bcScR,w:S.w,est:(c.scR&&c.scR.id===fx.bcScR)?c.scR.est:null});if(c.rad.length>5)c.rad.shift();TOAST='🔭 Guardado no radar'}}catch(e){console.error(e)}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 function bcRadInv(id){const c=S.cm,x=(c.rad||[]).find(q=>q.id===id);if(x&&x.no!=null&&S.w-x.no<8){TOAST=`Espere mais ${8-(S.w-x.no)} semana(s) para convidar de novo.`;render();return}bcScInvite(id);save();render()}
 // ---------- painel da equipe ----------
 function bcStaffHtml(){const c=S.cm,s=bcSt(),cost=bcStCost();
@@ -6882,7 +7089,8 @@ try{Object.assign(V5I18N,{"Sem dinheiro: equipe e academia dispensadas.": ["Out 
 // =============== v6.8.1 · janela pendente sempre aparece ===============
 // Algumas decisões entram na fila depois que a semana já foi desenhada; sem redesenhar, os botões pareciam não responder.
 function bcShowPending(){try{if(S&&!MENU&&!QUIET&&S.modals&&S.modals.length&&!document.querySelector('.modal'))render()}catch(e){}}
-for(const fn of ['endWeek','rest','train','autoAdvance','fabAdvance']){try{const f=window[fn];if(typeof f==='function'){window[fn]=function(){const r=f.apply(this,arguments);bcShowPending();return r}}}catch(e){}}
+// endWeek também passava por aqui; agora chama bcShowPending() por dentro (ver endWeek em 0160-treino-semana.js)
+for(const fn of ['rest','train','autoAdvance','fabAdvance']){try{const f=window[fn];if(typeof f==='function'){window[fn]=function(){const r=f.apply(this,arguments);bcShowPending();return r}}}catch(e){}}
 // =============== v6.8.2 · "Continuar carreira" abre a última carreira jogada e avisa quando não consegue abrir ===============
 {const _sn=saveNow;saveNow=function(){const r=_sn.apply(this,arguments);try{if(S&&SLOT!=null)localStorage.setItem('bp_last',String(SLOT))}catch(e){}return r}}
 function bcLastSlot(){const M=[0,1,2].map(i=>({i,m:slotMeta(i)})).filter(x=>x.m);if(!M.length)return -1;let last=-1;try{last=+localStorage.getItem('bp_last')}catch(e){}
@@ -6963,7 +7171,7 @@ function bcPathCard(){const T=S.tour;if(!T)return'';const ev=curEv();if(!ev)retu
  let stake='';if(cur&&!T.over){const g=ptsAt(cur),w=ptsAt(cur/2),pg=przAt(cur),pw=przAt(cur/2);stake=`<div class="bcstake"><div><span>Em jogo hoje</span><b>+${Math.max(0,w-g)} pts · +${money(Math.max(0,pw-pg))}</b></div><div><span>Já garantido</span><b>${g} pts · ${money(pg)}</b></div></div>`}
  else if(T.over){const last=H[0];stake=`<div class="bcstake"><div><span>Resultado</span><b>${won?'🏆 Campeão':last?`Parou: ${bcRShort(sizes.find(n=>roundName(n)===last.rd)||2)}`:'—'}</b></div></div>`}
  return `<div class="card bcpath"><div class="bcpathh"><span class="bckick">Seu caminho na chave</span><span class="xs mut">${typeof bcDrawN==='function'?bcDrawN(ev):N0} jogadores</span></div><div class="bcsteps">${st.map(cell).join('')}${trophy}</div>${stake}</div>`}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.tour&&!MENU&&TAB==='home'&&!S.modals.length&&!IM&&!LIVE&&!document.querySelector('.bcpath')){const h=document.querySelector('.v5h1');const sec=h&&h.closest('section');if(sec){const c=bcPathCard();if(c){sec.insertAdjacentHTML('afterend',c);const now=document.querySelector('.bcst.now');if(now){const sc=now.parentNode;sc.scrollLeft=Math.max(0,now.offsetLeft-sc.clientWidth/2+now.clientWidth/2)}}}}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------- 3. entrevista e coletiva com cara de transmissão ----------
 const BCIVT={'Humilde':'🙏','Confiante':'💪','Polêmico':'🔥','Polêmica':'🔥','Respeitoso':'🤝','Respeitosa':'🤝','Desviar':'🤐','Provocar':'😈','Emocionado':'🥹','Emocionada':'🥹','Agradecido':'💛','Agradecida':'💛','Sincero':'🗣️','Sincera':'🗣️','Diplomático':'🕊️','Diplomática':'🕊️','Ambicioso':'🚀','Ambiciosa':'🚀','Engraçado':'😄','Engraçada':'😄'};
@@ -6996,8 +7204,7 @@ function bcDayOpen(i){const m=S.me,P=wplan(),cur=P[i];const A=ATTR.map(([k])=>Ma
  bcDayClose();document.body.insertAdjacentHTML('beforeend',`<div class="bcsheet" onclick="if(event.target===this)bcDayClose()"><div class="bcsheetb" role="dialog" aria-label="Treino de ${DAYS[i]}"><div class="bcsheeth"><div><span class="bckick">${DAYS[i]} · treino do dia</span><b>O que treinar?</b></div><button class="ghost" onclick="bcDayClose()" aria-label="Fechar">✕</button></div><div class="bctrl">${cards}</div></div></div>`);requestAnimationFrame(()=>{const s=document.querySelector('.bcsheet');s&&s.classList.add('on')})}
 function bcDayClose(){document.querySelectorAll('.bcsheet').forEach(e=>e.remove())}
 function bcDayPick(i,k){bcDayClose();setDay(i,k)}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&!MENU&&TAB==='train'){const P=wplan(),m=S.me;document.querySelectorAll('.wday select').forEach((sel,i)=>{if(sel.dataset.bc)return;sel.dataset.bc=1;sel.style.display='none';const k=P[i],at=ATTR.find(x=>x[0]===k),v=at?Math.round(m.attrs[k]):null,ic=BCTRI[k]||['•',''];
-  sel.insertAdjacentHTML('afterend',`<button class="bcdayb ${k==='rest'?'rest':''}" onclick="bcDayOpen(${i})"><span class="bctri">${ic[0]}</span><span class="bcdayt"><b>${esc(bcDayLbl(k))}</b>${v!=null?`<span class="bctrb"><i style="width:${v}%"></i></span>`:`<small>${esc(ic[1])}</small>`}</span>${v!=null?`<span class="bcdayv">${v}</span>`:''}<span class="bcdayc" aria-hidden="true">›</span></button>`)})}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // =============== v6.9 · inscrição respeitada, desistência com multa, defesa de pontos e números em português ===============
 // ---------- defesa de pontos ----------
@@ -7021,7 +7228,7 @@ function bcPlanned(){const k=S.plan&&S.plan[S.w];if(!k||S.tour||S.busy===S.w)ret
 function bcWdAsk(){const P=bcPlanned();if(!P)return;const f=bcWdFine(P.e),health=S.me.injury>0||S.me.energy<30||(S.me.load||0)>78;
  S.modals.push({k:'Inscrição',e:'📋',ti:`Desistir do ${P.e.name}?`,q:health?'Com o corpo nesse estado, a organização aceita a desistência por motivo médico, sem multa.':`Você está ${G('inscrito','inscrita')} e o seu nome já está na chave. Desistir em cima da hora tem multa${f?` de ${money(f)}`:''} e pega mal com a organização.`,
   o:[{l:'Manter a inscrição',t:'Você joga o torneio',fx:{bcWdKeep:1}},{l:'Desistir mesmo assim',t:health?'Sem multa: motivo médico':`${f?`Multa de ${money(f)} · `:''}imagem um pouco pior`,fx:{bcWd:P.e.key}}]});render()}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcWdKeep)PSEL=0;if(fx&&fx.bcWd){const k=fx.bcWd,e=weekEvents(S.w).find(x=>x.key===k);if(e&&S.plan[S.w]===k){const f=bcWdFine(e);delete S.plan[S.w];S.wdW=S.w;if(f){S.me.money-=f;S.me.app=clamp((S.me.app??50)-2,0,100)}news(`📋 ${S.me.name} desistiu do ${e.name}${f?` e pagou ${money(f)} de multa`:' por motivo médico'}.`);PSEL=0}}}catch(e){console.error(e)}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _vp=v5Props;v5Props=function(){const r=_vp.apply(this,arguments);try{
   // moeda igual ao resto do jogo
   r.L.forEach(p=>{if(p.tags)p.tags=p.tags.map(t=>t.replace(/viagem \$/,'viagem US$ '))});
@@ -7032,16 +7239,11 @@ function bcWdAsk(){const P=bcPlanned();if(!P)return;const f=bcWdFine(P.e),health
  }catch(e){console.error(e)}return r}}
 function bcPlanNote(){const k=S.plan&&S.plan[S.w];if(!k||S.tour||S.busy===S.w||S.wdW===S.w)return'';const e=weekEvents(S.w).find(x=>x.key===k);if(!e)return'';const st=entryStatus(e);if(st.ok)return'';
  return `<div class="card bcpln"><b>📋 Você não entrou no ${esc(e.name)}</b><p class="small" style="margin:4px 0 0">${esc(st.txt||'A inscrição não foi aceita')}. A agenda foi liberada: escolha outra opção para esta semana.</p></div>`}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.modals.length){const wk=document.querySelector('.bcwk');if(wk&&!S.tour&&!document.querySelector('.bcdef,.bcpln')){const h=bcPlanNote()+bcDefCard();if(h)wk.insertAdjacentHTML('afterend',h)}
-   // botão principal: quem já está inscrito "joga", não "se inscreve"
-   const P=bcPlanned();if(P&&P.st.ok&&(PSEL||0)===0)document.querySelectorAll('button').forEach(b=>{for(const n of b.childNodes)if(n.nodeType===3&&/^Inscrever/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/^Inscrever/,'Ir para o torneio')})}
-  // defesa no torneio em andamento
-  if(S&&S.tour&&!S.tour.over&&TAB==='home'){const box=document.querySelector('.bcpath .bcstake');const d=bcDefOf(S.w);if(box&&d.pts&&!box.querySelector('.bcdf')){const ev=curEv();box.insertAdjacentHTML('beforeend',`<div class="bcdf"><span>Defendendo</span><b>${d.pts} pts${d.ev===ev.name?` · chegar ${bcNeedRound(ev,d.pts)}`:''}</b></div>`)}}
- }catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // ---------- números em português: vírgula decimal (inglês continua com ponto) ----------
 const bcPtNum=()=>{try{return (OPTS.lang||'pt')!=='en'}catch(e){return true}};
 function bcDecFix(root){if(!bcPtNum()||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const re=/([+−-]\d+)\.(\d)(?!\d)/g;while(n=w.nextNode()){const t=n.nodeValue;if(re.test(t)){re.lastIndex=0;n.nodeValue=t.replace(re,'$1,$2')}re.lastIndex=0}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{bcDecFix(document.getElementById('app'))}catch(e){}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // ---------- se o torneio começou, a tela de inscrição não pode continuar aparecendo ----------
 {const _e=enter;enter=function(){const r=_e.apply(this,arguments);try{if(S&&S.tour&&!MENU&&document.querySelector('#app [onclick^="enter("]')){TAB='home';render()}}catch(e){}return r}}
 
@@ -7120,7 +7322,7 @@ function bcRkBar(cat,n){const C=new Map();for(const id of Object.keys(RK[cat]).f
 let RTF={y:'all',c:'all',o:'rk'},HFF='all';
 // melhor ranking de cada jogador (atualizado toda semana)
 function bcBkWeek(){try{if(!S||!S.pro||!RK||!RK.pro)return;for(const p of S.pro){const r=RK.pro[p.id];if(r&&(!p.bk||r<p.bk))p.bk=r}}catch(e){}}
-{const _e=endWeek;endWeek=function(){const w0=S&&S.w;const r=_e.apply(this,arguments);if(S&&S.w!==w0)bcBkWeek();return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 function bcRetList(){if(!S.retd){S.retd=[];(S.hof||[]).filter(h=>!h.old&&!h.me).forEach(h=>S.retd.push({n:h.n,c:h.c,y:h.y,a:null,rk:null,bk:null,gs:h.gs||0,tit:h.tit||0,m1:0,wk1:h.wk1||0,hof:1}))}return S.retd}
 function bcRetAdd(p,P){try{const st=(P&&P[p.n+'|'+p.c])||{},L=bcRetList();const rk=RK.pro[p.id]||null,bk=Math.min(p.bk||999,rk||999);
  L.push({id:p.id,n:p.n,c:p.c,y:year(),a:ageOf(p),rk,bk:bk<999?bk:null,gs:st.gs||0,tit:st.tit||0,m1:st.m1000||0,wk1:st.wk1||0,hof:0});
@@ -7310,7 +7512,7 @@ function bcDrawAnn(){const T=S.tour;if(!T||!T.br)return;const ev=curEv(),t=TIERS
   ${path.length?`<div class="bcdk">Seu caminho provável</div><ul class="bcdp">${path.join('')}</ul>`:''}${sl?`<div class="bcdk">Cabeças de chave</div><ul class="bcdp bcds">${sl}</ul>`:''}
   <p class="xs mut" style="margin:8px 0 0">${seed.me?`Você é cabeça de chave [${seed.me}]: só encontra outro cabeça a partir das rodadas finais.`:'Os cabeças de chave ficam separados até o fim. Quem não é cabeça pode cair contra qualquer um na estreia.'}</p>`;
  S.modals.push({k:'Sorteio da chave',e:'🎾',ti:`Saiu a chave do ${ev.name}`,q:'',html,o:[{l:'Vamos nessa',t:'Ir para a estreia',fx:{}},{l:'Ver a chave completa',t:'Abrir o quadro do torneio',fx:{bcDrw:1}}]})}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcDrw)DRAWV=true}catch(e){}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _ft=fxText;fxText=function(fx){if(fx&&(fx.bcDrw||fx.bcWdKeep)&&Object.keys(fx).length===1)return'';return _ft.apply(this,arguments)}}
 // ---------- 5) emblemas próprios: cor do país, símbolo da cidade e formato do nível ----------
 const BCPAL={AU:['#0b3d91','#f2b705'],FR:['#1d3f8f','#e24a3b'],GB:['#173a6b','#c8102e'],US:['#1b2f6b','#c8102e'],ES:['#b31d1d','#f2b705'],IT:['#1f7a3d','#c8102e'],DE:['#262626','#e0a400'],BR:['#138a45','#f2c200'],AR:['#3f86d4','#f6c33a'],CN:['#b71c1c','#f4c430'],JP:['#b0102a','#f1e7dc'],CA:['#b4141d','#f1f1f1'],MC:['#c8102e','#f1f1f1'],CH:['#c8102e','#f1f1f1'],NL:['#e2661b','#1f3b8f'],QA:['#7a1636','#f1f1f1'],AE:['#00732f','#c8102e'],MX:['#006847','#ce1126'],SE:['#00599c','#f9c900'],AT:['#c8102e','#f1f1f1'],HR:['#1f3b8f','#c8102e'],PT:['#00602a','#d41f1f'],KZ:['#0094b8','#f6c33a'],BE:['#262626','#f4c430'],NZ:['#1b2a5b','#c8102e'],HK:['#c8102e','#f1f1f1'],RO:['#1f3b8f','#f6c33a'],MA:['#b31d1d','#1f7a3d'],CL:['#1f3b8f','#d52b1e'],CO:['#1f3b8f','#f6c33a'],PE:['#c8102e','#f1f1f1'],UY:['#2a62b8','#f6c33a'],PY:['#c8102e','#1f3b8f'],EG:['#a51c1c','#e8c15a'],TN:['#c8102e','#f1f1f1'],KR:['#1f3b8f','#c8102e'],TW:['#1f3b8f','#c8102e'],IN:['#d9701a','#138a45'],FI:['#1f4fa0','#f1f1f1'],CZ:['#1f3b8f','#c8102e']};
@@ -7518,9 +7720,9 @@ function bcSpWeek(){const m=S.me;if(!m||S.ended||S.cm)return;const nt=(m.st.titl
  // ação de patrocínio (gravação, evento, fotos)
  if(!S.modals.length&&!S.tour&&R()<.12){const L=(m.spons||[]).filter(c=>(c.done||0)<(c.obl||2));if(L.length){const c=L[Math.floor(R()*L.length)],sp=bcSpOf(c.id),k=['gravar um comercial','um evento com clientes','uma sessão de fotos da nova coleção','uma live nas redes da marca','visitar a sede e conhecer a equipe'][Math.floor(R()*5)],v=Math.round(sp.pay*(c.mult||1)*.6/10)*10;
   S.modals.push({k:'Ação de patrocínio',e:sp.e,ti:`${sp.n} chama você para ${k}`,q:`Faz parte do contrato (${(c.done||0)+1}ª de ${c.obl} ações no ano). Participar cansa um pouco, mas agrada a marca.`,o:[{l:'Participar',t:`+${money(v)} · −10 energia · marca mais satisfeita`,fx:{bcSpAct:c.id,ok:1,money:v,energy:-10}},{l:'Recusar desta vez',t:'A marca fica bem menos satisfeita',fx:{bcSpAct:c.id,ok:0}}]})}}}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcSpGo){go('me');PROFTAB='spon'}if(fx&&fx.bcSpAct){const c=(S.me.spons||[]).find(x=>x.id===fx.bcSpAct);if(c){if(fx.ok){c.done=(c.done||0)+1;c.sat=clamp((c.sat??70)+8,0,100);S.me.fol=Math.round(S.me.fol*1.01)}else c.sat=clamp((c.sat??70)-14,0,100)}}}catch(e){console.error(e)}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _ft=fxText;fxText=function(fx){if(fx&&(fx.bcSpGo)&&Object.keys(fx).length===1)return'';return _ft.apply(this,arguments)}}
-{const _ew=endWeek;endWeek=function(){const go=!S.modals.length,w0=S.w;const r=_ew.apply(this,arguments);if(go&&S.w!==w0)try{bcSpWeek()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // vantagens: companhia aérea barateia viagens; marca de raquete dá desconto em raquetes
 {const _to=tripOf;tripOf=function(e,from,main){const r=_to.apply(this,arguments);try{const a=(S.me.spons||[]).map(c=>bcSpOf(c.id)).find(s=>s&&s.cat==='aerea');if(a&&r.c){const cut=Math.round(r.c*a.perk);r.c-=cut;r.total-=cut;r.air=a.n}}catch(e){}return r}}
 // logotipo das marcas (inventadas)
@@ -7557,19 +7759,7 @@ for(const[f,cat]of BCLEDF){try{const o=window[f];if(typeof o!=='function')contin
 {const _w=withdraw;withdraw=function(){const b=S.me.money;const r=_w.apply(this,arguments);bcLedInv(S.me.money-b);return r}}
 {const _t=travLog;travLog=function(v){try{bcLedAdd('Viagens',-(v.total||v.c||0))}catch(e){}return _t.apply(this,arguments)}}
 // fecha a semana: custos fixos, rendas fixas, prêmios, impostos, multas e o resto
-{const _ew=endWeek;endWeek=function(){const m=S.me;if(!m||S.modals.length||S.cm||S.ended)return _ew.apply(this,arguments);const w0=S.w;let fx=null;
- try{const ag=AGENT()+TAXR(),sp=sponPay(),as=assetSum('inc');fx={inc:{'Federação':fedSupport(),'Patrocínios':sp,'Bens e aluguéis':as,'Marca própria':brandInc()},exp:{'Fama e imagem':fameCost(),'Impostos e comissões':Math.round((sp+as)*ag),'Treinador':coachSal(),'Fisioterapia':PHYSIO[m.physio].c,'Academia':CENTERS[m.center].c,'Estilo de vida':LIFE[m.life].c,'Manutenção de bens':assetSum('u'),'Equipe':staffCost(),'Cordas':eqWeek(),'Família e moradia':relCost()}}}catch(e){fx=null}
- const nt0=(m.st.titles||[]).length;const r=_ew.apply(this,arguments);
- try{if(S.w!==w0&&fx){const L=bcLed();for(const[k,v]of Object.entries(fx.inc))if(v)L.cur[k]=(L.cur[k]||0)+v;for(const[k,v]of Object.entries(fx.exp))if(v)L.cur[k]=(L.cur[k]||0)-v;
-  const pz=(m.st.prize||0)-(L.lp||0),fe=(m.st.fees||0)-(L.lf||0),fi=(m.st.fines||0)-(L.lfi||0);L.lp=m.st.prize||0;L.lf=m.st.fees||0;L.lfi=m.st.fines||0;
-  if(pz>0)L.cur['Prêmios']=(L.cur['Prêmios']||0)+pz;if(fe>0)L.cur['Impostos e comissões']=(L.cur['Impostos e comissões']||0)-fe;if(fi>0)L.cur['Multas e rescisões']=(L.cur['Multas e rescisões']||0)-fi;
-  // bônus por título dos patrocinadores
-  const T=(m.st.titles||[]).slice(nt0);let sb=0;for(const t of T){const tr=TIERS[t.tier];if(!tr)continue;(m.spons||[]).forEach(c=>{const s=bcSpOf(c.id);if(s)sb+=Math.round(s.bon*(c.mult||1)*(c.bm||1)*Math.min(1,tr.w/2))})}if(sb)L.cur['Bônus de patrocínio']=(L.cur['Bônus de patrocínio']||0)+sb;
-  // poupança automática: parte dos prêmios vai para o investimento
-  const net=pz-Math.max(0,fe);if(m.autoInv&&net>0){const v=Math.min(Math.round(net*m.autoInv),Math.max(0,Math.floor(m.money)));if(v>=500){m.money-=v;m.inv=(m.inv||0)+v;L.cur.__inv=(L.cur.__inv||0)-v}}
-  let sum=0;for(const[k,v]of Object.entries(L.cur))sum+=v;const res=Math.round((m.money-(L.m0??m.money))-sum);if(Math.abs(res)>=1)L.cur[res>0?'Outras entradas':'Outras saídas']=(L.cur[res>0?'Outras entradas':'Outras saídas']||0)+res;
-  let wi=0,we=0;for(const[k,v]of Object.entries(L.cur)){if(k==='__inv'){L.inv=(L.inv||0)-v;continue}if(v>0){L.inc[k]=(L.inc[k]||0)+v;wi+=v}else{L.exp[k]=(L.exp[k]||0)-v;we-=v}}
-  L.wk.push({w:w0,i:Math.round(wi),e:Math.round(we)});if(L.wk.length>26)L.wk.splice(0,L.wk.length-26);L.cur={};L.m0=m.money}}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 function bcFinDash(){const m=S.me;if(S.cm)return'';const L=bcLed(),inc=Object.entries(L.inc).sort((a,b)=>b[1]-a[1]),exp=Object.entries(L.exp).sort((a,b)=>b[1]-a[1]),ti=inc.reduce((s,x)=>s+x[1],0),te=exp.reduce((s,x)=>s+x[1],0),res=ti-te;
  let fin=0,fout=0;try{fin=fedSupport()+sponPay()+assetSum('inc')+brandInc();fout=weekCost()}catch(e){}const sal=fin-fout,run=sal<0?Math.floor(Math.max(0,m.money)/(-sal)):null;
  const bars=(arr,tot,cls)=>arr.slice(0,8).map(([k,v])=>`<div class="bcfr"><span>${esc(k)}</span><div class="bar"><i class="${cls}" style="width:${Math.max(3,Math.round(v/Math.max(1,arr[0][1])*100))}%"></i></div><b>${money(Math.round(v))}</b></div>`).join('')||'<p class="xs mut">Nada ainda nesta temporada.</p>';
@@ -7714,8 +7904,7 @@ function bcInjWeek(played){const cat='pro';
   const a=ageOf(p),pl=played.has(p.id),jr=!S.pro.includes(p);let h=(pl?.02:.005)*(1+Math.max(0,a-27)*.08)*(1.3-(p.fit??.5)*.6);if(jr)h*=.6;
   if(R()<h){const d=bcInjDur();p.inj=d;p.injN=d;p.injT=BCINJT[Math.floor(R()*BCINJT.length)];if(d>=10)p.r-=d/20;(p.injH=p.injH||[]).push([S.w,d,p.injT]);if(p.injH.length>6)p.injH.shift();
    const r=RK.pro[p.id];if(!jr&&r&&(r<=10||(r<=40&&d>=4)))news(`🩹 ${flag(p.c)} ${p.n} (#${r}) sofreu uma lesão ${p.injT} e deve ficar cerca de ${d} semana${d>1?'s':''} fora.`)}}}
-{const _ew=endWeek;endWeek=function(){if(S.modals.length)return _ew.apply(this,arguments);const w0=S.w,pl=new Set();try{for(const k in S.draws)for(const id of S.draws[k]||[])pl.add(id)}catch(e){}
- const r=_ew.apply(this,arguments);try{if(S.w!==w0)bcInjWeek(pl)}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // lesionado não entra em chave (nem nas Finals, Olimpíadas ou exibições)
 {const _al=allocWeek;allocWeek=function(){const hid=[];const keep={pro:ORD.pro,jr:ORD.jr};try{for(const c of['pro','jr'])ORD[c]=ORD[c].filter(id=>id==='me'||!(IDX.get(id)&&IDX.get(id).inj>0))}catch(e){}
  try{return _al.apply(this,arguments)}finally{ORD.pro=keep.pro;ORD.jr=keep.jr}}}
@@ -7769,7 +7958,7 @@ function bcCircSync(){if(!S)return;const W=S.circ==='WTA';if(BCCS===(W?'W':'A'))
   else if(S&&w%52===49&&!L.some(e=>e.tier==='NGF'))L.push({key:'NGF_90',tier:'NGF',name:'Next Gen ATP Finals',city:'Jidá',iso:'SA',surf:'hard',dur:1})}catch(e){}return L}}
 {const _ng=newGame;newGame=function(){BCCS=null;const r=_ng.apply(this,arguments);try{bcCircSync()}catch(e){}return r}}
 {const _ld=load;load=function(){BCCS=null;const r=_ld.apply(this,arguments);try{bcCircSync();bcMig77()}catch(e){console.error(e)}return r}}
-{const _rd=render;render=function(){try{if(S){if(BCCS!==(S.circ==='WTA'?'W':'A'))bcCircSync();if(!S._v77)bcMig77()}}catch(e){}return _rd.apply(this,arguments)}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 function bcMig77(){if(!S||S._v77)return;S._v77=1;
  // aposentadoria média perto dos 33, como no circuito real
  for(const p of S.pro.concat(S.jr)){if((p.rt||0)>=36){const fit=p.fit??.5,n=clamp(Math.round(31+fit*5+gauss()*2),28,40);p.rt=Math.max(n,ageOf(p)+1)}}}
@@ -7977,23 +8166,11 @@ function bcUCPlay(){const m=S.me,{T,best}=bcUCTeams();if(!T.includes(m.c))return
 // ---------------------------------------------------------------- 10) compromisso do top 30: bônus de fim de ano
 // juvenis fortes viram profissionais antes dos 19 e chegam com pontos de ITF/Challenger já somados
 function bcSeedPts(p){const pos=S.pro.filter(q=>q!==p&&q.r>p.r).length+1,T=Math.round(11000*Math.pow(pos,-.7)*.85);if(T<1)return;const ws=[];for(let j=0;j<8;j++)ws.push(R()+.3);const s=ws.reduce((a,b)=>a+b);p.pts=ws.map(x=>[S.w-ri(1,50),Math.max(1,Math.round(T*x/s))])}
-{const _ny=newYear;newYear=function(){let early=[],grads=[];try{if(S&&S.jr){grads=S.jr.filter(p=>ageOf(p)>=19);early=S.jr.filter(p=>{const a=ageOf(p);return a<19&&((a>=18&&p.r>=56)||(a>=17&&p.r>=60)||(a>=16&&p.r>=65))});
-  if(early.length){S.jr=S.jr.filter(p=>!early.includes(p));for(const p of early){p.pts=[];S.pro.push(p)}}}}catch(e){console.error(e)}
- const r=_ny.apply(this,arguments);
- try{// nível do circuito estável ao longo dos anos (sem inflação de rating)
-  const rs=S.pro.map(p=>p.r).sort((a,b)=>b-a);if(rs.length>=100){const d=clamp(75-rs[99],-3,3)*.7;if(Math.abs(d)>.05){for(const p of S.pro.concat(S.jr)){p.r+=d;if(p.pot!=null)p.pot=Math.min(97,p.pot+d)}}}}catch(e){}
- try{for(const p of early.concat(grads))if(S.pro.includes(p)&&!(p.pts&&p.pts.length))bcSeedPts(p);if(early.length>2){const b=early.sort((a,b)=>b.r-a.r)[0];news(`🌱 ${early.length} juvenis viraram profissionais antes dos 19 anos, entre eles ${flag(b.c)} ${b.n} (${ageOf(b)} anos).`)}}catch(e){console.error(e)}
- return r}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 // quem ainda está bem no ranking adia a aposentadoria; quem caiu muito pendura a raquete mais cedo
-{const _ny=newYear;newYear=function(){try{if(S&&S.pro)for(const p of S.pro){const a=ageOf(p),r=RK.pro[p.id]||9999;
-  if(a+1>=(p.rt||34)&&r<=100&&(p.rt||34)<40&&R()<(r<=30?.92:r<=60?.85:.7))p.rt=(p.rt||34)+1;
-  else if(a>=29&&r>300&&R()<.22)p.rt=Math.min(p.rt||34,a)}}catch(e){}return _ny.apply(this,arguments)}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 const BCBONUS=[2000000,1600000,1300000,1100000,950000,820000,720000,640000,570000,510000,460000,420000];
-{const _ny=newYear;newYear=function(){try{const m=S.me;if(m&&!S.ended&&isPro()){const r=myRank('pro');const y0=S.w-52;
-  const miss=(m.ptsPro||[]).filter(e=>e[0]>=y0&&e[0]<S.w&&e[1]===0&&e[2]!=='G').length;
-  if(r&&r<=12){const base=BCBONUS[r-1]*(CIRC()==='WTA'?.9:1),cut=Math.min(1,.25*miss),v=Math.round(base*(1-cut)/1000)*1000;
-   if(v>0){m.money+=v;m.st.prize=(m.st.prize||0)+v;try{bcLedAdd('Bônus de fim de ano',v)}catch(e){}news(`💰 Bônus de fim de temporada ${CIRC()==='WTA'?'da WTA':'da ATP'} (top 12 com compromisso cumprido): ${money(v)}${miss?` · descontado ${Math.round(cut*100)}% por ${miss} obrigatório(s) perdido(s)`:''}.`)}
-   else news(`Você terminou no top 12, mas perdeu o bônus de fim de temporada por faltar a ${miss} torneios obrigatórios.`)}}}catch(e){console.error(e)}return _ny.apply(this,arguments)}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 
 // ---------------------------------------------------------------- 11) quadras: nome, teto, sessão noturna e placas de patrocínio
 const BCCOURTS={'Australian Open':['Rod Laver Arena','Margaret Court Arena','John Cain Arena'],'Roland Garros':['Court Philippe-Chatrier','Court Suzanne-Lenglen','Court Simonne-Mathieu'],
@@ -8155,13 +8332,12 @@ function bcAmRefund(won){const T=S.tour;if(!T||!won)return 0;const ev=curEv();le
  T.amRef=(T.amRef||0)+v;S.me.money+=v;try{bcLedAdd('Reembolso de despesas (amador)',v)}catch(e){}T.log.push({c:'mut xs',t:`🎓 Reembolso de despesas (regra do amador): ${money(v)} de ${money(won)} do prêmio.`});return v}
 {const _a=award;award=function(id,t,idx){const r=_a(id,t,idx);try{if(id==='me'&&r&&r.am)bcAmRefund(r.am)}catch(e){}return r}}
 // menor de idade não fica no vermelho: a família cobre até US$ 30 mil por ano
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{const m=S.me;if(m&&!S.ended&&meAge()<18&&m.money<0){const y=year();if(!m.famY||m.famY.y!==y)m.famY={y,v:0};const c=Math.min(-m.money,30000-m.famY.v);
-  if(c>0){m.money+=c;m.famY.v+=c;try{bcLedAdd('Apoio da família',c)}catch(e){}if(!m.famY.n){m.famY.n=1;news(`👨‍👩‍👧 Sua família cobriu ${money(c)} das despesas da temporada. O limite é de ${money(30000)} por ano: escolha bem os torneios.`)}}}}catch(e){}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // WTA: a chave da 1ª semana já nasce com o tamanho certo
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{BCCS=null;bcCircSync();if(S&&S.circ==='WTA')allocWeek()}catch(e){console.error(e)}return r}}
 
 // ---------------------------------------------------------------- 9) fluidez: pendência obrigatória sempre no topo da semana
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&!MENU&&TAB==='home'){const mu=document.querySelector('#app .v5wk > .v5must'),ob=document.querySelector('#app .v5wk > .bcob');if(mu&&ob&&ob.compareDocumentPosition(mu)&Node.DOCUMENT_POSITION_FOLLOWING)ob.before(mu)}}catch(e){}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // inscrever-se num torneio não avança a semana: as pendências só travam o "avançar"
 {const _en=enter;enter=function(){const o=SIMALL;SIMALL=true;try{return _en.apply(this,arguments)}finally{SIMALL=o}}}
 // clima: Golfo e norte da África só são "calor forte" de abril a outubro (Doha e Dubai em fevereiro são amenos)
@@ -8202,11 +8378,7 @@ function bcBackCourt(){if(!IM)return;IM.hid=0;render()}
  s=s.replace('<div class="liveov courtov"','<div class="liveov courtov bcfocus"');
  s=s.replace(/(<div class="lastpt)/,pace+'$1')}catch(e){}return s}}
 // partida pausada: atalho fixo para voltar à quadra
-{const _r=render;render=function(...a){const ov=document.querySelector('.liveov'),st=ov?ov.scrollTop:0,k0=ov?(IM?'im':LIVE?'live':''):null;const v=_r.apply(this,a);
- try{const ov2=document.querySelector('.liveov');if(ov2&&k0&&k0===(IM?'im':LIVE?'live':'')&&st)ov2.scrollTop=st}catch(e){}
- try{let pill=document.getElementById('bcimback');if(IM&&IM.hid&&!MENU){if(!pill){pill=document.createElement('button');pill.id='bcimback';pill.className='bcimback';pill.onclick=bcBackCourt;document.body.appendChild(pill)}
-   const p=IDX.get(IM.opp);pill.innerHTML=`🎾 Partida pausada${p?' contra '+esc(p.n.split(' ').slice(-1)[0]):''} · <b>voltar à quadra</b>`}else if(pill)pill.remove()}catch(e){}
- return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------------------------------------------------------------- 3) botão voltar sempre visível
 {const _li=liveInner;liveInner=function(){const s=_li.apply(this,arguments);try{return bcBar('← Voltar',"try{skipLive()}catch(e){};closeLive()",'<span class="bcbart">vai direto ao resultado</span>')+s}catch(e){return s}}}
@@ -8253,17 +8425,7 @@ function bcBack(fromPop){if(fromPop&&BCNAVPUSHED>0)BCNAVPUSHED--;const prev=BCNA
  BCNAVBUSY=true;try{render()}finally{BCNAVBUSY=false}BCNAVLAST=bcNavGet();window.scrollTo(0,0)}
 function bcBackBtn(){if(BCNAVPUSHED>0){try{history.back();return}catch(e){}}bcBack(false)}
 window.addEventListener('popstate',()=>{try{if(IM&&!IM.hid){bcLeaveCourt();return}if(LIVE){closeLive();return}if(S&&S.modals&&S.modals.length)return;bcBack(true)}catch(e){}});
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(!S||!S.me){BCNAV=[];BCNAVLAST=null;return v}
-  const cur=bcNavGet();if(!BCNAVBUSY&&BCNAVLAST&&!bcNavEq(cur,BCNAVLAST)){BCNAV.push(BCNAVLAST);if(BCNAV.length>40)BCNAV.shift();if(bcNavRoot(cur))BCNAV=[];
-   else{try{history.pushState({bc:1},'');BCNAVPUSHED++}catch(e){}}}
-  BCNAVLAST=cur;
-  // barra de voltar fixa no topo do conteúdo
-  const old=document.getElementById('bcbkbar');if(old)old.remove();
-  if(IM&&!IM.hid||LIVE||S.modals&&S.modals.length)return v;
-  if(bcNavRoot(cur))return v;
-  const prev=BCNAV[BCNAV.length-1],host=document.querySelector('#app .pcard .box')||document.querySelector('#app .pcard')||document.querySelector('#app .cnt')||document.querySelector('#app');if(!host)return v;
-  const bar=document.createElement('div');bar.id='bcbkbar';bar.className='bcbkbar';bar.innerHTML=`<button class="bcbkb" onclick="bcBackBtn()">← ${esc(prev?bcNavLabel(prev):'Semana')}</button>`;
-  host.insertBefore(bar,host.firstChild);if(!host.closest('.pcard')){const h=document.querySelector('#app .hdr');if(h&&getComputedStyle(h).position==='sticky')bar.style.top=h.offsetHeight+'px'}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ===== v8.0: ranking de duplas de verdade =====
 // duplas fixas da IA (especialistas e simplistas), chaves de duplas em todos os torneios da semana,
@@ -8308,9 +8470,9 @@ function bcDblEvent(ev,tm,n){const T=bcDTable(ev),RD=Math.log2(n),ns=Math.min(n/
  const ch=br[0];if(ch){for(const id of ch)(IDX.get(id).dpts=IDX.get(id).dpts||[]).push([S.w,T[0]]);S.dchem=S.dchem||{};const k=ch[0]+'_'+ch[1];S.dchem[k]=Math.min(100,(S.dchem[k]||0)+8);
   if(['GS','M1000'].includes(ev.tier)){const a=IDX.get(ch[0]),b=IDX.get(ch[1]);news(`👥 Duplas em ${ev.name}: ${flag(a.c)} ${a.n} e ${flag(b.c)} ${b.n} são campeões.`)}
   S.dchamps=S.dchamps||{};(S.dchamps[ev.name]=S.dchamps[ev.name]||[]).push([year(),ch[0],ch[1]]);if(S.dchamps[ev.name].length>12)S.dchamps[ev.name].shift()}}
-{const _ew=endWeek;endWeek=function(){try{if(S&&!S.ended&&!(S.modals&&S.modals.length))bcDblWeek()}catch(e){console.error(e)}return _ew.apply(this,arguments)}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // limpa pontos de duplas muito antigos para o save não crescer
-{const _ny=newYear;newYear=function(){const r=_ny.apply(this,arguments);try{for(const p of S.pro)if(p.dpts)p.dpts=p.dpts.filter(e=>e[0]>S.w-60)}catch(e){}return r}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 
 // ===== v8.1: duplas vivas =====
 // parcerias que mudam com o tempo (fim de temporada, maus resultados, lesão do parceiro), duplas da IA jogando
@@ -8399,10 +8561,7 @@ function bcDblForm(t,firstRoundLoss){S.dstk=S.dstk||{};const k=bcDKey(t);if(t.tm
  if(S.dstk[k]>=4&&R()<.2)bcDblSplit(t,'depois de uma sequência de derrotas na estreia')}
 function bcDblSplit(t,why){const i=(S.dteams||[]).findIndex(x=>x[0]===t[0]&&x[1]===t[1]);if(i<0)return;S.dteams.splice(i,1);const k=bcDKey(t);if(S.dstk)delete S.dstk[k];
  const a=IDX.get(t[0]),b=IDX.get(t[1]);if(a&&b&&((RK.dbl||{})[a.id]||999)<=25)news(`💔 Duplas: ${flag(a.c)} ${a.n} e ${flag(b.c)} ${b.n} encerram a parceria ${why}.`)}
-{const _ny=newYear;newYear=function(){try{if(S&&S.dteams&&S.dblSim){const L=S.dteams.slice(),byP=L.slice().sort((a,b)=>bcTeamP(b)-bcTeamP(a)),byR=L.slice().sort((a,b)=>bcTeamR(b)-bcTeamR(a));
-   for(const t of L){const rp=byP.indexOf(t),rr=byR.indexOf(t),ch=(S.dchem||{})[bcDKey(t)]||0;let pr=.12;if(rp-rr>20)pr=.45;if(ch>60)pr*=.5;
-    const a=IDX.get(t[0]),b=IDX.get(t[1]);if(a&&b&&Math.abs(bcDblR(a)-bcDblR(b))>8)pr+=.2;if(R()<pr)bcDblSplit(t,'para a nova temporada')}
-   const before=new Set(S.dteams.map(bcDKey));bcDblPair();const nw=S.dteams.filter(t=>!before.has(bcDKey(t))&&t.every(id=>((RK.dbl||{})[id]||999)<=60)).sort((a,b)=>bcTeamP(b)-bcTeamP(a));for(const t of nw.slice(0,2)){const a=IDX.get(t[0]),b=IDX.get(t[1]);if(a&&b)news(`🤝 Nova dupla para a temporada: ${flag(a.c)} ${a.n} e ${flag(b.c)} ${b.n}.`)}}}catch(e){console.error(e)}return _ny.apply(this,arguments)}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 
 // ===== v8.2 (1/2): renda extra, rival de geração, vitórias marcantes, gráfico de ranking, novas conquistas =====
 const L3=(pt,en,es)=>{const l=v5Lang();return l==='en'?en:l==='es'?(es||en):pt};
@@ -8435,7 +8594,7 @@ function bcIclOffer(){const m=S.me,r=myRank('pro');if(!r||r<25||r>900||bcV2()||m
    q:L3(`${lg.e} ${bcIclNm(lg)}: ${money(fee)} por rodada (mais bônus se vencer), em ${n} fins de semana entre as semanas ${lg.w0+1} e ${lg.w1+1}. Não vale ranking, e você escolhe quais rodadas jogar.`,`${lg.e} ${bcIclNm(lg)}: ${money(fee)} per round (plus a win bonus), on ${n} weekends between weeks ${lg.w0+1} and ${lg.w1+1}. It doesn't count for ranking, and you choose which rounds to play.`,`${lg.e} ${bcIclNm(lg)}: ${money(fee)} por jornada (más bonus si ganas), en ${n} fines de semana entre las semanas ${lg.w0+1} y ${lg.w1+1}. No da puntos de ranking y eliges qué jornadas jugar.`),
    o:[{l:L3('Assinar com o clube','Sign with the club','Firmar con el club'),t:L3(`Até ${money(Math.round(fee*1.25)*n)} na temporada`,`Up to ${money(Math.round(fee*1.25)*n)} this season`,`Hasta ${money(Math.round(fee*1.25)*n)} en la temporada`),fx:{bcIcl:{lg:lg.k,club,fee,ws,pl:[]}}},
       {l:L3('Recusar','Decline','Rechazar'),t:L3('Foco total no circuito','Full focus on the tour','Foco total en el circuito'),fx:{}}]})}}
-{const _ax=applyFx;applyFx=function(fx){try{if(fx&&fx.bcIcl){S.iclC=Object.assign({y:year()},fx.bcIcl);news(L3(`🏟️ Contrato de interclubes assinado com o ${fx.bcIcl.club}.`,`🏟️ Interclubs contract signed with ${fx.bcIcl.club}.`,`🏟️ Contrato de interclubes firmado con el ${fx.bcIcl.club}.`))}}catch(e){console.error(e)}return _ax.apply(this,arguments)}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 const bcIclNow=()=>{const c=S.iclC;return c&&c.y===year()&&c.ws.includes(S.w)&&!c.pl.includes(S.w)?c:null};
 function bcIclPlay(){const c=bcIclNow();if(!c||!bcCanWeek())return;const m=S.me,o=ovr(),oppR=o+gauss()*3+1,p=1/(1+Math.pow(10,-(o-oppR)/8)),win=R()<p*(m.energy/100*.4+.6);
  const v=Math.round(c.fee*(win?1.25:1));c.pl.push(S.w);m.money+=v;try{bcLedAdd(L3('Interclubes','Interclubs','Interclubes'),v)}catch(e){}m.energy=clamp(m.energy-12,0,100);m.load=clamp((m.load||0)+6,0,100);m.st.icl=(m.st.icl||0)+1;
@@ -8539,19 +8698,11 @@ function bcRkCard(){const m=S.me,L=m.rkh||[];const rows=BCRKR==='y'?L.filter(r=>
   const i=md.html.indexOf('<div class="sumg">');md.html=i>=0?md.html.slice(0,i)+add+md.html.slice(i)+tail:add+md.html+tail}}catch(e){console.error(e)}return r}}
 
 // ---------------------------------------------------------------- semana: ganchos
-{const _ew=endWeek;endWeek=function(){try{if(S&&S.me&&!S.ended&&!S.modals.length){bcRkRec();bcBigWinNews()}}catch(e){console.error(e)}
- const r=_ew.apply(this,arguments);
- try{if(S&&S.me&&!S.ended&&!bcV2()){if(S.genR===undefined)bcGenPick();bcGenWeek();bcIclOffer();const f=S.fedB;if(f&&f.p2&&S.w>=f.p2.w){S.me.money+=f.p2.v;try{bcLedAdd(L3('Bolsa da federação','Federation grant','Beca de la federación'),f.p2.v)}catch(e){}news(L3(`🏛️ Segunda parcela da bolsa: +${money(f.p2.v)}.`,`🏛️ Second grant installment: +${money(f.p2.v)}.`,`🏛️ Segunda cuota de la beca: +${money(f.p2.v)}.`));f.p2=null}
-   const m=S.me;if(m.money<0)m.st.negW=(m.st.negW||0)+1;else if(m.st.negW>=4&&m.money>=10000&&!m.st.debtOut){m.st.debtOut=S.w}}}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{if(!bcV2()){S.genR=undefined;bcGenPick();bcRkRec()}}catch(e){console.error(e)}return r}}
 
 // ---------------------------------------------------------------- onde aparece
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&!bcV2()){const cnt=document.querySelector('.cnt');
-  if(TAB==='home'&&!S.tour&&!S.modals.length&&!document.querySelector('.bcxtra')){const h=bcXtraCard(false);if(h){try{if(S.ob&&S.ob.h)S.ob.h.cash=1;const oh=[...document.querySelectorAll('.bchint')].find(x=>/💸/.test(x.textContent)||x.querySelector('[onclick*="cash"]'));if(oh)oh.remove()}catch(e){}const a0=document.querySelector('.bcob,.bchint')||document.querySelector('.bcwk');if(a0)a0.insertAdjacentHTML('afterend',h)}}
-  if(TAB==='home'&&!document.querySelector('#bcacc-gen')){const rv=document.querySelector('#v5acc-rival'),g=bcGen();if(rv&&g){const[w,l]=h2h(g.id);rv.insertAdjacentHTML('afterend',`<details class="card acc" id="bcacc-gen"><summary><span class="acct">${L3('Rival de geração','Generation rival','Rival de generación')}</span><span class="accs">${esc(g.n.split(' ').slice(-1)[0])} · ${w}-${l}</span><i class="acci">›</i></summary><div class="accb">${bcGenCard()}</div></details>`)}}
-  if(TAB==='me'&&PROFTAB==='bens'&&cnt&&!document.querySelector('.bcxtra')){const t=cnt.querySelector('.v5tabs');const h=bcXtraCard(true);if(t&&h)t.insertAdjacentHTML('afterend',h)}
-  if(TAB==='me'&&PROFTAB==='career'&&cnt&&!document.querySelector('.bcgen')){const t=cnt.querySelector('.card.wiki')||cnt.querySelector('.v5tabs');if(t)t.insertAdjacentHTML('afterend',bcRkCard()+bcGenCard()+bcBigWinsCard())}
- }}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------------------------------------------------------------- novas conquistas
 ACH.push(
@@ -8759,19 +8910,11 @@ function bcObMig(o){if(o.st==null){o.st=0;if(o.fin&&!bcV2()){o.st=1;o.fin=0;o.ws
  <div class="bcobl">${L.map(([kk,vv])=>`<span class="${o.d[kk]?'ok':kk===k?'nx':''}"><b>${o.d[kk]?'✓':vv[0]}</b> <em>${vv[1]}</em></span>`).join('')}</div>
  <div class="xs mut" style="margin-top:6px">${L3(`Cada missão vale ${money(rw)}. Completar a etapa vale mais ${money(bn)}.`,`Each mission pays ${money(rw)}. Finishing the stage pays ${money(bn)} more.`,`Cada misión vale ${money(rw)}. Completar la etapa vale ${money(bn)} más.`)}</div></div>`}}
 // marcadores das missões
-{const _r=render;render=function(...a){try{if(S&&S.ob&&S.me){if(DRAWV)S.ob.drw=1;if(TAB==='rank')S.ob.rk=1;if(TAB==='me'&&PROFTAB==='bens')S.ob.fin=1}}catch(e){}return _r.apply(this,a)}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 {const _ev=typeof evalGoals==='function'?evalGoals:null;if(_ev)evalGoals=function(){try{if(S.ob&&S.goals&&S.goals.some(g=>goalProg(g).ok))S.ob.gl=1}catch(e){}return _ev.apply(this,arguments)}}
 
 // ---------------------------------------------------------------- pintura: tour, boas-vindas, Central de ajuda e dicas automáticas
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{const app=document.getElementById('app');const old=document.getElementById('bctour');if(old)old.remove();const oh=document.querySelector('.bchelp');if(oh)oh.remove();
-  if(S&&S.me&&!MENU&&app&&INMENU===true){try{const hb=document.querySelector('.modal button[onclick="bcHelpOpen()"]'),aj=document.querySelector('.bcms[data-k="ajuda"] .bcmb');if(hb&&aj&&!aj.contains(hb)){const g=hb.closest('.bcms');aj.prepend(hb);if(g&&!g.querySelector('.bcmb button'))g.remove();const em=document.querySelector('.bcms[data-k="ajuda"] .bcmh em');if(em)em.textContent=em.textContent.replace(/\d+/,aj.querySelectorAll(':scope > button').length)}
-   const tile=[...document.querySelectorAll('.modal button')].find(b=>b.getAttribute('onclick')==="INMENU='help';render()"&&!b.classList.contains('opt'));if(tile)tile.setAttribute('onclick','bcHelpOpen()')}catch(e){}}
-  if(S&&S.me&&!MENU&&app){
-   if(BCHELP)app.insertAdjacentHTML('beforeend',bcHelpHTML());
-   else if(BCTR){app.insertAdjacentHTML('beforeend',bcTourHTML());requestAnimationFrame(bcTourRing)}
-   else if(BCWEL&&!S.modals.length)app.insertAdjacentHTML('beforeend',bcWelHTML());
-   else if(!INMENU&&!S.modals.length&&!BCWEL){const ac=bcAcad();if(ac&&ac.mode!=='skip'&&ac.mode!=='old'){for(const c of BCTC){if(!c.ctx||ac.ctx[c.id])continue;if(document.querySelector('#app '+c.ctx)){ac.ctx[c.id]=1;setTimeout(()=>{if(!BCTR)bcTourStart([c.id],true)},500);break}}}}
-   if(S.acad&&S.acad.mode==='old'&&!S.acad.note&&!S.modals.length&&!INMENU){S.acad.note=1;if(!TOAST)TOAST=L3('🎓 Novo: Central de ajuda no menu ☰, com tour guiado por capítulos.','🎓 New: Help center in the ☰ menu, with a guided tour by chapter.','🎓 Nuevo: Centro de ayuda en el menú ☰, con tour guiado por capítulos.')}}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ===== v8.3: ilustrações — eventos, notícias, telas, momentos da carreira, CTs, treino, equipamento e viagens =====
 // tudo em SVG desenhado aqui (sem fotos nem marcas reais). Paleta própria, igual em todos os temas.
@@ -8899,8 +9042,8 @@ function bcPaintArt(){if(!S||!S.me||MENU)return;const app=document.getElementByI
  const pg=document.querySelector('.v5pagein');if(pg&&/Base e centro|Base and training|Base y centro/i.test(pg.textContent.slice(0,200))&&!pg.querySelector('.bcart')){try{const o=v5CurCt(),h1=pg.querySelector('.v5h1');if(h1)h1.insertAdjacentHTML('beforebegin',bcArt('ct',{lv:o.lv,sf:o.surf},'sub'))}catch(e){}}
  if(TAB==='home'&&S.tour){const lg=[...document.querySelectorAll('.cnt .card .log')].find(x=>/→.*km/.test(x.textContent));if(lg&&!lg.parentElement.querySelector('.bcart')){const t=lg.textContent.match(/([^\n→]+?)\s*→\s*([^\n(]+?)\s*\(([\d.,]+)\s*km/);if(t){const km=+t[3].replace(/[.,]/g,'');lg.insertAdjacentHTML('beforebegin',bcArt('travel',{from:t[1].trim(),to:t[2].trim(),km},'sub trv'))}}}
  const xt=document.querySelector('.bcxtra');if(xt&&!xt.querySelector('.bcart')){const k=xt.querySelector('.bckick');if(k)k.insertAdjacentHTML('afterend',bcArt('money',{},'sub sm'))}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{bcPaintArt()}catch(e){console.error(e)}return v}}
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{if(S&&S.me&&!S.ended)bcMomWeek()}catch(e){console.error(e)}return r}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{S.mom=null;bcMomInit()}catch(e){}return r}}
 
 // ===== v8.4: mais ilustrações — resultado, clima, cidades, giras, equipe, corpo, golpes, bens, negócios, causas, patrocínios, tutorial, circuito, telas vazias e capa =====
@@ -9032,7 +9175,7 @@ function bcPaintArt2(){
  // Central de ajuda: capítulos
  document.querySelectorAll('.bchelp .bchc > span').forEach(sp=>{if(sp.querySelector('svg'))return;const id=((sp.parentElement.getAttribute('onclick')||'').match(/\['(\w+)'\]/)||[])[1];const sc=BCCHSC[id];if(sc)sp.innerHTML=bcArt(sc,{n:1,k:'clay'},'chap')})}
 const BCCHSC={base:'week',tour:'tours',match:'tourn',court:'win',team:'team',money:'money',social:'social',career:'rank',season:'season'};
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{bcPaintArt2()}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // tutorial: ilustração no primeiro passo de cada capítulo
 {const _th=bcTourHTML;bcTourHTML=function(){let h=_th();try{const c=bcTourCur();if(c&&BCTR.i===0&&BCCHSC[c.ch.id])h=h.replace('<b class="bctt">',bcArt(BCCHSC[c.ch.id],{n:1,k:'clay'},'tourart')+'<b class="bctt">')}catch(e){}return h}}
 // janelas: lesão com mapa do corpo
@@ -9458,7 +9601,104 @@ const NAVI=(()=>{const w=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fil
 const EMOJI_RE=/(?:(?![★☆✓✔●○◐›‹←→↑↓·])(?:\p{Extended_Pictographic}|\p{Emoji_Modifier})|\uFE0F|\u200D|\u20E3)+[ \u00A0]?/gu;
 const DEEMO_SEL='.momo span,button,h1,h2,h3,summary,.sec-t,.mk,.chip,.lastpt,.feed>div,.keyline,.live-dot,.dect,.ribbon,.mname,.ev b,.small b,.hy+div b,th,label';
 function deEmoji(root){if(!MIN||!root)return;root.querySelectorAll(DEEMO_SEL).forEach(el=>{if(el.closest('.ic,.fl,svg,.igbar,.thm'))return;const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const ns=[];let n;while(n=tw.nextNode())ns.push(n);const before=el.textContent;let changed=[];for(const t of ns){if(t.parentNode&&t.parentNode.closest&&t.parentNode.closest('.fl,svg'))continue;const v=t.nodeValue.replace(EMOJI_RE,'');if(v!==t.nodeValue)changed.push([t,v])}if(!changed.length)return;const left=changed.reduce((acc,[t,v])=>acc.replace(t.nodeValue,v),before);if(!left.trim())return;for(const[t,v]of changed)t.nodeValue=v})}
-function render(){autoSkip();render0();try{deEmoji(document.getElementById('app')||document.body)}catch(e){}if(IM)courtMount();if(LIVE&&REPI!=null)requestAnimationFrame(repMount);if(TOAST&&!TOASTT){TOASTT=setTimeout(()=>{TOAST=null;TOASTT=null;const el=document.getElementById('toast');if(el)el.remove()},3000)}if(S&&!MENU&&!S.ended){const st=[...document.querySelectorAll('.hdr .st b')].map(x=>x.textContent);if(PREVH&&PREVH.length===st.length)document.querySelectorAll('.hdr .st').forEach((el,i)=>{if(st[i]!==PREVH[i])el.classList.add('bump')});PREVH=st;LASTTAB=TAB}}
+// núcleo do desenho da tela; quem chama é render(), logo abaixo, que junta as camadas das versões seguintes
+function renderCore(){autoSkip();render0();try{deEmoji(document.getElementById('app')||document.body)}catch(e){}if(IM)courtMount();if(LIVE&&REPI!=null)requestAnimationFrame(repMount);if(TOAST&&!TOASTT){TOASTT=setTimeout(()=>{TOAST=null;TOASTT=null;const el=document.getElementById('toast');if(el)el.remove()},3000)}if(S&&!MENU&&!S.ended){const st=[...document.querySelectorAll('.hdr .st b')].map(x=>x.textContent);if(PREVH&&PREVH.length===st.length)document.querySelectorAll('.hdr .st').forEach((el,i)=>{if(st[i]!==PREVH[i])el.classList.add('bump')});PREVH=st;LASTTAB=TAB}}
+// render: redesenha a tela. Junta, em um lugar só, as 24 camadas que as versões 5.9 a 8.4 tinham empilhado
+// em volta do núcleo (renderCore). A ordem é exatamente a da pilha antiga: primeiro a parte "antes" das
+// camadas mais novas até as mais antigas, depois o núcleo, depois a parte "depois" das mais antigas até as
+// mais novas. Os números entre colchetes são os módulos de src/js de onde cada camada veio.
+function render(){
+ // ---------- antes ----------
+ // [1460a] tour guiado: marca as telas que o jogador já visitou
+ try{if(S&&S.ob&&S.me){if(DRAWV)S.ob.drw=1;if(TAB==='rank')S.ob.rk=1;if(TAB==='me'&&PROFTAB==='bens')S.ob.fin=1}}catch(e){}
+ // [1420a] guarda a rolagem da partida para não pular ao redesenhar
+ const ov1420=document.querySelector('.liveov'),st1420=ov1420?ov1420.scrollTop:0,k1420=ov1420?(IM?'im':LIVE?'live':''):null;
+ // [1400] circuito (ATP/WTA) e migração de saves antigos
+ try{if(S){if(BCCS!==(S.circ==='WTA'?'W':'A'))bcCircSync();if(!S._v77)bcMig77()}}catch(e){}
+ // [1250] primeiros passos
+ try{if(S&&S.ob&&!MENU)bcObTick()}catch(e){}
+ // [1180] todo atleta tem técnico
+ try{if(S&&S.me&&!S.cm&&!S.ended&&S.coaches&&!S.me.coachId&&!MENU)bcEnsureCo()}catch(e){}
+ // [1040] notícia do confronto com o rival
+ try{if(S&&S.hist&&S.hist[0]){const h=S.hist[0];if(h.rv&&!h.rvN){h.rvN=1;const p=IDX.get(h.o);if(p){const [w,l]=h2h(h.o);const fin=h.rd==='Final';
+  const t=h.win?(fin?`🏆⚔️ ${S.me.name} vence ${p.n} na final de ${h.e} e ${w>l?`abre ${w} a ${l} no confronto`:w===l?`empata o clássico em ${w} a ${l}`:`diminui a diferença para ${w} a ${l}`}.`:w===l?`⚔️ Tudo igual: ${S.me.name} bate ${p.n} e empata o confronto em ${w} a ${l}.`:`⚔️ ${S.me.name} vence ${p.n} em ${h.e} (${h.s}). Confronto: ${w} a ${l}.`)
+   :(fin?`⚔️ ${p.n} vence a final de ${h.e} contra ${S.me.name}. Confronto: ${w} a ${l}.`:`⚔️ ${p.n} leva a melhor em ${h.e} (${h.s}). Confronto: ${w} a ${l}.`);news(t);if(fin)S.heat=clamp((S.heat||0)+8,0,100)}}}}catch(e){}
+
+ // ---------- núcleo ----------
+ renderCore();
+
+ // ---------- depois ----------
+ // [1030] painel lateral no computador / [1130] contadores / [1150] menu
+ try{v5RailUpd()}catch(e){}
+ try{bcCount()}catch(e){}
+ bcMenuFix();
+ // [1190] modo treinador: peneira, formulário e painel da equipe
+ try{if(PEN&&(!S||MENU)){const app=document.getElementById('app');if(app)app.innerHTML=bcPenView()}else{bcCoachForm();
+ if(bcV2()&&!MENU){if(!['sim','fast'].includes(S.me.pmode))S.me.pmode='sim';document.querySelectorAll('[onclick^="v5SetMM(\'play\')"],[onclick^="v5SetPM("]').forEach(e=>e.style.display='none');
+  if(TAB==='home'&&!S.tour){const wk=document.querySelector('.bcwk');if(wk&&!document.querySelector('.bcteam'))wk.insertAdjacentHTML('afterend',bcTeamPanel())}}}}catch(e){console.error(e)}
+ // [1200] sala de troféus do técnico
+ try{if(bcV2()&&!MENU&&TAB==='me'&&!document.querySelector('.bctro')){const ct=document.querySelector('.bcsoc')||document.querySelector('#app .cnt > *');if(ct)ct.insertAdjacentHTML('afterend',bcTroCard())}}catch(e){console.error(e)}
+ // [1210] nível dos técnicos
+ try{if(S&&!MENU){document.querySelectorAll('.v5co[onclick]').forEach(b=>{if(b.querySelector('.bclvb'))return;const id=(b.getAttribute('onclick').match(/V5CO='([^']+)'/)||[])[1];const c=id&&COI.get(id);if(!c)return;const lv=bcCoLv(c);const t=b.querySelector('b');if(t)t.insertAdjacentHTML('afterend',` <span class="bclvb">Nv ${lv}</span>`)});
+  if(bcV2())document.querySelectorAll('[onclick^="S.me.pmode=\'key\'"],[onclick^="S.me.pmode=\'all\'"]').forEach(e=>e.style.display='none')}}catch(e){}
+ // [1250] cartões de primeiros passos e dicas
+ try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.tour&&!S.modals.length){const wk=document.querySelector('.bcwk');if(wk&&!document.querySelector('.bcob,.bchint')){const h=bcObCard()+bcHintCard();if(h)wk.insertAdjacentHTML('afterend',h)}}}catch(e){console.error(e)}
+ // [1260a] ficha da seleção / [1260b] Jogos Pan-Americanos
+ try{if(S&&S.me&&!MENU&&TAB==='me'&&PROFTAB==='career'&&!document.querySelector('.bcsel')){const w=document.querySelector('.card.wiki');if(w)w.insertAdjacentHTML('afterend',bcSelCard())}}catch(e){console.error(e)}
+ try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.tour&&!S.modals.length&&!document.querySelector('.bcpan')){const h=bcPanCard();if(h){const wk=document.querySelector('.bcwk');if(wk)wk.insertAdjacentHTML('afterend',h)}}}catch(e){console.error(e)}
+ // [1310a] caminho na chave
+ try{if(S&&S.tour&&!MENU&&TAB==='home'&&!S.modals.length&&!IM&&!LIVE&&!document.querySelector('.bcpath')){const h=document.querySelector('.v5h1');const sec=h&&h.closest('section');if(sec){const c=bcPathCard();if(c){sec.insertAdjacentHTML('afterend',c);const now=document.querySelector('.bcst.now');if(now){const sc=now.parentNode;sc.scrollLeft=Math.max(0,now.offsetLeft-sc.clientWidth/2+now.clientWidth/2)}}}}}catch(e){console.error(e)}
+ // [1310b] seletor de treino por dia
+ try{if(S&&!MENU&&TAB==='train'){const P=wplan(),m=S.me;document.querySelectorAll('.wday select').forEach((sel,i)=>{if(sel.dataset.bc)return;sel.dataset.bc=1;sel.style.display='none';const k=P[i],at=ATTR.find(x=>x[0]===k),v=at?Math.round(m.attrs[k]):null,ic=BCTRI[k]||['•',''];
+  sel.insertAdjacentHTML('afterend',`<button class="bcdayb ${k==='rest'?'rest':''}" onclick="bcDayOpen(${i})"><span class="bctri">${ic[0]}</span><span class="bcdayt"><b>${esc(bcDayLbl(k))}</b>${v!=null?`<span class="bctrb"><i style="width:${v}%"></i></span>`:`<small>${esc(ic[1])}</small>`}</span>${v!=null?`<span class="bcdayv">${v}</span>`:''}<span class="bcdayc" aria-hidden="true">›</span></button>`)})}}catch(e){console.error(e)}
+ // [1320a] torneio planejado e pontos a defender
+ try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.modals.length){const wk=document.querySelector('.bcwk');if(wk&&!S.tour&&!document.querySelector('.bcdef,.bcpln')){const h=bcPlanNote()+bcDefCard();if(h)wk.insertAdjacentHTML('afterend',h)}
+   // botão principal: quem já está inscrito "joga", não "se inscreve"
+   const P=bcPlanned();if(P&&P.st.ok&&(PSEL||0)===0)document.querySelectorAll('button').forEach(b=>{for(const n of b.childNodes)if(n.nodeType===3&&/^Inscrever/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/^Inscrever/,'Ir para o torneio')})}
+  // defesa no torneio em andamento
+  if(S&&S.tour&&!S.tour.over&&TAB==='home'){const box=document.querySelector('.bcpath .bcstake');const d=bcDefOf(S.w);if(box&&d.pts&&!box.querySelector('.bcdf')){const ev=curEv();box.insertAdjacentHTML('beforeend',`<div class="bcdf"><span>Defendendo</span><b>${d.pts} pts${d.ev===ev.name?` · chegar ${bcNeedRound(ev,d.pts)}`:''}</b></div>`)}}
+ }catch(e){console.error(e)}
+ // [1320b] números em português
+ try{bcDecFix(document.getElementById('app'))}catch(e){}
+ // [1410] pendências obrigatórias antes dos primeiros passos
+ try{if(S&&!MENU&&TAB==='home'){const mu=document.querySelector('#app .v5wk > .v5must'),ob=document.querySelector('#app .v5wk > .bcob');if(mu&&ob&&ob.compareDocumentPosition(mu)&Node.DOCUMENT_POSITION_FOLLOWING)ob.before(mu)}}catch(e){}
+ // [1420a] devolve a rolagem da partida e mostra o botão de voltar à quadra
+ try{const ov2=document.querySelector('.liveov');if(ov2&&k1420&&k1420===(IM?'im':LIVE?'live':'')&&st1420)ov2.scrollTop=st1420}catch(e){}
+ try{let pill=document.getElementById('bcimback');if(IM&&IM.hid&&!MENU){if(!pill){pill=document.createElement('button');pill.id='bcimback';pill.className='bcimback';pill.onclick=bcBackCourt;document.body.appendChild(pill)}
+   const p=IDX.get(IM.opp);pill.innerHTML=`🎾 Partida pausada${p?' contra '+esc(p.n.split(' ').slice(-1)[0]):''} · <b>voltar à quadra</b>`}else if(pill)pill.remove()}catch(e){}
+ // [1420b] histórico de navegação e barra "voltar"
+ (()=>{try{if(!S||!S.me){BCNAV=[];BCNAVLAST=null;return}
+  const cur=bcNavGet();if(!BCNAVBUSY&&BCNAVLAST&&!bcNavEq(cur,BCNAVLAST)){BCNAV.push(BCNAVLAST);if(BCNAV.length>40)BCNAV.shift();if(bcNavRoot(cur))BCNAV=[];
+   else{try{history.pushState({bc:1},'');BCNAVPUSHED++}catch(e){}}}
+  BCNAVLAST=cur;
+  // barra de voltar fixa no topo do conteúdo
+  const old=document.getElementById('bcbkbar');if(old)old.remove();
+  if(IM&&!IM.hid||LIVE||S.modals&&S.modals.length)return;
+  if(bcNavRoot(cur))return;
+  const prev=BCNAV[BCNAV.length-1],host=document.querySelector('#app .pcard .box')||document.querySelector('#app .pcard')||document.querySelector('#app .cnt')||document.querySelector('#app');if(!host)return;
+  const bar=document.createElement('div');bar.id='bcbkbar';bar.className='bcbkbar';bar.innerHTML=`<button class="bcbkb" onclick="bcBackBtn()">← ${esc(prev?bcNavLabel(prev):'Semana')}</button>`;
+  host.insertBefore(bar,host.firstChild);if(!host.closest('.pcard')){const h=document.querySelector('#app .hdr');if(h&&getComputedStyle(h).position==='sticky')bar.style.top=h.offsetHeight+'px'}}catch(e){console.error(e)}})();
+ // [1450] renda extra, rival de geração e cartões da carreira
+ try{if(S&&S.me&&!MENU&&!bcV2()){const cnt=document.querySelector('.cnt');
+  if(TAB==='home'&&!S.tour&&!S.modals.length&&!document.querySelector('.bcxtra')){const h=bcXtraCard(false);if(h){try{if(S.ob&&S.ob.h)S.ob.h.cash=1;const oh=[...document.querySelectorAll('.bchint')].find(x=>/💸/.test(x.textContent)||x.querySelector('[onclick*="cash"]'));if(oh)oh.remove()}catch(e){}const a0=document.querySelector('.bcob,.bchint')||document.querySelector('.bcwk');if(a0)a0.insertAdjacentHTML('afterend',h)}}
+  if(TAB==='home'&&!document.querySelector('#bcacc-gen')){const rv=document.querySelector('#v5acc-rival'),g=bcGen();if(rv&&g){const[w,l]=h2h(g.id);rv.insertAdjacentHTML('afterend',`<details class="card acc" id="bcacc-gen"><summary><span class="acct">${L3('Rival de geração','Generation rival','Rival de generación')}</span><span class="accs">${esc(g.n.split(' ').slice(-1)[0])} · ${w}-${l}</span><i class="acci">›</i></summary><div class="accb">${bcGenCard()}</div></details>`)}}
+  if(TAB==='me'&&PROFTAB==='bens'&&cnt&&!document.querySelector('.bcxtra')){const t=cnt.querySelector('.v5tabs');const h=bcXtraCard(true);if(t&&h)t.insertAdjacentHTML('afterend',h)}
+  if(TAB==='me'&&PROFTAB==='career'&&cnt&&!document.querySelector('.bcgen')){const t=cnt.querySelector('.card.wiki')||cnt.querySelector('.v5tabs');if(t)t.insertAdjacentHTML('afterend',bcRkCard()+bcGenCard()+bcBigWinsCard())}
+ }}catch(e){console.error(e)}
+ // [1460b] Central de ajuda, tour guiado e boas-vindas
+ try{const app=document.getElementById('app');const old=document.getElementById('bctour');if(old)old.remove();const oh=document.querySelector('.bchelp');if(oh)oh.remove();
+  if(S&&S.me&&!MENU&&app&&INMENU===true){try{const hb=document.querySelector('.modal button[onclick="bcHelpOpen()"]'),aj=document.querySelector('.bcms[data-k="ajuda"] .bcmb');if(hb&&aj&&!aj.contains(hb)){const g=hb.closest('.bcms');aj.prepend(hb);if(g&&!g.querySelector('.bcmb button'))g.remove();const em=document.querySelector('.bcms[data-k="ajuda"] .bcmh em');if(em)em.textContent=em.textContent.replace(/\d+/,aj.querySelectorAll(':scope > button').length)}
+   const tile=[...document.querySelectorAll('.modal button')].find(b=>b.getAttribute('onclick')==="INMENU='help';render()"&&!b.classList.contains('opt'));if(tile)tile.setAttribute('onclick','bcHelpOpen()')}catch(e){}}
+  if(S&&S.me&&!MENU&&app){
+   if(BCHELP)app.insertAdjacentHTML('beforeend',bcHelpHTML());
+   else if(BCTR){app.insertAdjacentHTML('beforeend',bcTourHTML());requestAnimationFrame(bcTourRing)}
+   else if(BCWEL&&!S.modals.length)app.insertAdjacentHTML('beforeend',bcWelHTML());
+   else if(!INMENU&&!S.modals.length&&!BCWEL){const ac=bcAcad();if(ac&&ac.mode!=='skip'&&ac.mode!=='old'){for(const c of BCTC){if(!c.ctx||ac.ctx[c.id])continue;if(document.querySelector('#app '+c.ctx)){ac.ctx[c.id]=1;setTimeout(()=>{if(!BCTR)bcTourStart([c.id],true)},500);break}}}}
+   if(S.acad&&S.acad.mode==='old'&&!S.acad.note&&!S.modals.length&&!INMENU){S.acad.note=1;if(!TOAST)TOAST=L3('🎓 Novo: Central de ajuda no menu ☰, com tour guiado por capítulos.','🎓 New: Help center in the ☰ menu, with a guided tour by chapter.','🎓 Nuevo: Centro de ayuda en el menú ☰, con tour guiado por capítulos.')}}}catch(e){console.error(e)}
+ // [1470] e [1480] ilustrações
+ try{bcPaintArt()}catch(e){console.error(e)}
+ try{bcPaintArt2()}catch(e){console.error(e)}
+}
 function render0(){
  const app=document.getElementById('app');
  if(MENU){app.innerHTML=menuView();return}

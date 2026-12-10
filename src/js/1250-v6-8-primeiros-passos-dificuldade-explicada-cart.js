@@ -66,8 +66,8 @@ function bcHintCard(){const o=S.ob;if(!o||S.ended||S.tour)return'';o.h=o.h||{};f
 {const _ng=newGame;newGame=function(o){const r=_ng.apply(this,arguments);try{S.ob=null;bcObInit()}catch(e){}return r}}
 {const _sp=setPreset;setPreset=function(){const r=_sp.apply(this,arguments);try{if(S.ob)S.ob.tr=1}catch(e){}return r}}
 {const _sd=setDay;setDay=function(){const r=_sd.apply(this,arguments);try{if(S.ob)S.ob.tr=1}catch(e){}return r}}
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{bcObTick()}catch(e){}return r}}
-{const _r=render;render=function(...a){try{if(S&&S.ob&&!MENU)bcObTick()}catch(e){}const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.tour&&!S.modals.length){const wk=document.querySelector('.bcwk');if(wk&&!document.querySelector('.bcob,.bchint')){const h=bcObCard()+bcHintCard();if(h)wk.insertAdjacentHTML('afterend',h)}}}catch(e){console.error(e)}return v}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------- conquistas: novas, cerimônia e cartão ----------
 const bcStreak=()=>{let b=0,c=0;for(const h of (S.hist||[]).slice().reverse()){if(h.tier==='TEAM')continue;if(h.win){c++;b=Math.max(b,c)}else c=0}return b};
@@ -89,7 +89,7 @@ function bcAchShare(id){const a=bcAchOf(id),m=S.me;if(!a||!(m.ach||{})[id])retur
  bcShareCard({kick:'Conquista desbloqueada',tag:RARL[rr][0],col:rr>=3?'#FFD400':rr===2?'#B388FF':rr===1?'#39C0FF':'#FFE14D',icon:a[1],title:a[2],big:year0(m.ach[id]),name:m.name,sub:`${COUNTRIES[m.c][1]} · ${myRank('pro')?'#'+myRank('pro')+' do mundo':myRank('jr')?'#'+myRank('jr')+' juvenil':'Breakpoint Tênis'}`,why:a[3],file:`breakpoint_conquista_${id}`})}
 {const _c=checkAch;checkAch=function(){const m=S.me,b=new Set(Object.keys(m.ach||{}));const r=_c.apply(this,arguments);try{if(QUIET||bcV2())return r;const nw=Object.keys(m.ach||{}).filter(k=>!b.has(k)).map(bcAchOf).filter(Boolean).sort((x,y)=>(RARE[y[0]]??1)-(RARE[x[0]]??1));const a=nw[0];
  if(a&&(RARE[a[0]]??1)>=1&&!S.modals.some(x=>x.k==='Conquista')){const rr=RARE[a[0]]??1;S.modals.push({k:'Conquista',e:a[1],ti:a[2],q:`${a[3]}. Conquista ${RARL[rr][0].toLowerCase()}${nw.length>1?`, junto com mais ${nw.length-1}`:''}.`,html:`<div class="bcachm">${badgeSVG(a[0],a[1],true)}</div>`,o:[{l:'Continuar',t:'',fx:{}},{l:'Compartilhar a conquista',t:'Imagem pronta para Instagram e X',fx:{bcAch:a[0]}}]})}}catch(e){console.error(e)}return r}}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcAch){const id=fx.bcAch;setTimeout(()=>bcAchShare(id),0)}}catch(e){}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _ac=achCard;achCard=function(){let h=_ac.apply(this,arguments);try{const A=S.me.ach||{};ACH.forEach(([id,e,nm,d])=>{h=h.replace(`<div class="bdg on" title="${esc(d)}">${badgeSVG(id,e,true)}`,`<div class="bdg on" role="button" title="${esc(d)}" onclick="bcAchShare('${id}')">${badgeSVG(id,e,true)}`).replace(`<div class="bdg " title="${esc(d)}">${badgeSVG(id,e,false)}`,`<div class="bdg " role="button" title="${esc(d)}" onclick="TOAST='🔒 ${esc(d).replace(/'/g,'’')}.';render()">${badgeSVG(id,e,false)}`)});
  h=h.replace('</h3>','</h3><div class="xs mut" style="margin:-2px 0 6px">Toque numa conquista para gerar a imagem e compartilhar.</div>')}catch(e){}return h}}
 

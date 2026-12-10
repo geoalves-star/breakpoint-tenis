@@ -9,8 +9,7 @@ const bcStCost=()=>{const s=bcSt();return Object.keys(BCSTF).reduce((t,k)=>t+BCS
 function bcStSet(k,lv){const s=bcSt(),c=S.cm;lv=clamp(lv,0,3);if(k==='sc'&&lv>(s.sc||0)&&bcSlots()<1){TOAST='O olheiro só ajuda quando você tem vaga para alunos. Construa a academia ou suba a habilidade Gestão.';render();return}if(lv>(s[k]||0)&&c.wallet<BCSTF[k].c[lv]*2){TOAST=`Sua conta precisa de pelo menos ${money(BCSTF[k].c[lv]*2)} para contratar.`;render();return}
  const up=lv>(s[k]||0);s[k]=lv;news(up?`🧰 ${BCSTF[k].n} ${lv>1?'promovido ao nível '+lv:'contratado'} (${money(BCSTF[k].c[lv])}/sem).`:lv?`🧰 ${BCSTF[k].n} rebaixado ao nível ${lv}.`:`🧰 Você dispensou o ${BCSTF[k].n.toLowerCase()}.`);if(k==='sc'&&up&&!c.scW)c.scW=S.w;save();render()}
 // salário semanal e efeitos
-{const _ew=endWeek;endWeek=function(){const w0=S.w;const r=_ew.apply(this,arguments);try{if(S.w!==w0&&bcV2()&&!S.ended){const c=S.cm,s=bcSt(),cost=bcStCost();if(cost){c.wallet-=cost;if(c.wallet<0){const k=Object.keys(BCSTF).filter(k=>s[k]).sort((a,b)=>BCSTF[b].c[s[b]]-BCSTF[a].c[s[a]])[0];if(k){s[k]=0;news(`💸 Sem dinheiro na conta: o ${BCSTF[k].n.toLowerCase()} deixou a equipe.`)}}}
-  if(s.fis)S.me.energy=clamp(S.me.energy+s.fis,0,100);bcScWeek()}}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _p=cmPupWeek;cmPupWeek=function(){const r=_p.apply(this,arguments);try{if(bcV2()){const c=S.cm,s=bcSt();for(const x of (c.pup||[])){const p=IDX.get(x.id);if(!p)continue;if(s.pf&&p.r<p.pot)p.r=Math.min(p.pot,p.r+.0035*s.pf*(x.foc==='treino'?1.5:1));if(s.fis&&String(c.box)!==String(x.id))x.tr=clamp((x.tr??60)+.02*s.fis,0,100)}}}catch(e){}return r}}
 {const _g=gain;gain=function(k,base){const lv=bcStLv('pf');return _g.call(this,k,lv?base*(k==='fi'?1+.1*lv:1+.03*lv):base)}}
 {const _i=injure;injure=function(a,b){const lv=bcStLv('fis');if(lv&&R()<.1*lv){news('🩺 O fisioterapeuta da equipe segurou a dor a tempo: nada de lesão.');return}return _i.apply(this,arguments)}}
@@ -28,7 +27,7 @@ const bcScOdds=()=>clamp(.4+.06*bcMyLv()+.05*(cmRep()-1),.4,.95);
 function bcScInvite(id){const c=S.cm,p=IDX.get(id);if(!p)return;if(!bcFree()){TOAST='Sem vaga na equipe. Libere uma vaga ou construa estrutura para mais alunos.';return}
  if(R()<bcScOdds()){c.pup=c.pup||[];c.pup.push({id,since:S.w,r0:p.r,n:p.n,c:p.c,t:0,tr:58,foc:'comp'});c.pupN=(c.pupN||0)+1;c.rad=(c.rad||[]).filter(x=>x.id!==id);news(`🔭 ${flag(p.c)} ${p.n} aceitou o convite e entrou na sua equipe.`);TOAST=`✅ ${p.n} entrou na sua equipe`}
  else{c.rad=(c.rad||[]).filter(x=>x.id!==id);c.rad.push({id,w:S.w,no:S.w});news(`🔭 ${p.n} agradeceu o convite, mas preferiu esperar. Fica no seu radar.`);TOAST=`${p.n} preferiu esperar`}}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcScIn!=null)bcScInvite(fx.bcScIn);if(fx&&fx.bcScR!=null){const c=S.cm;c.rad=(c.rad||[]).filter(x=>x.id!==fx.bcScR);c.rad.push({id:fx.bcScR,w:S.w,est:(c.scR&&c.scR.id===fx.bcScR)?c.scR.est:null});if(c.rad.length>5)c.rad.shift();TOAST='🔭 Guardado no radar'}}catch(e){console.error(e)}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 function bcRadInv(id){const c=S.cm,x=(c.rad||[]).find(q=>q.id===id);if(x&&x.no!=null&&S.w-x.no<8){TOAST=`Espere mais ${8-(S.w-x.no)} semana(s) para convidar de novo.`;render();return}bcScInvite(id);save();render()}
 // ---------- painel da equipe ----------
 function bcStaffHtml(){const c=S.cm,s=bcSt(),cost=bcStCost();

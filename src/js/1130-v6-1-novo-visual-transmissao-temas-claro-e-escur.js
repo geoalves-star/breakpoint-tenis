@@ -55,7 +55,7 @@ function bcDot(el){try{if(!el||el.nodeType!==1||el.closest(BCPX))return;const tx
 function bcDotScan(root){if(!root||root.nodeType!==1)return;const L=root.querySelectorAll('p,small,span,div,li,dd,.small,.xs');for(const el of L){if(el.children.length>3)continue;bcDot(el)}}
 (function(){try{let busy=0;const mo=new MutationObserver(ms=>{if(busy)return;busy=1;try{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType===1){bcDot(n);bcDotScan(n)}})}finally{busy=0}});const go2=()=>mo.observe(document.body,{childList:true,subtree:true});document.body?go2():document.addEventListener('DOMContentLoaded',go2)}catch(e){}})();
 // ---------- depois de cada render ----------
-{const _r=render;render=function(){_r.apply(this,arguments);try{bcCount()}catch(e){}}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // guias abertos só nas primeiras visitas de cada aba
 {const _g2=go;go=function(t){try{OPTS.bcSeen=OPTS.bcSeen||{};OPTS.bcSeen[t]=(OPTS.bcSeen[t]||0)+1;if(OPTS.bcSeen[t]>=3){OPTS.gdOff=OPTS.gdOff||{};if(OPTS.gdOff[t]==null)OPTS.gdOff[t]=true}localStorage.setItem('breakpoint_opts',JSON.stringify(OPTS))}catch(e){}return _g2.apply(this,arguments)}}
 

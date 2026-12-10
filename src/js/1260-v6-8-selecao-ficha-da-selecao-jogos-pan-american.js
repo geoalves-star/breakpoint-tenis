@@ -9,7 +9,7 @@ function bcSelCard(){const m=S.me,st=m.st,H=(S.hist||[]).filter(h=>h.tier==='TEA
   <div><b>${cv}</b><span>convocaç${cv===1?'ão':'ões'}</span></div><div><b>${wl(dv)}</b><span>na ${TEAMN()}</span></div><div><b>${tw}</b><span>título${tw===1?'':'s'} por equipe</span></div><div><b>${md.length+pn.length}</b><span>medalha${md.length+pn.length===1?'':'s'}</span></div></div>
   ${md.length||pn.length?`<div class="bcselm">${md.map(x=>`<span>${ic(x.k)} Olimpíadas ${x.y}</span>`).join('')}${pn.map(x=>`<span>${ic(x.k)} Pan-Americano ${x.y}</span>`).join('')}</div>`:''}
   ${(st.dv&&st.dv.y||[]).length?`<div class="xs mut" style="margin-top:6px">Convocações em ${st.dv.y.join(', ')}.</div>`:''}</div>`}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='me'&&PROFTAB==='career'&&!document.querySelector('.bcsel')){const w=document.querySelector('.card.wiki');if(w)w.insertAdjacentHTML('afterend',bcSelCard())}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------- Jogos Pan-Americanos (países das Américas, a cada 4 anos) ----------
 const BCAMER=['BR','AR','US','CA','CL','CO','MX','PE','PY','BO'];
@@ -36,10 +36,10 @@ function bcPanPlay(acc){const m=S.me,y=year(),[city,iso]=bcPanHost(y);S.pan={y,d
  else news(`🌎 ${m.name} se despede dos Jogos Pan-Americanos de ${city}.`);
  S.busy=S.w;S.busyName='Jogos Pan-Americanos';S.busyMsg='Você jogou os Jogos Pan-Americanos nesta semana.';
  S.modals.push({k:'Seleção',e:'🌎',ti:`Jogos Pan-Americanos ${y}`,q:'',html:`<p><b>${esc(city)} · quadra dura</b></p>${log.map(x=>`<div class="small">${x}</div>`).join('')}<p style="font-weight:700" class="${med?'win':'loss'}">${med==='ouro'?'🥇 MEDALHA DE OURO!':med==='prata'?'🥈 Medalha de prata.':med==='bronze'?'🥉 Medalha de bronze.':'Sem medalha desta vez.'}</p>`,o:[{l:'Continuar',t:'',fx:{}}].concat(med?[{l:'Compartilhar a medalha',t:'Imagem pronta para Instagram e X',fx:{bcPanSh:med}}]:[])});try{checkAch()}catch(e){}save();render()}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcPanSh){const k=fx.bcPanSh,m=S.me,y=year();setTimeout(()=>bcShareCard({kick:'Jogos Pan-Americanos',tag:String(y),icon:k==='ouro'?'🥇':k==='prata'?'🥈':'🥉',title:`Medalha de ${k}`,big:bcPanHost(y)[0],name:m.name,sub:`${COUNTRIES[m.c][1]} · tênis, simples`,file:`breakpoint_pan_${y}`}),0)}}catch(e){}return r}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.tour&&!S.modals.length&&!document.querySelector('.bcpan')){const h=bcPanCard();if(h){const wk=document.querySelector('.bcwk');if(wk)wk.insertAdjacentHTML('afterend',h)}}}catch(e){console.error(e)}return v}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // a semana do Pan não passa em branco: se o jogador avançar sem responder, conta como recusa silenciosa
-{const _ew=endWeek;endWeek=function(){try{if(!S.modals.length&&!S.tour&&bcPanOk())S.pan={y:year(),done:1}}catch(e){}return _ew.apply(this,arguments)}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 
 // ---------- técnico capitão da seleção (modo treinador) ----------
 BCMIL.push(['capt','🇺🇳','Capitão campeão','Sua seleção vence a competição por equipes com você de capitão.',40000,2]);
@@ -53,7 +53,7 @@ function bcCapInvite(){const c=S.cm,y=year(),sp=SPW(),wk=S.w%52;if(!bcV2()||S.en
  if(wk!==((sp.q-2+52)%52))return;c.capInv[y]=1;const ci=c.c??S.me.c;if(teamOf(ci).length<3)return;
  S.modals.push({k:'Seleção',e:'🇺🇳',ti:`Convite da federação: capitã${c.f?'':'o'} da seleção`,q:`A federação ${flag(ci)} quer você no comando da seleção na ${TEAMN()} de ${y}. Os jogadores convocados rendem mais com você (+${(1+.2*bcMyLv()).toFixed(1).replace('.',',')} no nível) e cada confronto vencido dá experiência de técnico.`,html:`<div class="xs mut" style="margin-top:6px">${lineupHtml(ci).replace(/Capitão: [^<]*/,'Convocados hoje')}</div>`,
   o:[{l:'Aceitar o convite',t:'Você comanda a seleção nesta temporada',fx:{bcCap:1}},{l:'Recusar',t:'Foco total na sua equipe',fx:{}}]})}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcCap){const c=S.cm,ci=c.c??S.me.c;c.cap={y:year(),c:ci,res:[],q:null,fin:0};S.capt=S.capt||{};S.capt[ci]=c.n;news(`🇺🇳 ${c.n} é ${c.f?'a nova capitã':'o novo capitão'} da seleção ${flag(ci)} na ${TEAMN()}.`);try{addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:`🇺🇳 Seleção ${flag(ci)} anuncia ${c.n} como ${c.f?'capitã':'capitão'} na ${TEAMN()} ${year()}.`,k:'md'})}catch(e){}}}catch(e){}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 // qualificatória: se o atleta principal não jogou por essa seleção, o confronto acontece do mesmo jeito
 function bcCapQual(wk){const c=S.cm,cc=bcCapC();if(cc==null||c.cap.q!=null||wk!==SPW().q)return;
  const others=teamCountries().filter(x=>x!==cc);if(!others.length)return;const opp=pick(others),log=[];const w=tie(cc,opp,log);c.cap.q=w?1:0;
@@ -68,7 +68,7 @@ function bcCapQual(wk){const c=S.cm,cc=bcCapC();if(cc==null||c.cap.q!=null||wk!=
 function bcCapClose(wk){const c=S.cm,cc=bcCapC();if(cc==null||c.cap.fin||wk!==SPW().f)return;c.cap.fin=1;const F=(c.cap.res||[]).filter(x=>x.f);const champ=F.length>=3&&F.every(x=>x.win);
  if(champ){if(!bcHas('capt'))bcGive('capt',year(),`Seleção ${flag(cc)} campeã com você no comando.`);else{c.wallet+=40000;news(`🇺🇳 Seleção ${flag(cc)} campeã de novo com ${c.n} no comando! Bônus de ${money(40000)}.`)}c.trust=clamp(c.trust+5,0,100)}
  else if(!F.length&&c.cap.q)news(`🇺🇳 A seleção ${flag(cc)} se classificou, mas ficou fora da chave das Finais deste ano.`);else if(F.length)news(`🇺🇳 Campanha da seleção ${flag(cc)} encerrada: ${F.filter(x=>x.win).length} vitória${F.filter(x=>x.win).length===1?'':'s'} nas Finais.`)}
-{const _ew=endWeek;endWeek=function(){const w0=S.w,wk=S.w%52;const r=_ew.apply(this,arguments);try{if(S.w!==w0&&bcV2()&&!S.ended){bcCapQual(wk);bcCapClose(wk);bcCapInvite()}}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // painel da equipe: faixa da seleção
 {const _tp=bcTeamPanel;bcTeamPanel=function(){let h=_tp();try{const c=S.cm,cc=bcCapC();if(cc!=null){const R0=c.cap.res||[];const s=`<div class="bcrv bccap"><b>🇺🇳 Capitã${c.f?'':'o'} da seleção ${flag(cc)} · ${TEAMN()} ${year()}</b><span>${c.cap.q==null?'Qualificatória em breve':c.cap.q?'Classificados para as Finais':'Eliminados na qualificatória'} · confrontos ${R0.filter(x=>x.win).length}-${R0.filter(x=>!x.win).length}</span></div>`;const i=h.lastIndexOf('</div>');h=h.slice(0,i)+s+h.slice(i)}else if(bcV2()&&bcMyLv()<4){}}catch(e){}return h}}
 

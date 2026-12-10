@@ -6,7 +6,7 @@ const v5Quick=()=>!!(S&&S.quick);
 {const _pc=pressConf;pressConf=function(){if(v5Quick())return;return _pc.apply(this,arguments)}}
 {const _mu=v5Must;v5Must=function(){const L=_mu();return v5Quick()?L.filter(x=>x.id!=='dm'):L}}
 // planejamento automático a cada ano novo e fim após 5 temporadas
-{const _ny=newYear;newYear=function(){const r=_ny.apply(this,arguments);try{if(v5Quick()&&!S.ended){const done=year()-S.quick.y0;if(done>=S.quick.n){endCareer(`Fim da carreira rápida: ${S.quick.n} temporadas.`)}else{try{autoPlan('eq')}catch(e){}news(`⏱️ Carreira rápida: temporada ${done+1} de ${S.quick.n}.`)}}}catch(e){console.error(e)}return r}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 // indicador no topo da semana
 {const _hv=homeView;homeView=function(){let s=_hv();try{if(v5Quick()&&!S.ended){const n=year()-S.quick.y0+1;s=`<div class="v5qk"><span>⏱️ Carreira rápida</span><b>Temporada ${n} de ${S.quick.n}</b><i style="--p:${Math.round(((n-1)*52+S.w%52)/(S.quick.n*52)*100)}%"></i></div>`+s}}catch(e){}return s}}
 

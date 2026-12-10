@@ -4,7 +4,7 @@ let V5RT=null;
 function v5RetroData(){const m=S.me,s0=S.season||{w0:S.w-51,rp:null,fol:m.fol,prize:0},Y=year();const H=S.hist.filter(h=>h.w>=s0.w0&&h.tier!=='TEAM');
  const W=H.filter(h=>h.win),best=W.slice().sort((a,b)=>(a.or||999)-(b.or||999))[0]||null,ti=S.results.filter(r=>r.y===Y&&r.r==='Campeão');
  return{y:Y,w:W.length,l:H.length-W.length,ti:ti.map(r=>r.n),rp0:s0.rp,rp1:myRank(isPro()?'pro':'jr'),pro:isPro(),best:best&&{n:best.on,r:best.or,s:best.s,e:best.e,c:best.oc},prize:Math.max(0,(m.st.prize||0)-(s0.prize||0)),fol0:s0.fol||0,fol1:m.fol,gs:ti.filter((r,i)=>S.results.find(x=>x.y===Y&&x.n===r.n&&x.tier==='GS')).length}}
-{const _ny=newYear;newYear=function(){let d=null;try{if(!QUIET&&!SIMALL&&S&&S.me&&!S.ended)d=v5RetroData()}catch(e){}const r=_ny.apply(this,arguments);if(d&&(d.w+d.l)>0){V5RT={d,i:0};setTimeout(v5RtShow,400)}return r}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 function v5RtSlides(d){const rk=(a)=>a?'#'+a:'sem ranking',up=d.rp0&&d.rp1?d.rp0-d.rp1:null;
  return[`<span class="v5k a">Retrospectiva</span><h1 class="v5rth">Sua temporada ${d.y}</h1><p>Um ano de quadra. Bora relembrar?</p>`,
   `<span class="v5k a">Ranking</span><div class="v5rtbig"><small>${rk(d.rp0)}</small><b>→ ${rk(d.rp1)}</b></div><p>${up==null?'Seu primeiro ano no ranking.':up>0?`Você subiu ${up} posições.`:up<0?`Você caiu ${-up} posições. Ano que vem é revanche.`:'Você manteve a posição.'}</p>`,

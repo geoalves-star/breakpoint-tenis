@@ -10,5 +10,5 @@ function v5SponWeek(){const m=S.me;if(!m||S.ended||!isPro()||!(m.spons||[]).leng
  for(const lv of [100,50,20,10,1]){if(r<=lv&&m.v5hi>lv){const b=Math.round(sponPay()*(lv===1?20:lv===10?12:lv===20?8:lv===50?6:4));m.money+=b;news(`Bônus de patrocínio: entrar no top ${lv===1?'1 (número 1 do mundo!)':lv} rendeu ${money(b)} dos seus patrocinadores.`);break}}
  m.v5hi=Math.min(m.v5hi,r);
  (m.spons||[]).forEach(c=>{const sp=SPONSORS.find(x=>x.id===c.id);if(!sp||!sp.req||!sp.req.pro)return;const bad=r>sp.req.pro*2;if(bad&&(c.pm||1)>=1){c.pm=.7;news(`${sp.n} cortou 30% do contrato: o seu ranking caiu muito abaixo do combinado (top ${sp.req.pro}).`)}else if(!bad&&c.pm&&c.pm<1&&r<=sp.req.pro){c.pm=1;news(`${sp.n} restabeleceu o valor integral do contrato.`)}})}
-{const _ew4=endWeek;endWeek=function(){const go=!S.modals.length;const r=_ew4();if(go)try{v5SponWeek()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 

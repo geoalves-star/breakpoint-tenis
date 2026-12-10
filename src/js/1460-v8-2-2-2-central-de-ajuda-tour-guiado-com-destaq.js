@@ -187,17 +187,9 @@ function bcObMig(o){if(o.st==null){o.st=0;if(o.fin&&!bcV2()){o.st=1;o.fin=0;o.ws
  <div class="bcobl">${L.map(([kk,vv])=>`<span class="${o.d[kk]?'ok':kk===k?'nx':''}"><b>${o.d[kk]?'✓':vv[0]}</b> <em>${vv[1]}</em></span>`).join('')}</div>
  <div class="xs mut" style="margin-top:6px">${L3(`Cada missão vale ${money(rw)}. Completar a etapa vale mais ${money(bn)}.`,`Each mission pays ${money(rw)}. Finishing the stage pays ${money(bn)} more.`,`Cada misión vale ${money(rw)}. Completar la etapa vale ${money(bn)} más.`)}</div></div>`}}
 // marcadores das missões
-{const _r=render;render=function(...a){try{if(S&&S.ob&&S.me){if(DRAWV)S.ob.drw=1;if(TAB==='rank')S.ob.rk=1;if(TAB==='me'&&PROFTAB==='bens')S.ob.fin=1}}catch(e){}return _r.apply(this,a)}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 {const _ev=typeof evalGoals==='function'?evalGoals:null;if(_ev)evalGoals=function(){try{if(S.ob&&S.goals&&S.goals.some(g=>goalProg(g).ok))S.ob.gl=1}catch(e){}return _ev.apply(this,arguments)}}
 
 // ---------------------------------------------------------------- pintura: tour, boas-vindas, Central de ajuda e dicas automáticas
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{const app=document.getElementById('app');const old=document.getElementById('bctour');if(old)old.remove();const oh=document.querySelector('.bchelp');if(oh)oh.remove();
-  if(S&&S.me&&!MENU&&app&&INMENU===true){try{const hb=document.querySelector('.modal button[onclick="bcHelpOpen()"]'),aj=document.querySelector('.bcms[data-k="ajuda"] .bcmb');if(hb&&aj&&!aj.contains(hb)){const g=hb.closest('.bcms');aj.prepend(hb);if(g&&!g.querySelector('.bcmb button'))g.remove();const em=document.querySelector('.bcms[data-k="ajuda"] .bcmh em');if(em)em.textContent=em.textContent.replace(/\d+/,aj.querySelectorAll(':scope > button').length)}
-   const tile=[...document.querySelectorAll('.modal button')].find(b=>b.getAttribute('onclick')==="INMENU='help';render()"&&!b.classList.contains('opt'));if(tile)tile.setAttribute('onclick','bcHelpOpen()')}catch(e){}}
-  if(S&&S.me&&!MENU&&app){
-   if(BCHELP)app.insertAdjacentHTML('beforeend',bcHelpHTML());
-   else if(BCTR){app.insertAdjacentHTML('beforeend',bcTourHTML());requestAnimationFrame(bcTourRing)}
-   else if(BCWEL&&!S.modals.length)app.insertAdjacentHTML('beforeend',bcWelHTML());
-   else if(!INMENU&&!S.modals.length&&!BCWEL){const ac=bcAcad();if(ac&&ac.mode!=='skip'&&ac.mode!=='old'){for(const c of BCTC){if(!c.ctx||ac.ctx[c.id])continue;if(document.querySelector('#app '+c.ctx)){ac.ctx[c.id]=1;setTimeout(()=>{if(!BCTR)bcTourStart([c.id],true)},500);break}}}}
-   if(S.acad&&S.acad.mode==='old'&&!S.acad.note&&!S.modals.length&&!INMENU){S.acad.note=1;if(!TOAST)TOAST=L3('🎓 Novo: Central de ajuda no menu ☰, com tour guiado por capítulos.','🎓 New: Help center in the ☰ menu, with a guided tour by chapter.','🎓 Nuevo: Centro de ayuda en el menú ☰, con tour guiado por capítulos.')}}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

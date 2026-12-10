@@ -19,7 +19,7 @@ function bcCoUp(){try{const m=S.me,c=myCoach();if(S.cm||!c)return false;if(!(c.c
 // o técnico do clube e a família não renovam contrato nem pedem demissão
 {const _cw=coachWeek;coachWeek=function(){const c=myCoach();if(c&&(c.club||c.fam)){S.me.cUntil=S.w+52;return}return _cw.apply(this,arguments)}}
 // nunca fica sem técnico: ao dispensar, perder o técnico ou ficar sem dinheiro, volta o do clube
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);bcEnsureCo();return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _f=fireCoach;fireCoach=function(){const r=_f.apply(this,arguments);bcEnsureCo();try{save();render()}catch(e){}return r}}
 // todos os atletas do circuito têm técnico (profissionais e juvenis)
 {const _a=assignCoaches;assignCoaches=function(){const r=_a.apply(this,arguments);try{const used=new Set();S.pro.concat(S.jr).forEach(p=>{if(p.co&&COI.get(p.co))used.add(p.co)});
@@ -27,7 +27,7 @@ function bcCoUp(){try{const m=S.me,c=myCoach();if(S.cm||!c)return false;if(!(c.c
   const mine=new Set([S.me&&S.me.coachId,S.me&&S.me.clubCo,S.me&&S.me.famCo]);S.coaches=S.coaches.filter(c=>!c.club||used.has(c.id)||mine.has(c.id));COI=new Map();S.coaches.forEach(c=>COI.set(c.id,c));
   for(const p of S.pro.concat(S.jr)){if(p.co&&COI.get(p.co))continue;const c=mkCoach(1);c.club=1;c.sal=0;c.c=p.c;S.coaches.push(c);COI.set(c.id,c);p.co=c.id}}catch(e){}return r}}
 // juvenis que entram no circuito ao longo do jogo também ganham técnico
-{const _ew2=endWeek;endWeek=function(){const r=_ew2.apply(this,arguments);try{if(S&&S.coaches&&S.w%4===0){for(const p of S.pro.concat(S.jr)){if(p.co&&COI.get(p.co))continue;const c=mkCoach(1);c.club=1;c.sal=0;c.c=p.c;S.coaches.push(c);COI.set(c.id,c);p.co=c.id}}}catch(e){}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // saves antigos: garante técnico já na primeira tela
-{const _r=render;render=function(...a){try{if(S&&S.me&&!S.cm&&!S.ended&&S.coaches&&!S.me.coachId&&!MENU)bcEnsureCo()}catch(e){}return _r.apply(this,a)}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

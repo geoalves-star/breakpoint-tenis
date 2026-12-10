@@ -95,15 +95,11 @@ function bcTrainMul(k){const c=S.cm;if(!bcV2())return 1;let f=1+.04*(c.sk.dev||0
    if(x.tr<12){news(`🚪 ${x.n} perdeu a confiança no seu trabalho e saiu da equipe.`);cmDrop(x.id)}}}catch(e){}return r}}
 {const _o=cmOffer;cmOffer=function(){try{const c=S.cm;if(bcV2()&&c.dem==='excl'&&S.w<(c.since||0)+52)return}catch(e){}return _o.apply(this,arguments)}}
 // experiência e pontos de habilidade; o box volta para o atleta principal depois da semana
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{if(bcV2()){const c=S.cm,m=S.me;const dw=Math.max(0,m.st.w-(c.lw??m.st.w)),tt=m.st.titles.length+m.st.jrTitles.length,dt=Math.max(0,tt-(c.lt2??tt));c.lw=m.st.w;c.lt2=tt;c.xp=(c.xp||0)+dw*2+dt*15;
-  while(c.xp>=40){c.xp-=40;c.pts=(c.pts||0)+1;news('📈 Você ganhou um ponto de habilidade de técnico.')}
-  if(c.boostId){const q=IDX.get(c.boostId);if(q)q.r-=1.5;c.boostId=null}c.box='me';if(!['sim','fast'].includes(m.pmode))m.pmode='sim'}}catch(e){}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // quem treina é você
 {const _v=v5Who;v5Who=function(kind){if(bcV2()&&kind==='coach')return[S.cm.n.split(' ')[0],'você, técnico'];return _v.apply(this,arguments)}}
 // partidas do box: sem opção de jogar os pontos
 {const _s=v5SetMM;v5SetMM=function(k){if(bcV2()&&k==='play')k='watch';return _s.call(this,k)}}
 // montagem na tela
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(PEN&&(!S||MENU)){const app=document.getElementById('app');if(app)app.innerHTML=bcPenView();return v}bcCoachForm();
- if(bcV2()&&!MENU){if(!['sim','fast'].includes(S.me.pmode))S.me.pmode='sim';document.querySelectorAll('[onclick^="v5SetMM(\'play\')"],[onclick^="v5SetPM("]').forEach(e=>e.style.display='none');
-  if(TAB==='home'&&!S.tour){const wk=document.querySelector('.bcwk');if(wk&&!document.querySelector('.bcteam'))wk.insertAdjacentHTML('afterend',bcTeamPanel())}}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

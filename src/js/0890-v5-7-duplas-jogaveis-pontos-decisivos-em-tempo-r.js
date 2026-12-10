@@ -33,7 +33,7 @@ function v5DbSimAll(){const D=V5DB;while(V5DB&&!D.out){const w=R()<v5DbP();const
 function v5DbNext(){V5DB.stage='intro';v5DbShow()}
 function v5DbClose(){V5DB=null;V5DBA=null;v5DbShow();render()}
 // se a semana avançar com as duplas abertas, termina simulando
-{const _ew=endWeek;endWeek=function(){if(V5DB){if(!V5DB.out)v5DbSimAll();V5DB=null;V5DBA=null;v5DbShow()}return _ew()}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // ---------- mini quadra de duplas ----------
 function v5DbPlay(){const D=V5DB;D.stage='play';D.pn=0;D.pw=0;D.pl=0;v5DbShow();v5DbPoint()}
 function v5DbPoint(){const D=V5DB;if(!D)return;V5DBA={phase:'wait',t0:performance.now(),ball:null,me:{x:.45},pa:{x:-.45},o1:{x:-.45},o2:{x:.45},sw:{},txt:'Prepare-se',sub:'',end:null,shots:0};setTimeout(()=>v5DbOppHit(true),650)}

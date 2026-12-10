@@ -41,7 +41,7 @@ function bcDblEvent(ev,tm,n){const T=bcDTable(ev),RD=Math.log2(n),ns=Math.min(n/
  const ch=br[0];if(ch){for(const id of ch)(IDX.get(id).dpts=IDX.get(id).dpts||[]).push([S.w,T[0]]);S.dchem=S.dchem||{};const k=ch[0]+'_'+ch[1];S.dchem[k]=Math.min(100,(S.dchem[k]||0)+8);
   if(['GS','M1000'].includes(ev.tier)){const a=IDX.get(ch[0]),b=IDX.get(ch[1]);news(`👥 Duplas em ${ev.name}: ${flag(a.c)} ${a.n} e ${flag(b.c)} ${b.n} são campeões.`)}
   S.dchamps=S.dchamps||{};(S.dchamps[ev.name]=S.dchamps[ev.name]||[]).push([year(),ch[0],ch[1]]);if(S.dchamps[ev.name].length>12)S.dchamps[ev.name].shift()}}
-{const _ew=endWeek;endWeek=function(){try{if(S&&!S.ended&&!(S.modals&&S.modals.length))bcDblWeek()}catch(e){console.error(e)}return _ew.apply(this,arguments)}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // limpa pontos de duplas muito antigos para o save não crescer
-{const _ny=newYear;newYear=function(){const r=_ny.apply(this,arguments);try{for(const p of S.pro)if(p.dpts)p.dpts=p.dpts.filter(e=>e[0]>S.w-60)}catch(e){}return r}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 

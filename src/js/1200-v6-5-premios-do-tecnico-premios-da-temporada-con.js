@@ -52,7 +52,7 @@ function bcMsCheck(){const c=S.cm;if(!c||!c.v2||S.ended)return;const m=S.me;c.tr
  const formed=(c.formed||[]).filter(f=>f.hi&&f.hi<=100).length+cmPups().filter(x=>x.hi&&x.hi<=100).length+((m.st.hiPro||999)<=100?1:0);
  const T={t1:tt.length>0,jgs:m.st.jrTitles.some(t=>t.tier==='JGS'),top100:best&&best<=100,top10:best&&best<=10,gs:m.st.titles.some(t=>t.tier==='GS'),n1:best===1,w100:c.cw>=100,team4:cmPups().length>=3,acad3:(c.acad||0)>=3,form3:formed>=3};
  for(const [k] of BCMIL)if(T[k]&&!bcHas(k))bcGive(k,year())}
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{if(bcV2())bcMsCheck()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // sala de troféus
 function bcTroCard(){const c=S.cm,T=c.tro||[];const aw=T.filter(t=>BCAW[t.k]),ms=new Set(T.filter(t=>!BCAW[t.k]).map(t=>t.k));
  const cnt=k=>aw.filter(t=>t.k===k).length;
@@ -63,5 +63,5 @@ function bcTroCard(){const c=S.cm,T=c.tro||[];const aw=T.filter(t=>BCAW[t.k]),ms
  <p class="xs mut" style="margin:10px 0 0">Os prêmios de técnico saem no fim de cada temporada. Cada troféu dá dinheiro e pontos de habilidade. O Técnico do Ano também aumenta a sua reputação.</p></div>`}
 {const _tp=bcTeamPanel;bcTeamPanel=function(){let h=_tp();try{const T=S.cm.tro||[];if(T.length){const last=T[T.length-1],A=BCAW[last.k],M=BCMIL.find(x=>x[0]===last.k);
  const strip=`<button class="bctrs" onclick="PROFTAB='career';go('me')"><span>🏆 ${T.length} troféu${T.length===1?'':'s'}</span><em>Último: ${A?A.i+' '+A.n+' '+last.y:M[1]+' '+M[2]}</em><i>›</i></button>`;h=h.replace(/<\/div>$/,strip+'</div>')}}catch(e){}return h}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(bcV2()&&!MENU&&TAB==='me'&&!document.querySelector('.bctro')){const ct=document.querySelector('.bcsoc')||document.querySelector('#app .cnt > *');if(ct)ct.insertAdjacentHTML('afterend',bcTroCard())}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

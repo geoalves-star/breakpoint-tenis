@@ -127,7 +127,7 @@ function bcPaintArt2(){
  // Central de ajuda: capítulos
  document.querySelectorAll('.bchelp .bchc > span').forEach(sp=>{if(sp.querySelector('svg'))return;const id=((sp.parentElement.getAttribute('onclick')||'').match(/\['(\w+)'\]/)||[])[1];const sc=BCCHSC[id];if(sc)sp.innerHTML=bcArt(sc,{n:1,k:'clay'},'chap')})}
 const BCCHSC={base:'week',tour:'tours',match:'tourn',court:'win',team:'team',money:'money',social:'social',career:'rank',season:'season'};
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{bcPaintArt2()}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // tutorial: ilustração no primeiro passo de cada capítulo
 {const _th=bcTourHTML;bcTourHTML=function(){let h=_th();try{const c=bcTourCur();if(c&&BCTR.i===0&&BCCHSC[c.ch.id])h=h.replace('<b class="bctt">',bcArt(BCCHSC[c.ch.id],{n:1,k:'clay'},'tourart')+'<b class="bctt">')}catch(e){}return h}}
 // janelas: lesão com mapa do corpo

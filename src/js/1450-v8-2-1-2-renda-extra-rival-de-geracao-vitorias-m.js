@@ -29,7 +29,7 @@ function bcIclOffer(){const m=S.me,r=myRank('pro');if(!r||r<25||r>900||bcV2()||m
    q:L3(`${lg.e} ${bcIclNm(lg)}: ${money(fee)} por rodada (mais bônus se vencer), em ${n} fins de semana entre as semanas ${lg.w0+1} e ${lg.w1+1}. Não vale ranking, e você escolhe quais rodadas jogar.`,`${lg.e} ${bcIclNm(lg)}: ${money(fee)} per round (plus a win bonus), on ${n} weekends between weeks ${lg.w0+1} and ${lg.w1+1}. It doesn't count for ranking, and you choose which rounds to play.`,`${lg.e} ${bcIclNm(lg)}: ${money(fee)} por jornada (más bonus si ganas), en ${n} fines de semana entre las semanas ${lg.w0+1} y ${lg.w1+1}. No da puntos de ranking y eliges qué jornadas jugar.`),
    o:[{l:L3('Assinar com o clube','Sign with the club','Firmar con el club'),t:L3(`Até ${money(Math.round(fee*1.25)*n)} na temporada`,`Up to ${money(Math.round(fee*1.25)*n)} this season`,`Hasta ${money(Math.round(fee*1.25)*n)} en la temporada`),fx:{bcIcl:{lg:lg.k,club,fee,ws,pl:[]}}},
       {l:L3('Recusar','Decline','Rechazar'),t:L3('Foco total no circuito','Full focus on the tour','Foco total en el circuito'),fx:{}}]})}}
-{const _ax=applyFx;applyFx=function(fx){try{if(fx&&fx.bcIcl){S.iclC=Object.assign({y:year()},fx.bcIcl);news(L3(`🏟️ Contrato de interclubes assinado com o ${fx.bcIcl.club}.`,`🏟️ Interclubs contract signed with ${fx.bcIcl.club}.`,`🏟️ Contrato de interclubes firmado con el ${fx.bcIcl.club}.`))}}catch(e){console.error(e)}return _ax.apply(this,arguments)}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 const bcIclNow=()=>{const c=S.iclC;return c&&c.y===year()&&c.ws.includes(S.w)&&!c.pl.includes(S.w)?c:null};
 function bcIclPlay(){const c=bcIclNow();if(!c||!bcCanWeek())return;const m=S.me,o=ovr(),oppR=o+gauss()*3+1,p=1/(1+Math.pow(10,-(o-oppR)/8)),win=R()<p*(m.energy/100*.4+.6);
  const v=Math.round(c.fee*(win?1.25:1));c.pl.push(S.w);m.money+=v;try{bcLedAdd(L3('Interclubes','Interclubs','Interclubes'),v)}catch(e){}m.energy=clamp(m.energy-12,0,100);m.load=clamp((m.load||0)+6,0,100);m.st.icl=(m.st.icl||0)+1;
@@ -133,19 +133,11 @@ function bcRkCard(){const m=S.me,L=m.rkh||[];const rows=BCRKR==='y'?L.filter(r=>
   const i=md.html.indexOf('<div class="sumg">');md.html=i>=0?md.html.slice(0,i)+add+md.html.slice(i)+tail:add+md.html+tail}}catch(e){console.error(e)}return r}}
 
 // ---------------------------------------------------------------- semana: ganchos
-{const _ew=endWeek;endWeek=function(){try{if(S&&S.me&&!S.ended&&!S.modals.length){bcRkRec();bcBigWinNews()}}catch(e){console.error(e)}
- const r=_ew.apply(this,arguments);
- try{if(S&&S.me&&!S.ended&&!bcV2()){if(S.genR===undefined)bcGenPick();bcGenWeek();bcIclOffer();const f=S.fedB;if(f&&f.p2&&S.w>=f.p2.w){S.me.money+=f.p2.v;try{bcLedAdd(L3('Bolsa da federação','Federation grant','Beca de la federación'),f.p2.v)}catch(e){}news(L3(`🏛️ Segunda parcela da bolsa: +${money(f.p2.v)}.`,`🏛️ Second grant installment: +${money(f.p2.v)}.`,`🏛️ Segunda cuota de la beca: +${money(f.p2.v)}.`));f.p2=null}
-   const m=S.me;if(m.money<0)m.st.negW=(m.st.negW||0)+1;else if(m.st.negW>=4&&m.money>=10000&&!m.st.debtOut){m.st.debtOut=S.w}}}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{if(!bcV2()){S.genR=undefined;bcGenPick();bcRkRec()}}catch(e){console.error(e)}return r}}
 
 // ---------------------------------------------------------------- onde aparece
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&!bcV2()){const cnt=document.querySelector('.cnt');
-  if(TAB==='home'&&!S.tour&&!S.modals.length&&!document.querySelector('.bcxtra')){const h=bcXtraCard(false);if(h){try{if(S.ob&&S.ob.h)S.ob.h.cash=1;const oh=[...document.querySelectorAll('.bchint')].find(x=>/💸/.test(x.textContent)||x.querySelector('[onclick*="cash"]'));if(oh)oh.remove()}catch(e){}const a0=document.querySelector('.bcob,.bchint')||document.querySelector('.bcwk');if(a0)a0.insertAdjacentHTML('afterend',h)}}
-  if(TAB==='home'&&!document.querySelector('#bcacc-gen')){const rv=document.querySelector('#v5acc-rival'),g=bcGen();if(rv&&g){const[w,l]=h2h(g.id);rv.insertAdjacentHTML('afterend',`<details class="card acc" id="bcacc-gen"><summary><span class="acct">${L3('Rival de geração','Generation rival','Rival de generación')}</span><span class="accs">${esc(g.n.split(' ').slice(-1)[0])} · ${w}-${l}</span><i class="acci">›</i></summary><div class="accb">${bcGenCard()}</div></details>`)}}
-  if(TAB==='me'&&PROFTAB==='bens'&&cnt&&!document.querySelector('.bcxtra')){const t=cnt.querySelector('.v5tabs');const h=bcXtraCard(true);if(t&&h)t.insertAdjacentHTML('afterend',h)}
-  if(TAB==='me'&&PROFTAB==='career'&&cnt&&!document.querySelector('.bcgen')){const t=cnt.querySelector('.card.wiki')||cnt.querySelector('.v5tabs');if(t)t.insertAdjacentHTML('afterend',bcRkCard()+bcGenCard()+bcBigWinsCard())}
- }}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------------------------------------------------------------- novas conquistas
 ACH.push(

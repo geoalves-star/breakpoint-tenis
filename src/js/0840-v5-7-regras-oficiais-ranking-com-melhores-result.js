@@ -17,7 +17,7 @@ function v5Count(a){const B=v5Split(a),W=CIRC()==='WTA',d=x=>x.slice().sort((p,q
  const fin=B.F.reduce((s,e)=>s+e[1],0);return{used,out,tot:used.reduce((s,e)=>s+e[1],0)+fin,fin,mand}}
 sumPts=function(a){return v5Count(a).tot};
 // zero obrigatório: top 30 que falta a um Masters/WTA 1000 obrigatório sem lesão
-{const _ew=endWeek;endWeek=function(){try{const m=S.me;if(m&&!S.ended&&isPro()&&typeof v5Commit==='function'&&v5Commit()&&S._zw!==S.w&&S._pw!==S.w&&!(m.injury>0)&&S.busy!==S.w){const md=weekEvents(S.w).find(e=>v5Mand(e)&&e.tier!=='GS');if(md){S._zw=S.w;(m.ptsPro=m.ptsPro||[]).push([S.w,0,v5PK(md)]);news(`Zero no ranking: faltar ao ${md.name} conta como um resultado de 0 ponto pelos próximos 12 meses.`)}}}catch(e){}return _ew()}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // quadro "como seu ranking conta"
 function v5RankBox(){try{if(RKTAB!=='pro'||!isPro())return'';const c=v5Count(S.me.ptsPro),W=CIRC()==='WTA',B=v5Split(S.me.ptsPro);const sm=k=>B[k].reduce((s,e)=>s+e[1],0);
  const gs=sm('G'),ms=c.used.filter(e=>e[2]==='M'||e[2]==='N').reduce((s,e)=>s+e[1],0),ot=c.used.filter(e=>e[2]!=='G'&&e[2]!=='M'&&e[2]!=='N').reduce((s,e)=>s+e[1],0),nO=c.used.filter(e=>e[2]!=='G'&&e[2]!=='M'&&e[2]!=='N').length;

@@ -110,13 +110,12 @@ function bcAmRefund(won){const T=S.tour;if(!T||!won)return 0;const ev=curEv();le
  T.amRef=(T.amRef||0)+v;S.me.money+=v;try{bcLedAdd('Reembolso de despesas (amador)',v)}catch(e){}T.log.push({c:'mut xs',t:`🎓 Reembolso de despesas (regra do amador): ${money(v)} de ${money(won)} do prêmio.`});return v}
 {const _a=award;award=function(id,t,idx){const r=_a(id,t,idx);try{if(id==='me'&&r&&r.am)bcAmRefund(r.am)}catch(e){}return r}}
 // menor de idade não fica no vermelho: a família cobre até US$ 30 mil por ano
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{const m=S.me;if(m&&!S.ended&&meAge()<18&&m.money<0){const y=year();if(!m.famY||m.famY.y!==y)m.famY={y,v:0};const c=Math.min(-m.money,30000-m.famY.v);
-  if(c>0){m.money+=c;m.famY.v+=c;try{bcLedAdd('Apoio da família',c)}catch(e){}if(!m.famY.n){m.famY.n=1;news(`👨‍👩‍👧 Sua família cobriu ${money(c)} das despesas da temporada. O limite é de ${money(30000)} por ano: escolha bem os torneios.`)}}}}catch(e){}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // WTA: a chave da 1ª semana já nasce com o tamanho certo
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{BCCS=null;bcCircSync();if(S&&S.circ==='WTA')allocWeek()}catch(e){console.error(e)}return r}}
 
 // ---------------------------------------------------------------- 9) fluidez: pendência obrigatória sempre no topo da semana
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&!MENU&&TAB==='home'){const mu=document.querySelector('#app .v5wk > .v5must'),ob=document.querySelector('#app .v5wk > .bcob');if(mu&&ob&&ob.compareDocumentPosition(mu)&Node.DOCUMENT_POSITION_FOLLOWING)ob.before(mu)}}catch(e){}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // inscrever-se num torneio não avança a semana: as pendências só travam o "avançar"
 {const _en=enter;enter=function(){const o=SIMALL;SIMALL=true;try{return _en.apply(this,arguments)}finally{SIMALL=o}}}
 // clima: Golfo e norte da África só são "calor forte" de abril a outubro (Doha e Dubai em fevereiro são amenos)
