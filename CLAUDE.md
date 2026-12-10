@@ -45,11 +45,28 @@ Site oficial: https://breakpoint-vercel-one.vercel.app (publicado pela Vercel a 
   ocorrências de `fn=function` e `const _x=fn` em `src/js/` para ver a cadeia inteira. Funções declaradas com `const`
   não podem ser reatribuídas.
 
-### Próxima tarefa sugerida: juntar as camadas de embrulho
+### Camadas já juntadas e próximas
 
-A separação em módulos foi feita gerando um `index.html` idêntico byte a byte ao anterior. O próximo passo é juntar,
-função por função, as camadas de embrulho espalhadas pelos módulos, em passos pequenos e rodando `dev/tests/smoke.js`
-(ATP e WTA) a cada passo. A partir daqui o `index.html` deixa de ser igual ao antigo, mas o jogo não deve mudar.
+As funções mais empilhadas já foram juntadas em uma função só, que mostra em ordem o que roda antes e depois do
+núcleo (`xxxCore`), com o número do módulo de onde veio cada parte entre colchetes:
+`endWeek` (32 camadas, em `0160-treino-semana.js`), `render` (24, em `1560-interface.js`), `applyFx` (17, em
+`0140-modais-...`) e `newYear` (13, em `0160-treino-semana.js`). No lugar das camadas antigas ficou um comentário
+`/* camada de ...: agora dentro de ... */`. Para mexer no fechamento da semana, por exemplo, mude `endWeek` ou
+`endWeekCore` direto; não crie embrulho novo.
+
+Atenção: além do padrão `{const _f=fn;fn=function(){...}}`, há embrulhos por nome em listas, como
+`for(const fn of ['rest','train',...]){const f=window[fn];window[fn]=function(){...}}` (módulos 0980, 1290, 1380).
+Procure também `window[` antes de juntar uma função.
+
+Próximas da fila: `newGame` (11), `eff` (11), `render0` (10), `v5Match` e `userMatch` (8 cada). Junte uma por vez e
+confira com o teste de equivalência (abaixo): o jogo tem que sair idêntico.
+
+### Teste de equivalência
+
+`node dev/tests/equiv.js ANTIGO.html` joga as mesmas carreiras (ATP, WTA e técnico, com e sem modo silencioso)
+na versão antiga e no `index.html` atual, com o mesmo sorteio, e compara semana a semana o estado salvo inteiro
+e o desenho da tela. Use para qualquer mudança que não deveria alterar o jogo. Para comparar com o site publicado:
+`git show origin/main:index.html > /tmp/antigo.html && ANOS=3 SEMENTES=1,2,3 node dev/tests/equiv.js /tmp/antigo.html`.
 
 ## Peças principais (nomes no código)
 

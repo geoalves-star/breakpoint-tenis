@@ -52,7 +52,7 @@ Arquivos usados para montar e testar o jogo. Não são publicados no site (ver `
 
 - `dev/build.js`: junta `src/` e gera o `index.html` (`--check` só confere se está atualizado).
 - `dev/patches/`: histórico dos módulos e scripts que geram cada versão a partir da anterior.
-- `dev/tests/`: testes automáticos de tela (Playwright) e o simulador de carreiras usado no balanceamento. O teste rápido atual é `node dev/tests/smoke.js`.
+- `dev/tests/`: testes automáticos de tela (Playwright) e o simulador de carreiras usado no balanceamento. O teste rápido atual é `node dev/tests/smoke.js`; `dev/tests/equiv.js` confere se duas versões jogam exatamente igual.
 
 ## Ao lançar uma versão nova
 
