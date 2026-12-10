@@ -33,6 +33,5 @@ function bcLvBar(lv,x,need,cap,lbl){const top=lv>=cap;return `<div class="bclv">
 {const _h=v5Hdr;v5Hdr=function(){let s=_h.apply(this,arguments);try{if(bcV2()){const lv=bcMyLv();s=s.replace(/(<div class="bcwho"><b>[^<]*<\/b><span>)(Técnic[oa]) ★+/,`$1$2 nível ${lv}`)}}catch(e){}return s}}
 {const _tp=bcTeamPanel;bcTeamPanel=function(){let h=_tp();try{const c=S.cm,lv=bcMyLv(),nx=BCLVX[Math.min(10,lv+1)];const pnl=bcLvBar(lv,(c.txp||0)-BCLVX[lv],lv>=10?1:nx-BCLVX[lv],10,`treino +${Math.round((bcLvMul(lv)-1)*100)}%`);h=h.replace('<div class="bcsk">','<div class="bcsk">'+pnl)}catch(e){}return h}}
 // selo de nível nos técnicos do mercado e na partida; modo treinador sem "jogar os pontos" na preparação
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&!MENU){document.querySelectorAll('.v5co[onclick]').forEach(b=>{if(b.querySelector('.bclvb'))return;const id=(b.getAttribute('onclick').match(/V5CO='([^']+)'/)||[])[1];const c=id&&COI.get(id);if(!c)return;const lv=bcCoLv(c);const t=b.querySelector('b');if(t)t.insertAdjacentHTML('afterend',` <span class="bclvb">Nv ${lv}</span>`)});
-  if(bcV2())document.querySelectorAll('[onclick^="S.me.pmode=\'key\'"],[onclick^="S.me.pmode=\'all\'"]').forEach(e=>e.style.display='none')}}catch(e){}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

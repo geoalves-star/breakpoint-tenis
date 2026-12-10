@@ -31,16 +31,11 @@ function bcWdAsk(){const P=bcPlanned();if(!P)return;const f=bcWdFine(P.e),health
  }catch(e){console.error(e)}return r}}
 function bcPlanNote(){const k=S.plan&&S.plan[S.w];if(!k||S.tour||S.busy===S.w||S.wdW===S.w)return'';const e=weekEvents(S.w).find(x=>x.key===k);if(!e)return'';const st=entryStatus(e);if(st.ok)return'';
  return `<div class="card bcpln"><b>📋 Você não entrou no ${esc(e.name)}</b><p class="small" style="margin:4px 0 0">${esc(st.txt||'A inscrição não foi aceita')}. A agenda foi liberada: escolha outra opção para esta semana.</p></div>`}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.modals.length){const wk=document.querySelector('.bcwk');if(wk&&!S.tour&&!document.querySelector('.bcdef,.bcpln')){const h=bcPlanNote()+bcDefCard();if(h)wk.insertAdjacentHTML('afterend',h)}
-   // botão principal: quem já está inscrito "joga", não "se inscreve"
-   const P=bcPlanned();if(P&&P.st.ok&&(PSEL||0)===0)document.querySelectorAll('button').forEach(b=>{for(const n of b.childNodes)if(n.nodeType===3&&/^Inscrever/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/^Inscrever/,'Ir para o torneio')})}
-  // defesa no torneio em andamento
-  if(S&&S.tour&&!S.tour.over&&TAB==='home'){const box=document.querySelector('.bcpath .bcstake');const d=bcDefOf(S.w);if(box&&d.pts&&!box.querySelector('.bcdf')){const ev=curEv();box.insertAdjacentHTML('beforeend',`<div class="bcdf"><span>Defendendo</span><b>${d.pts} pts${d.ev===ev.name?` · chegar ${bcNeedRound(ev,d.pts)}`:''}</b></div>`)}}
- }catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // ---------- números em português: vírgula decimal (inglês continua com ponto) ----------
 const bcPtNum=()=>{try{return (OPTS.lang||'pt')!=='en'}catch(e){return true}};
 function bcDecFix(root){if(!bcPtNum()||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const re=/([+−-]\d+)\.(\d)(?!\d)/g;while(n=w.nextNode()){const t=n.nodeValue;if(re.test(t)){re.lastIndex=0;n.nodeValue=t.replace(re,'$1,$2')}re.lastIndex=0}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{bcDecFix(document.getElementById('app'))}catch(e){}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // ---------- se o torneio começou, a tela de inscrição não pode continuar aparecendo ----------
 {const _e=enter;enter=function(){const r=_e.apply(this,arguments);try{if(S&&S.tour&&!MENU&&document.querySelector('#app [onclick^="enter("]')){TAB='home';render()}}catch(e){}return r}}
 

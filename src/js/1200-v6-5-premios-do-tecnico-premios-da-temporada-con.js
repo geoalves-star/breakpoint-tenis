@@ -63,5 +63,5 @@ function bcTroCard(){const c=S.cm,T=c.tro||[];const aw=T.filter(t=>BCAW[t.k]),ms
  <p class="xs mut" style="margin:10px 0 0">Os prêmios de técnico saem no fim de cada temporada. Cada troféu dá dinheiro e pontos de habilidade. O Técnico do Ano também aumenta a sua reputação.</p></div>`}
 {const _tp=bcTeamPanel;bcTeamPanel=function(){let h=_tp();try{const T=S.cm.tro||[];if(T.length){const last=T[T.length-1],A=BCAW[last.k],M=BCMIL.find(x=>x[0]===last.k);
  const strip=`<button class="bctrs" onclick="PROFTAB='career';go('me')"><span>🏆 ${T.length} troféu${T.length===1?'':'s'}</span><em>Último: ${A?A.i+' '+A.n+' '+last.y:M[1]+' '+M[2]}</em><i>›</i></button>`;h=h.replace(/<\/div>$/,strip+'</div>')}}catch(e){}return h}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(bcV2()&&!MENU&&TAB==='me'&&!document.querySelector('.bctro')){const ct=document.querySelector('.bcsoc')||document.querySelector('#app .cnt > *');if(ct)ct.insertAdjacentHTML('afterend',bcTroCard())}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

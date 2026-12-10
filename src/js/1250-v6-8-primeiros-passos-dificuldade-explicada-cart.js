@@ -67,7 +67,7 @@ function bcHintCard(){const o=S.ob;if(!o||S.ended||S.tour)return'';o.h=o.h||{};f
 {const _sp=setPreset;setPreset=function(){const r=_sp.apply(this,arguments);try{if(S.ob)S.ob.tr=1}catch(e){}return r}}
 {const _sd=setDay;setDay=function(){const r=_sd.apply(this,arguments);try{if(S.ob)S.ob.tr=1}catch(e){}return r}}
 /* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
-{const _r=render;render=function(...a){try{if(S&&S.ob&&!MENU)bcObTick()}catch(e){}const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.tour&&!S.modals.length){const wk=document.querySelector('.bcwk');if(wk&&!document.querySelector('.bcob,.bchint')){const h=bcObCard()+bcHintCard();if(h)wk.insertAdjacentHTML('afterend',h)}}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------- conquistas: novas, cerimônia e cartão ----------
 const bcStreak=()=>{let b=0,c=0;for(const h of (S.hist||[]).slice().reverse()){if(h.tier==='TEAM')continue;if(h.win){c++;b=Math.max(b,c)}else c=0}return b};

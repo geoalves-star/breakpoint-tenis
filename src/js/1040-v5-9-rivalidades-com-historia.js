@@ -36,7 +36,5 @@ function v5RvHeadline(opp,stage){const p=IDX.get(opp);if(!p)return'';const [w,l]
  return `<div class="card v5rvh"><div class="mk" style="color:#ff8a65">⚔️ Clássico</div><p style="margin:6px 0 0;font-weight:700;line-height:1.4">${H[0]}</p><p class="small mut" style="margin:6px 0 0">${v5RvLine(opp)}</p></div>`}
 {const _vm=v5Match;v5Match=function(){let s=_vm();try{const opp=oppOf();if(opp!==S.rival)return s;const T=S.tour,stage=T&&!T.q?roundName(T.br.length):'';const h=v5RvHeadline(opp,stage);const i=s.indexOf('<div class="v5vss">');s=i>0?s.slice(0,i)+h+s.slice(i):h+s}catch(e){}return s}}
 // depois do jogo contra o rival: manchete no noticiário
-{const _r=render;render=function(){try{if(S&&S.hist&&S.hist[0]){const h=S.hist[0];if(h.rv&&!h.rvN){h.rvN=1;const p=IDX.get(h.o);if(p){const [w,l]=h2h(h.o);const fin=h.rd==='Final';
-  const t=h.win?(fin?`🏆⚔️ ${S.me.name} vence ${p.n} na final de ${h.e} e ${w>l?`abre ${w} a ${l} no confronto`:w===l?`empata o clássico em ${w} a ${l}`:`diminui a diferença para ${w} a ${l}`}.`:w===l?`⚔️ Tudo igual: ${S.me.name} bate ${p.n} e empata o confronto em ${w} a ${l}.`:`⚔️ ${S.me.name} vence ${p.n} em ${h.e} (${h.s}). Confronto: ${w} a ${l}.`)
-   :(fin?`⚔️ ${p.n} vence a final de ${h.e} contra ${S.me.name}. Confronto: ${w} a ${l}.`:`⚔️ ${p.n} leva a melhor em ${h.e} (${h.s}). Confronto: ${w} a ${l}.`);news(t);if(fin)S.heat=clamp((S.heat||0)+8,0,100)}}}}catch(e){}return _r.apply(this,arguments)}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

@@ -20,7 +20,7 @@ function v5RailUpd(){let el=document.getElementById('v5rail');const on=S&&!MENU&
  if(!on){if(el)el.remove();return}if(!el){el=document.createElement('aside');el.id='v5rail';el.setAttribute('aria-label','Resumo');document.body.appendChild(el)}
  let h='';try{h=v5RailNext()+v5RailRank()+v5RailRival()+v5RailGoals()}catch(e){console.error(e)}
  el.innerHTML=h+`<div class="v5rkeys"><b>Atalhos</b> <span class="v5kbd">1</span>–<span class="v5kbd">5</span> abas · <span class="v5kbd">Enter</span> confirma · <span class="v5kbd">Esc</span> volta · <span class="v5kbd">?</span> ajuda</div>`}
-{const _r=render;render=function(){_r.apply(this,arguments);try{v5RailUpd()}catch(e){}}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 window.addEventListener('resize',()=>{clearTimeout(window._v5rz);window._v5rz=setTimeout(()=>{try{v5RailUpd()}catch(e){}},150)});
 // atalhos de teclado
 let V5KH=false;

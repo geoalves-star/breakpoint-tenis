@@ -29,5 +29,5 @@ function bcCoUp(){try{const m=S.me,c=myCoach();if(S.cm||!c)return false;if(!(c.c
 // juvenis que entram no circuito ao longo do jogo também ganham técnico
 /* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // saves antigos: garante técnico já na primeira tela
-{const _r=render;render=function(...a){try{if(S&&S.me&&!S.cm&&!S.ended&&S.coaches&&!S.me.coachId&&!MENU)bcEnsureCo()}catch(e){}return _r.apply(this,a)}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

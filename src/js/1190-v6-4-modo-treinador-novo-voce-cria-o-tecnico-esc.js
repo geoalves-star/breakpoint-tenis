@@ -101,7 +101,5 @@ function bcTrainMul(k){const c=S.cm;if(!bcV2())return 1;let f=1+.04*(c.sk.dev||0
 // partidas do box: sem opção de jogar os pontos
 {const _s=v5SetMM;v5SetMM=function(k){if(bcV2()&&k==='play')k='watch';return _s.call(this,k)}}
 // montagem na tela
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(PEN&&(!S||MENU)){const app=document.getElementById('app');if(app)app.innerHTML=bcPenView();return v}bcCoachForm();
- if(bcV2()&&!MENU){if(!['sim','fast'].includes(S.me.pmode))S.me.pmode='sim';document.querySelectorAll('[onclick^="v5SetMM(\'play\')"],[onclick^="v5SetPM("]').forEach(e=>e.style.display='none');
-  if(TAB==='home'&&!S.tour){const wk=document.querySelector('.bcwk');if(wk&&!document.querySelector('.bcteam'))wk.insertAdjacentHTML('afterend',bcTeamPanel())}}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

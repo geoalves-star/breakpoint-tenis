@@ -24,6 +24,8 @@ function initScript(seed) {
   let a = seed >>> 0;
   Math.random = function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
   try { localStorage.clear() } catch (e) {}
+  // sem rede: respostas chegam em tempo real e deixariam o resultado variar de uma rodada para outra
+  window.fetch = () => new Promise(() => {});
 }
 
 async function run(browser, file, seed, modo) {
@@ -75,6 +77,8 @@ async function run(browser, file, seed, modo) {
       "TAB='social';SOCTAB='feed'", "TAB='rank';RKTAB='pro'", "TAB='rank';RKTAB='hof'", "TAB='me';PROFTAB='stats'",
       "TAB='me';PROFTAB='career'", "TAB='me';PROFTAB='bens'", "TAB='me';PROFTAB='spon'"];
     for (const c of telas) { try { (0, eval)(c); render() } catch (e) { log.push('ERRO tela ' + c + ': ' + e.message) } out.push('tela ' + c + ' ' + snap()) }
+    try { bcHelpOpen(); render(); BCHELP = false; INMENU = true; render() } catch (e) { log.push('ERRO menu: ' + e.message) } out.push('menu ' + snap());
+    try { INMENU = false; TAB = 'home'; render() } catch (e) {} out.push('volta ' + snap());
     try { newYear() } catch (e) { log.push('ERRO newYear ' + e.message) } out.push('newYear ' + snap());
     try { endCareer() } catch (e) { log.push('ERRO endCareer ' + e.message) } try { render() } catch (e) {} out.push('fim ' + snap());
     return { out, log, full, resumo: `${S.me.name} ${year()} ranking ${myRank('pro') || '-'} V-D ${S.me.st.w}-${S.me.st.l}` };

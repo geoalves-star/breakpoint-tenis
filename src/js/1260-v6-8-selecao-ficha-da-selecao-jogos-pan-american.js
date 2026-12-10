@@ -9,7 +9,7 @@ function bcSelCard(){const m=S.me,st=m.st,H=(S.hist||[]).filter(h=>h.tier==='TEA
   <div><b>${cv}</b><span>convocaç${cv===1?'ão':'ões'}</span></div><div><b>${wl(dv)}</b><span>na ${TEAMN()}</span></div><div><b>${tw}</b><span>título${tw===1?'':'s'} por equipe</span></div><div><b>${md.length+pn.length}</b><span>medalha${md.length+pn.length===1?'':'s'}</span></div></div>
   ${md.length||pn.length?`<div class="bcselm">${md.map(x=>`<span>${ic(x.k)} Olimpíadas ${x.y}</span>`).join('')}${pn.map(x=>`<span>${ic(x.k)} Pan-Americano ${x.y}</span>`).join('')}</div>`:''}
   ${(st.dv&&st.dv.y||[]).length?`<div class="xs mut" style="margin-top:6px">Convocações em ${st.dv.y.join(', ')}.</div>`:''}</div>`}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='me'&&PROFTAB==='career'&&!document.querySelector('.bcsel')){const w=document.querySelector('.card.wiki');if(w)w.insertAdjacentHTML('afterend',bcSelCard())}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------- Jogos Pan-Americanos (países das Américas, a cada 4 anos) ----------
 const BCAMER=['BR','AR','US','CA','CL','CO','MX','PE','PY','BO'];
@@ -37,7 +37,7 @@ function bcPanPlay(acc){const m=S.me,y=year(),[city,iso]=bcPanHost(y);S.pan={y,d
  S.busy=S.w;S.busyName='Jogos Pan-Americanos';S.busyMsg='Você jogou os Jogos Pan-Americanos nesta semana.';
  S.modals.push({k:'Seleção',e:'🌎',ti:`Jogos Pan-Americanos ${y}`,q:'',html:`<p><b>${esc(city)} · quadra dura</b></p>${log.map(x=>`<div class="small">${x}</div>`).join('')}<p style="font-weight:700" class="${med?'win':'loss'}">${med==='ouro'?'🥇 MEDALHA DE OURO!':med==='prata'?'🥈 Medalha de prata.':med==='bronze'?'🥉 Medalha de bronze.':'Sem medalha desta vez.'}</p>`,o:[{l:'Continuar',t:'',fx:{}}].concat(med?[{l:'Compartilhar a medalha',t:'Imagem pronta para Instagram e X',fx:{bcPanSh:med}}]:[])});try{checkAch()}catch(e){}save();render()}
 {const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcPanSh){const k=fx.bcPanSh,m=S.me,y=year();setTimeout(()=>bcShareCard({kick:'Jogos Pan-Americanos',tag:String(y),icon:k==='ouro'?'🥇':k==='prata'?'🥈':'🥉',title:`Medalha de ${k}`,big:bcPanHost(y)[0],name:m.name,sub:`${COUNTRIES[m.c][1]} · tênis, simples`,file:`breakpoint_pan_${y}`}),0)}}catch(e){}return r}}
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.tour&&!S.modals.length&&!document.querySelector('.bcpan')){const h=bcPanCard();if(h){const wk=document.querySelector('.bcwk');if(wk)wk.insertAdjacentHTML('afterend',h)}}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 // a semana do Pan não passa em branco: se o jogador avançar sem responder, conta como recusa silenciosa
 /* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 

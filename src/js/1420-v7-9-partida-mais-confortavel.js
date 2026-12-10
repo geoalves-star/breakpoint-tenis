@@ -24,11 +24,7 @@ function bcBackCourt(){if(!IM)return;IM.hid=0;render()}
  s=s.replace('<div class="liveov courtov"','<div class="liveov courtov bcfocus"');
  s=s.replace(/(<div class="lastpt)/,pace+'$1')}catch(e){}return s}}
 // partida pausada: atalho fixo para voltar à quadra
-{const _r=render;render=function(...a){const ov=document.querySelector('.liveov'),st=ov?ov.scrollTop:0,k0=ov?(IM?'im':LIVE?'live':''):null;const v=_r.apply(this,a);
- try{const ov2=document.querySelector('.liveov');if(ov2&&k0&&k0===(IM?'im':LIVE?'live':'')&&st)ov2.scrollTop=st}catch(e){}
- try{let pill=document.getElementById('bcimback');if(IM&&IM.hid&&!MENU){if(!pill){pill=document.createElement('button');pill.id='bcimback';pill.className='bcimback';pill.onclick=bcBackCourt;document.body.appendChild(pill)}
-   const p=IDX.get(IM.opp);pill.innerHTML=`🎾 Partida pausada${p?' contra '+esc(p.n.split(' ').slice(-1)[0]):''} · <b>voltar à quadra</b>`}else if(pill)pill.remove()}catch(e){}
- return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------------------------------------------------------------- 3) botão voltar sempre visível
 {const _li=liveInner;liveInner=function(){const s=_li.apply(this,arguments);try{return bcBar('← Voltar',"try{skipLive()}catch(e){};closeLive()",'<span class="bcbart">vai direto ao resultado</span>')+s}catch(e){return s}}}
@@ -75,15 +71,5 @@ function bcBack(fromPop){if(fromPop&&BCNAVPUSHED>0)BCNAVPUSHED--;const prev=BCNA
  BCNAVBUSY=true;try{render()}finally{BCNAVBUSY=false}BCNAVLAST=bcNavGet();window.scrollTo(0,0)}
 function bcBackBtn(){if(BCNAVPUSHED>0){try{history.back();return}catch(e){}}bcBack(false)}
 window.addEventListener('popstate',()=>{try{if(IM&&!IM.hid){bcLeaveCourt();return}if(LIVE){closeLive();return}if(S&&S.modals&&S.modals.length)return;bcBack(true)}catch(e){}});
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(!S||!S.me){BCNAV=[];BCNAVLAST=null;return v}
-  const cur=bcNavGet();if(!BCNAVBUSY&&BCNAVLAST&&!bcNavEq(cur,BCNAVLAST)){BCNAV.push(BCNAVLAST);if(BCNAV.length>40)BCNAV.shift();if(bcNavRoot(cur))BCNAV=[];
-   else{try{history.pushState({bc:1},'');BCNAVPUSHED++}catch(e){}}}
-  BCNAVLAST=cur;
-  // barra de voltar fixa no topo do conteúdo
-  const old=document.getElementById('bcbkbar');if(old)old.remove();
-  if(IM&&!IM.hid||LIVE||S.modals&&S.modals.length)return v;
-  if(bcNavRoot(cur))return v;
-  const prev=BCNAV[BCNAV.length-1],host=document.querySelector('#app .pcard .box')||document.querySelector('#app .pcard')||document.querySelector('#app .cnt')||document.querySelector('#app');if(!host)return v;
-  const bar=document.createElement('div');bar.id='bcbkbar';bar.className='bcbkbar';bar.innerHTML=`<button class="bcbkb" onclick="bcBackBtn()">← ${esc(prev?bcNavLabel(prev):'Semana')}</button>`;
-  host.insertBefore(bar,host.firstChild);if(!host.closest('.pcard')){const h=document.querySelector('#app .hdr');if(h&&getComputedStyle(h).position==='sticky')bar.style.top=h.offsetHeight+'px'}}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 

@@ -137,12 +137,7 @@ function bcRkCard(){const m=S.me,L=m.rkh||[];const rows=BCRKR==='y'?L.filter(r=>
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{if(!bcV2()){S.genR=undefined;bcGenPick();bcRkRec()}}catch(e){console.error(e)}return r}}
 
 // ---------------------------------------------------------------- onde aparece
-{const _r=render;render=function(...a){const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&!bcV2()){const cnt=document.querySelector('.cnt');
-  if(TAB==='home'&&!S.tour&&!S.modals.length&&!document.querySelector('.bcxtra')){const h=bcXtraCard(false);if(h){try{if(S.ob&&S.ob.h)S.ob.h.cash=1;const oh=[...document.querySelectorAll('.bchint')].find(x=>/💸/.test(x.textContent)||x.querySelector('[onclick*="cash"]'));if(oh)oh.remove()}catch(e){}const a0=document.querySelector('.bcob,.bchint')||document.querySelector('.bcwk');if(a0)a0.insertAdjacentHTML('afterend',h)}}
-  if(TAB==='home'&&!document.querySelector('#bcacc-gen')){const rv=document.querySelector('#v5acc-rival'),g=bcGen();if(rv&&g){const[w,l]=h2h(g.id);rv.insertAdjacentHTML('afterend',`<details class="card acc" id="bcacc-gen"><summary><span class="acct">${L3('Rival de geração','Generation rival','Rival de generación')}</span><span class="accs">${esc(g.n.split(' ').slice(-1)[0])} · ${w}-${l}</span><i class="acci">›</i></summary><div class="accb">${bcGenCard()}</div></details>`)}}
-  if(TAB==='me'&&PROFTAB==='bens'&&cnt&&!document.querySelector('.bcxtra')){const t=cnt.querySelector('.v5tabs');const h=bcXtraCard(true);if(t&&h)t.insertAdjacentHTML('afterend',h)}
-  if(TAB==='me'&&PROFTAB==='career'&&cnt&&!document.querySelector('.bcgen')){const t=cnt.querySelector('.card.wiki')||cnt.querySelector('.v5tabs');if(t)t.insertAdjacentHTML('afterend',bcRkCard()+bcGenCard()+bcBigWinsCard())}
- }}catch(e){console.error(e)}return v}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 
 // ---------------------------------------------------------------- novas conquistas
 ACH.push(

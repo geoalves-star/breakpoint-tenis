@@ -40,7 +40,7 @@ function bcCircSync(){if(!S)return;const W=S.circ==='WTA';if(BCCS===(W?'W':'A'))
   else if(S&&w%52===49&&!L.some(e=>e.tier==='NGF'))L.push({key:'NGF_90',tier:'NGF',name:'Next Gen ATP Finals',city:'Jidá',iso:'SA',surf:'hard',dur:1})}catch(e){}return L}}
 {const _ng=newGame;newGame=function(){BCCS=null;const r=_ng.apply(this,arguments);try{bcCircSync()}catch(e){}return r}}
 {const _ld=load;load=function(){BCCS=null;const r=_ld.apply(this,arguments);try{bcCircSync();bcMig77()}catch(e){console.error(e)}return r}}
-{const _rd=render;render=function(){try{if(S){if(BCCS!==(S.circ==='WTA'?'W':'A'))bcCircSync();if(!S._v77)bcMig77()}}catch(e){}return _rd.apply(this,arguments)}}
+/* camada de render: agora dentro de render(), em 1560-interface.js */
 function bcMig77(){if(!S||S._v77)return;S._v77=1;
  // aposentadoria média perto dos 33, como no circuito real
  for(const p of S.pro.concat(S.jr)){if((p.rt||0)>=36){const fit=p.fit??.5,n=clamp(Math.round(31+fit*5+gauss()*2),28,40);p.rt=Math.max(n,ageOf(p)+1)}}}

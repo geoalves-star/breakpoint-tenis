@@ -13,7 +13,104 @@ const NAVI=(()=>{const w=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fil
 const EMOJI_RE=/(?:(?![★☆✓✔●○◐›‹←→↑↓·])(?:\p{Extended_Pictographic}|\p{Emoji_Modifier})|\uFE0F|\u200D|\u20E3)+[ \u00A0]?/gu;
 const DEEMO_SEL='.momo span,button,h1,h2,h3,summary,.sec-t,.mk,.chip,.lastpt,.feed>div,.keyline,.live-dot,.dect,.ribbon,.mname,.ev b,.small b,.hy+div b,th,label';
 function deEmoji(root){if(!MIN||!root)return;root.querySelectorAll(DEEMO_SEL).forEach(el=>{if(el.closest('.ic,.fl,svg,.igbar,.thm'))return;const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const ns=[];let n;while(n=tw.nextNode())ns.push(n);const before=el.textContent;let changed=[];for(const t of ns){if(t.parentNode&&t.parentNode.closest&&t.parentNode.closest('.fl,svg'))continue;const v=t.nodeValue.replace(EMOJI_RE,'');if(v!==t.nodeValue)changed.push([t,v])}if(!changed.length)return;const left=changed.reduce((acc,[t,v])=>acc.replace(t.nodeValue,v),before);if(!left.trim())return;for(const[t,v]of changed)t.nodeValue=v})}
-function render(){autoSkip();render0();try{deEmoji(document.getElementById('app')||document.body)}catch(e){}if(IM)courtMount();if(LIVE&&REPI!=null)requestAnimationFrame(repMount);if(TOAST&&!TOASTT){TOASTT=setTimeout(()=>{TOAST=null;TOASTT=null;const el=document.getElementById('toast');if(el)el.remove()},3000)}if(S&&!MENU&&!S.ended){const st=[...document.querySelectorAll('.hdr .st b')].map(x=>x.textContent);if(PREVH&&PREVH.length===st.length)document.querySelectorAll('.hdr .st').forEach((el,i)=>{if(st[i]!==PREVH[i])el.classList.add('bump')});PREVH=st;LASTTAB=TAB}}
+// núcleo do desenho da tela; quem chama é render(), logo abaixo, que junta as camadas das versões seguintes
+function renderCore(){autoSkip();render0();try{deEmoji(document.getElementById('app')||document.body)}catch(e){}if(IM)courtMount();if(LIVE&&REPI!=null)requestAnimationFrame(repMount);if(TOAST&&!TOASTT){TOASTT=setTimeout(()=>{TOAST=null;TOASTT=null;const el=document.getElementById('toast');if(el)el.remove()},3000)}if(S&&!MENU&&!S.ended){const st=[...document.querySelectorAll('.hdr .st b')].map(x=>x.textContent);if(PREVH&&PREVH.length===st.length)document.querySelectorAll('.hdr .st').forEach((el,i)=>{if(st[i]!==PREVH[i])el.classList.add('bump')});PREVH=st;LASTTAB=TAB}}
+// render: redesenha a tela. Junta, em um lugar só, as 24 camadas que as versões 5.9 a 8.4 tinham empilhado
+// em volta do núcleo (renderCore). A ordem é exatamente a da pilha antiga: primeiro a parte "antes" das
+// camadas mais novas até as mais antigas, depois o núcleo, depois a parte "depois" das mais antigas até as
+// mais novas. Os números entre colchetes são os módulos de src/js de onde cada camada veio.
+function render(){
+ // ---------- antes ----------
+ // [1460a] tour guiado: marca as telas que o jogador já visitou
+ try{if(S&&S.ob&&S.me){if(DRAWV)S.ob.drw=1;if(TAB==='rank')S.ob.rk=1;if(TAB==='me'&&PROFTAB==='bens')S.ob.fin=1}}catch(e){}
+ // [1420a] guarda a rolagem da partida para não pular ao redesenhar
+ const ov1420=document.querySelector('.liveov'),st1420=ov1420?ov1420.scrollTop:0,k1420=ov1420?(IM?'im':LIVE?'live':''):null;
+ // [1400] circuito (ATP/WTA) e migração de saves antigos
+ try{if(S){if(BCCS!==(S.circ==='WTA'?'W':'A'))bcCircSync();if(!S._v77)bcMig77()}}catch(e){}
+ // [1250] primeiros passos
+ try{if(S&&S.ob&&!MENU)bcObTick()}catch(e){}
+ // [1180] todo atleta tem técnico
+ try{if(S&&S.me&&!S.cm&&!S.ended&&S.coaches&&!S.me.coachId&&!MENU)bcEnsureCo()}catch(e){}
+ // [1040] notícia do confronto com o rival
+ try{if(S&&S.hist&&S.hist[0]){const h=S.hist[0];if(h.rv&&!h.rvN){h.rvN=1;const p=IDX.get(h.o);if(p){const [w,l]=h2h(h.o);const fin=h.rd==='Final';
+  const t=h.win?(fin?`🏆⚔️ ${S.me.name} vence ${p.n} na final de ${h.e} e ${w>l?`abre ${w} a ${l} no confronto`:w===l?`empata o clássico em ${w} a ${l}`:`diminui a diferença para ${w} a ${l}`}.`:w===l?`⚔️ Tudo igual: ${S.me.name} bate ${p.n} e empata o confronto em ${w} a ${l}.`:`⚔️ ${S.me.name} vence ${p.n} em ${h.e} (${h.s}). Confronto: ${w} a ${l}.`)
+   :(fin?`⚔️ ${p.n} vence a final de ${h.e} contra ${S.me.name}. Confronto: ${w} a ${l}.`:`⚔️ ${p.n} leva a melhor em ${h.e} (${h.s}). Confronto: ${w} a ${l}.`);news(t);if(fin)S.heat=clamp((S.heat||0)+8,0,100)}}}}catch(e){}
+
+ // ---------- núcleo ----------
+ renderCore();
+
+ // ---------- depois ----------
+ // [1030] painel lateral no computador / [1130] contadores / [1150] menu
+ try{v5RailUpd()}catch(e){}
+ try{bcCount()}catch(e){}
+ bcMenuFix();
+ // [1190] modo treinador: peneira, formulário e painel da equipe
+ try{if(PEN&&(!S||MENU)){const app=document.getElementById('app');if(app)app.innerHTML=bcPenView()}else{bcCoachForm();
+ if(bcV2()&&!MENU){if(!['sim','fast'].includes(S.me.pmode))S.me.pmode='sim';document.querySelectorAll('[onclick^="v5SetMM(\'play\')"],[onclick^="v5SetPM("]').forEach(e=>e.style.display='none');
+  if(TAB==='home'&&!S.tour){const wk=document.querySelector('.bcwk');if(wk&&!document.querySelector('.bcteam'))wk.insertAdjacentHTML('afterend',bcTeamPanel())}}}}catch(e){console.error(e)}
+ // [1200] sala de troféus do técnico
+ try{if(bcV2()&&!MENU&&TAB==='me'&&!document.querySelector('.bctro')){const ct=document.querySelector('.bcsoc')||document.querySelector('#app .cnt > *');if(ct)ct.insertAdjacentHTML('afterend',bcTroCard())}}catch(e){console.error(e)}
+ // [1210] nível dos técnicos
+ try{if(S&&!MENU){document.querySelectorAll('.v5co[onclick]').forEach(b=>{if(b.querySelector('.bclvb'))return;const id=(b.getAttribute('onclick').match(/V5CO='([^']+)'/)||[])[1];const c=id&&COI.get(id);if(!c)return;const lv=bcCoLv(c);const t=b.querySelector('b');if(t)t.insertAdjacentHTML('afterend',` <span class="bclvb">Nv ${lv}</span>`)});
+  if(bcV2())document.querySelectorAll('[onclick^="S.me.pmode=\'key\'"],[onclick^="S.me.pmode=\'all\'"]').forEach(e=>e.style.display='none')}}catch(e){}
+ // [1250] cartões de primeiros passos e dicas
+ try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.tour&&!S.modals.length){const wk=document.querySelector('.bcwk');if(wk&&!document.querySelector('.bcob,.bchint')){const h=bcObCard()+bcHintCard();if(h)wk.insertAdjacentHTML('afterend',h)}}}catch(e){console.error(e)}
+ // [1260a] ficha da seleção / [1260b] Jogos Pan-Americanos
+ try{if(S&&S.me&&!MENU&&TAB==='me'&&PROFTAB==='career'&&!document.querySelector('.bcsel')){const w=document.querySelector('.card.wiki');if(w)w.insertAdjacentHTML('afterend',bcSelCard())}}catch(e){console.error(e)}
+ try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.tour&&!S.modals.length&&!document.querySelector('.bcpan')){const h=bcPanCard();if(h){const wk=document.querySelector('.bcwk');if(wk)wk.insertAdjacentHTML('afterend',h)}}}catch(e){console.error(e)}
+ // [1310a] caminho na chave
+ try{if(S&&S.tour&&!MENU&&TAB==='home'&&!S.modals.length&&!IM&&!LIVE&&!document.querySelector('.bcpath')){const h=document.querySelector('.v5h1');const sec=h&&h.closest('section');if(sec){const c=bcPathCard();if(c){sec.insertAdjacentHTML('afterend',c);const now=document.querySelector('.bcst.now');if(now){const sc=now.parentNode;sc.scrollLeft=Math.max(0,now.offsetLeft-sc.clientWidth/2+now.clientWidth/2)}}}}}catch(e){console.error(e)}
+ // [1310b] seletor de treino por dia
+ try{if(S&&!MENU&&TAB==='train'){const P=wplan(),m=S.me;document.querySelectorAll('.wday select').forEach((sel,i)=>{if(sel.dataset.bc)return;sel.dataset.bc=1;sel.style.display='none';const k=P[i],at=ATTR.find(x=>x[0]===k),v=at?Math.round(m.attrs[k]):null,ic=BCTRI[k]||['•',''];
+  sel.insertAdjacentHTML('afterend',`<button class="bcdayb ${k==='rest'?'rest':''}" onclick="bcDayOpen(${i})"><span class="bctri">${ic[0]}</span><span class="bcdayt"><b>${esc(bcDayLbl(k))}</b>${v!=null?`<span class="bctrb"><i style="width:${v}%"></i></span>`:`<small>${esc(ic[1])}</small>`}</span>${v!=null?`<span class="bcdayv">${v}</span>`:''}<span class="bcdayc" aria-hidden="true">›</span></button>`)})}}catch(e){console.error(e)}
+ // [1320a] torneio planejado e pontos a defender
+ try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.modals.length){const wk=document.querySelector('.bcwk');if(wk&&!S.tour&&!document.querySelector('.bcdef,.bcpln')){const h=bcPlanNote()+bcDefCard();if(h)wk.insertAdjacentHTML('afterend',h)}
+   // botão principal: quem já está inscrito "joga", não "se inscreve"
+   const P=bcPlanned();if(P&&P.st.ok&&(PSEL||0)===0)document.querySelectorAll('button').forEach(b=>{for(const n of b.childNodes)if(n.nodeType===3&&/^Inscrever/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/^Inscrever/,'Ir para o torneio')})}
+  // defesa no torneio em andamento
+  if(S&&S.tour&&!S.tour.over&&TAB==='home'){const box=document.querySelector('.bcpath .bcstake');const d=bcDefOf(S.w);if(box&&d.pts&&!box.querySelector('.bcdf')){const ev=curEv();box.insertAdjacentHTML('beforeend',`<div class="bcdf"><span>Defendendo</span><b>${d.pts} pts${d.ev===ev.name?` · chegar ${bcNeedRound(ev,d.pts)}`:''}</b></div>`)}}
+ }catch(e){console.error(e)}
+ // [1320b] números em português
+ try{bcDecFix(document.getElementById('app'))}catch(e){}
+ // [1410] pendências obrigatórias antes dos primeiros passos
+ try{if(S&&!MENU&&TAB==='home'){const mu=document.querySelector('#app .v5wk > .v5must'),ob=document.querySelector('#app .v5wk > .bcob');if(mu&&ob&&ob.compareDocumentPosition(mu)&Node.DOCUMENT_POSITION_FOLLOWING)ob.before(mu)}}catch(e){}
+ // [1420a] devolve a rolagem da partida e mostra o botão de voltar à quadra
+ try{const ov2=document.querySelector('.liveov');if(ov2&&k1420&&k1420===(IM?'im':LIVE?'live':'')&&st1420)ov2.scrollTop=st1420}catch(e){}
+ try{let pill=document.getElementById('bcimback');if(IM&&IM.hid&&!MENU){if(!pill){pill=document.createElement('button');pill.id='bcimback';pill.className='bcimback';pill.onclick=bcBackCourt;document.body.appendChild(pill)}
+   const p=IDX.get(IM.opp);pill.innerHTML=`🎾 Partida pausada${p?' contra '+esc(p.n.split(' ').slice(-1)[0]):''} · <b>voltar à quadra</b>`}else if(pill)pill.remove()}catch(e){}
+ // [1420b] histórico de navegação e barra "voltar"
+ (()=>{try{if(!S||!S.me){BCNAV=[];BCNAVLAST=null;return}
+  const cur=bcNavGet();if(!BCNAVBUSY&&BCNAVLAST&&!bcNavEq(cur,BCNAVLAST)){BCNAV.push(BCNAVLAST);if(BCNAV.length>40)BCNAV.shift();if(bcNavRoot(cur))BCNAV=[];
+   else{try{history.pushState({bc:1},'');BCNAVPUSHED++}catch(e){}}}
+  BCNAVLAST=cur;
+  // barra de voltar fixa no topo do conteúdo
+  const old=document.getElementById('bcbkbar');if(old)old.remove();
+  if(IM&&!IM.hid||LIVE||S.modals&&S.modals.length)return;
+  if(bcNavRoot(cur))return;
+  const prev=BCNAV[BCNAV.length-1],host=document.querySelector('#app .pcard .box')||document.querySelector('#app .pcard')||document.querySelector('#app .cnt')||document.querySelector('#app');if(!host)return;
+  const bar=document.createElement('div');bar.id='bcbkbar';bar.className='bcbkbar';bar.innerHTML=`<button class="bcbkb" onclick="bcBackBtn()">← ${esc(prev?bcNavLabel(prev):'Semana')}</button>`;
+  host.insertBefore(bar,host.firstChild);if(!host.closest('.pcard')){const h=document.querySelector('#app .hdr');if(h&&getComputedStyle(h).position==='sticky')bar.style.top=h.offsetHeight+'px'}}catch(e){console.error(e)}})();
+ // [1450] renda extra, rival de geração e cartões da carreira
+ try{if(S&&S.me&&!MENU&&!bcV2()){const cnt=document.querySelector('.cnt');
+  if(TAB==='home'&&!S.tour&&!S.modals.length&&!document.querySelector('.bcxtra')){const h=bcXtraCard(false);if(h){try{if(S.ob&&S.ob.h)S.ob.h.cash=1;const oh=[...document.querySelectorAll('.bchint')].find(x=>/💸/.test(x.textContent)||x.querySelector('[onclick*="cash"]'));if(oh)oh.remove()}catch(e){}const a0=document.querySelector('.bcob,.bchint')||document.querySelector('.bcwk');if(a0)a0.insertAdjacentHTML('afterend',h)}}
+  if(TAB==='home'&&!document.querySelector('#bcacc-gen')){const rv=document.querySelector('#v5acc-rival'),g=bcGen();if(rv&&g){const[w,l]=h2h(g.id);rv.insertAdjacentHTML('afterend',`<details class="card acc" id="bcacc-gen"><summary><span class="acct">${L3('Rival de geração','Generation rival','Rival de generación')}</span><span class="accs">${esc(g.n.split(' ').slice(-1)[0])} · ${w}-${l}</span><i class="acci">›</i></summary><div class="accb">${bcGenCard()}</div></details>`)}}
+  if(TAB==='me'&&PROFTAB==='bens'&&cnt&&!document.querySelector('.bcxtra')){const t=cnt.querySelector('.v5tabs');const h=bcXtraCard(true);if(t&&h)t.insertAdjacentHTML('afterend',h)}
+  if(TAB==='me'&&PROFTAB==='career'&&cnt&&!document.querySelector('.bcgen')){const t=cnt.querySelector('.card.wiki')||cnt.querySelector('.v5tabs');if(t)t.insertAdjacentHTML('afterend',bcRkCard()+bcGenCard()+bcBigWinsCard())}
+ }}catch(e){console.error(e)}
+ // [1460b] Central de ajuda, tour guiado e boas-vindas
+ try{const app=document.getElementById('app');const old=document.getElementById('bctour');if(old)old.remove();const oh=document.querySelector('.bchelp');if(oh)oh.remove();
+  if(S&&S.me&&!MENU&&app&&INMENU===true){try{const hb=document.querySelector('.modal button[onclick="bcHelpOpen()"]'),aj=document.querySelector('.bcms[data-k="ajuda"] .bcmb');if(hb&&aj&&!aj.contains(hb)){const g=hb.closest('.bcms');aj.prepend(hb);if(g&&!g.querySelector('.bcmb button'))g.remove();const em=document.querySelector('.bcms[data-k="ajuda"] .bcmh em');if(em)em.textContent=em.textContent.replace(/\d+/,aj.querySelectorAll(':scope > button').length)}
+   const tile=[...document.querySelectorAll('.modal button')].find(b=>b.getAttribute('onclick')==="INMENU='help';render()"&&!b.classList.contains('opt'));if(tile)tile.setAttribute('onclick','bcHelpOpen()')}catch(e){}}
+  if(S&&S.me&&!MENU&&app){
+   if(BCHELP)app.insertAdjacentHTML('beforeend',bcHelpHTML());
+   else if(BCTR){app.insertAdjacentHTML('beforeend',bcTourHTML());requestAnimationFrame(bcTourRing)}
+   else if(BCWEL&&!S.modals.length)app.insertAdjacentHTML('beforeend',bcWelHTML());
+   else if(!INMENU&&!S.modals.length&&!BCWEL){const ac=bcAcad();if(ac&&ac.mode!=='skip'&&ac.mode!=='old'){for(const c of BCTC){if(!c.ctx||ac.ctx[c.id])continue;if(document.querySelector('#app '+c.ctx)){ac.ctx[c.id]=1;setTimeout(()=>{if(!BCTR)bcTourStart([c.id],true)},500);break}}}}
+   if(S.acad&&S.acad.mode==='old'&&!S.acad.note&&!S.modals.length&&!INMENU){S.acad.note=1;if(!TOAST)TOAST=L3('🎓 Novo: Central de ajuda no menu ☰, com tour guiado por capítulos.','🎓 New: Help center in the ☰ menu, with a guided tour by chapter.','🎓 Nuevo: Centro de ayuda en el menú ☰, con tour guiado por capítulos.')}}}catch(e){console.error(e)}
+ // [1470] e [1480] ilustrações
+ try{bcPaintArt()}catch(e){console.error(e)}
+ try{bcPaintArt2()}catch(e){console.error(e)}
+}
 function render0(){
  const app=document.getElementById('app');
  if(MENU){app.innerHTML=menuView();return}
