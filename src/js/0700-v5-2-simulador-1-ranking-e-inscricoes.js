@@ -23,7 +23,7 @@ function v5ProtTick(){const m=S.me;if(!m||S.ended)return;if(m.injury>0){m.injW=(
   if(m.prot&&m.prot.n>0){const r=m.prot.r;if(r<=t.cut)return{ok:1,main:1,prot:1,txt:'Ranking protegido'};if(t.q&&r<=t.q&&!s.ok)return{ok:1,main:0,prot:1,txt:'Qualifying (protegido)'}}}}catch(e){}return s}}
 {const _we=weekEvents;weekEvents=function(w){const L=_we(w);for(const e of L)if(e.w==null)e.w=w;return L}}
 {const _en=enter;enter=function(key){const e=weekEvents(S.w).find(x=>x.key===key),st=e?entryStatus(e):null;_en(key);if(S.tour&&e){S._pw=S.w;if(st&&st.prot&&S.me.prot){S.me.prot.n--;if(S.me.prot.n<=0)S.me.prot=null}}}}
-{const _ew=endWeek;endWeek=function(){if(S.modals.length)return _ew();try{const m=S.me;if(m&&!S.ended&&isPro()&&v5Commit()&&S._pw!==S.w&&!(m.injury>0)&&S.busy!==S.w){const md=weekEvents(S.w).find(e=>v5Mand(e)&&e.tier!=='GS');if(md){m.money-=V5FINE;news(`Multa de ${money(V5FINE)}: ${G('jogadores','jogadoras')} do top 30 são obrigados a jogar o ${md.name}.`)}}}catch(e){}try{v5ProtTick()}catch(e){}return _ew()}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // pauta: avisos
 {const _vp=v5Props;v5Props=function(){const R0=_vp();try{const m=S.me,dr=v5Drop(S.w);const md=isPro()&&v5Commit()?weekEvents(S.w).find(e=>v5Mand(e)&&e.tier!=='GS'):null;
  R0.L.forEach(p=>{if(/^enter\(/.test(p.a)){if(dr)p.tags.push(`<span class="v5t b">${dr} pts do ano passado saem nesta semana</span>`);const k=/enter\('([^']+)'\)/.exec(p.a);const e=k&&weekEvents(S.w).find(x=>x.key===k[1]);if(e&&v5Mand(e)&&v5Commit())p.tags.push('<span class="v5t m">obrigatório no top 30</span>')}

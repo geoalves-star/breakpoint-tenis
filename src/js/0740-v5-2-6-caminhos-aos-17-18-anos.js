@@ -14,6 +14,6 @@ function v5PathWeek(){const m=S.me;if(!m||S.ended)return;const c=v5Col(),f=v5Fed
  if(m.college&&!c&&!m.college.done){m.college.done=1;m.pro=true;news(`Formado na ${m.college.uni}! Agora é tênis profissional em tempo integral.`)}
  if(f){m.money+=800+Math.round((CENTERS[m.center||0]||{c:0}).c*.8)}
  if(m.fedProg&&!f&&!m.fedProg.done){m.fedProg.done=1;news('O programa da federação terminou. A partir de agora, os custos são todos seus.')}}
-{const _ew5=endWeek;endWeek=function(){const go=!S.modals.length;const r=_ew5();if(go)try{v5PathWeek();v5PathModal()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _vs2=v5Season;v5Season=function(){let s=_vs2();try{const c=v5Col(),f=v5Fed();if(c||f){const b=c?`<div class="v5next" style="margin-top:12px">${esc(c.uni)} · universitário até ${wkDate(c.end)} ${year0(c.end)}. Circuito profissional só nas férias (semanas 22 a 35).${c.ncaa?` Títulos NCAA: ${c.ncaa}.`:''}</div>`:`<div class="v5next" style="margin-top:12px">Programa da federação até ${wkDate(f.end)} ${year0(f.end)}: US$ 800/sem e 80% do CT pagos.</div>`;s=s.replace(/<\/section>$/,b+'</section>')}}catch(e){}return s}}
 

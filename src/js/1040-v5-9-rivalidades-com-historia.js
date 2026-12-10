@@ -18,7 +18,7 @@ function v5RivalBlock(id,full){const p=IDX.get(id);if(!p)return'';const heat=Mat
  return `<div class="card v5rvb"><div class="row sb"><div class="mk" style="color:#ff8a65">⚔️ Rivalidade${id===S.rival?'':' antiga'}</div>${id===S.rival?`<span class="xs mut">${heat>=70?'🔥 em brasa':heat>=40?'esquentando':'morna'}</span>`:''}</div>
  <p class="small" style="margin:6px 0 10px;line-height:1.45">${v5RvLine(id)}</p>${v5RvCompare(id)}${v5RvTimeline(id,full?20:6)}</div>`}
 // histórico de rivais: arquiva quando o rival muda
-{const _ew=endWeek;endWeek=function(){try{if(S&&S.me){S.rivLog=S.rivLog||[];if(S._rvPrev!=null&&S._rvPrev!==S.rival){const p=IDX.get(S._rvPrev);if(p){const [w,l]=h2h(p.id);if(w+l>0&&!S.rivLog.some(x=>x.id===p.id))S.rivLog.unshift({id:p.id,n:p.n,c:p.c,w,l,to:year()})}}S._rvPrev=S.rival}}catch(e){}return _ew()}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // carta do jogador: história completa do confronto
 {const _pc=pcardView;pcardView=function(){let s=_pc();try{const p=IDX.get(PCARD);if(!p)return s;const M=v5RvMeets(p.id);if(p.id!==S.rival&&M.length<2)return s;const blk=v5RivalBlock(p.id,1);
   const k=s.lastIndexOf('</div></div>');s=k>0?s.slice(0,k)+blk+s.slice(k):s+blk}catch(e){console.error(e)}return s}}

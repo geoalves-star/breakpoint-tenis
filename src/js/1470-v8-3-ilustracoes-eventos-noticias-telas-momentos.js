@@ -125,6 +125,6 @@ function bcPaintArt(){if(!S||!S.me||MENU)return;const app=document.getElementByI
  if(TAB==='home'&&S.tour){const lg=[...document.querySelectorAll('.cnt .card .log')].find(x=>/→.*km/.test(x.textContent));if(lg&&!lg.parentElement.querySelector('.bcart')){const t=lg.textContent.match(/([^\n→]+?)\s*→\s*([^\n(]+?)\s*\(([\d.,]+)\s*km/);if(t){const km=+t[3].replace(/[.,]/g,'');lg.insertAdjacentHTML('beforebegin',bcArt('travel',{from:t[1].trim(),to:t[2].trim(),km},'sub trv'))}}}
  const xt=document.querySelector('.bcxtra');if(xt&&!xt.querySelector('.bcart')){const k=xt.querySelector('.bckick');if(k)k.insertAdjacentHTML('afterend',bcArt('money',{},'sub sm'))}}
 {const _r=render;render=function(...a){const v=_r.apply(this,a);try{bcPaintArt()}catch(e){console.error(e)}return v}}
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{if(S&&S.me&&!S.ended)bcMomWeek()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{S.mom=null;bcMomInit()}catch(e){}return r}}
 

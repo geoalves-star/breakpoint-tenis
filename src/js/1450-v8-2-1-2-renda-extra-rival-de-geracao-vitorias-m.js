@@ -133,10 +133,7 @@ function bcRkCard(){const m=S.me,L=m.rkh||[];const rows=BCRKR==='y'?L.filter(r=>
   const i=md.html.indexOf('<div class="sumg">');md.html=i>=0?md.html.slice(0,i)+add+md.html.slice(i)+tail:add+md.html+tail}}catch(e){console.error(e)}return r}}
 
 // ---------------------------------------------------------------- semana: ganchos
-{const _ew=endWeek;endWeek=function(){try{if(S&&S.me&&!S.ended&&!S.modals.length){bcRkRec();bcBigWinNews()}}catch(e){console.error(e)}
- const r=_ew.apply(this,arguments);
- try{if(S&&S.me&&!S.ended&&!bcV2()){if(S.genR===undefined)bcGenPick();bcGenWeek();bcIclOffer();const f=S.fedB;if(f&&f.p2&&S.w>=f.p2.w){S.me.money+=f.p2.v;try{bcLedAdd(L3('Bolsa da federação','Federation grant','Beca de la federación'),f.p2.v)}catch(e){}news(L3(`🏛️ Segunda parcela da bolsa: +${money(f.p2.v)}.`,`🏛️ Second grant installment: +${money(f.p2.v)}.`,`🏛️ Segunda cuota de la beca: +${money(f.p2.v)}.`));f.p2=null}
-   const m=S.me;if(m.money<0)m.st.negW=(m.st.negW||0)+1;else if(m.st.negW>=4&&m.money>=10000&&!m.st.debtOut){m.st.debtOut=S.w}}}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{if(!bcV2()){S.genR=undefined;bcGenPick();bcRkRec()}}catch(e){console.error(e)}return r}}
 
 // ---------------------------------------------------------------- onde aparece

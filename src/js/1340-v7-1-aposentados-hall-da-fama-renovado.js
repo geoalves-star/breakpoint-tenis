@@ -2,7 +2,7 @@
 let RTF={y:'all',c:'all',o:'rk'},HFF='all';
 // melhor ranking de cada jogador (atualizado toda semana)
 function bcBkWeek(){try{if(!S||!S.pro||!RK||!RK.pro)return;for(const p of S.pro){const r=RK.pro[p.id];if(r&&(!p.bk||r<p.bk))p.bk=r}}catch(e){}}
-{const _e=endWeek;endWeek=function(){const w0=S&&S.w;const r=_e.apply(this,arguments);if(S&&S.w!==w0)bcBkWeek();return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 function bcRetList(){if(!S.retd){S.retd=[];(S.hof||[]).filter(h=>!h.old&&!h.me).forEach(h=>S.retd.push({n:h.n,c:h.c,y:h.y,a:null,rk:null,bk:null,gs:h.gs||0,tit:h.tit||0,m1:0,wk1:h.wk1||0,hof:1}))}return S.retd}
 function bcRetAdd(p,P){try{const st=(P&&P[p.n+'|'+p.c])||{},L=bcRetList();const rk=RK.pro[p.id]||null,bk=Math.min(p.bk||999,rk||999);
  L.push({id:p.id,n:p.n,c:p.c,y:year(),a:ageOf(p),rk,bk:bk<999?bk:null,gs:st.gs||0,tit:st.tit||0,m1:st.m1000||0,wk1:st.wk1||0,hof:0});

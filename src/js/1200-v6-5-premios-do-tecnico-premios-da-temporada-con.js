@@ -52,7 +52,7 @@ function bcMsCheck(){const c=S.cm;if(!c||!c.v2||S.ended)return;const m=S.me;c.tr
  const formed=(c.formed||[]).filter(f=>f.hi&&f.hi<=100).length+cmPups().filter(x=>x.hi&&x.hi<=100).length+((m.st.hiPro||999)<=100?1:0);
  const T={t1:tt.length>0,jgs:m.st.jrTitles.some(t=>t.tier==='JGS'),top100:best&&best<=100,top10:best&&best<=10,gs:m.st.titles.some(t=>t.tier==='GS'),n1:best===1,w100:c.cw>=100,team4:cmPups().length>=3,acad3:(c.acad||0)>=3,form3:formed>=3};
  for(const [k] of BCMIL)if(T[k]&&!bcHas(k))bcGive(k,year())}
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{if(bcV2())bcMsCheck()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // sala de troféus
 function bcTroCard(){const c=S.cm,T=c.tro||[];const aw=T.filter(t=>BCAW[t.k]),ms=new Set(T.filter(t=>!BCAW[t.k]).map(t=>t.k));
  const cnt=k=>aw.filter(t=>t.k===k).length;

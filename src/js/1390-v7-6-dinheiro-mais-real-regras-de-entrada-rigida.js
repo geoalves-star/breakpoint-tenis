@@ -25,8 +25,7 @@ function bcInjWeek(played){const cat='pro';
   const a=ageOf(p),pl=played.has(p.id),jr=!S.pro.includes(p);let h=(pl?.02:.005)*(1+Math.max(0,a-27)*.08)*(1.3-(p.fit??.5)*.6);if(jr)h*=.6;
   if(R()<h){const d=bcInjDur();p.inj=d;p.injN=d;p.injT=BCINJT[Math.floor(R()*BCINJT.length)];if(d>=10)p.r-=d/20;(p.injH=p.injH||[]).push([S.w,d,p.injT]);if(p.injH.length>6)p.injH.shift();
    const r=RK.pro[p.id];if(!jr&&r&&(r<=10||(r<=40&&d>=4)))news(`🩹 ${flag(p.c)} ${p.n} (#${r}) sofreu uma lesão ${p.injT} e deve ficar cerca de ${d} semana${d>1?'s':''} fora.`)}}}
-{const _ew=endWeek;endWeek=function(){if(S.modals.length)return _ew.apply(this,arguments);const w0=S.w,pl=new Set();try{for(const k in S.draws)for(const id of S.draws[k]||[])pl.add(id)}catch(e){}
- const r=_ew.apply(this,arguments);try{if(S.w!==w0)bcInjWeek(pl)}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // lesionado não entra em chave (nem nas Finals, Olimpíadas ou exibições)
 {const _al=allocWeek;allocWeek=function(){const hid=[];const keep={pro:ORD.pro,jr:ORD.jr};try{for(const c of['pro','jr'])ORD[c]=ORD[c].filter(id=>id==='me'||!(IDX.get(id)&&IDX.get(id).inj>0))}catch(e){}
  try{return _al.apply(this,arguments)}finally{ORD.pro=keep.pro;ORD.jr=keep.jr}}}

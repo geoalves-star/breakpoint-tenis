@@ -6,7 +6,7 @@
 const V5PKT=['GS','M1000','FIN','OLY'];
 {const _tr=train;train=function(){try{if(S&&!S.tour)S._wk='train'}catch(e){}return _tr.apply(this,arguments)}}
 {const _rs=rest;rest=function(){try{if(S&&!S.tour)S._wk='rest'}catch(e){}return _rs.apply(this,arguments)}}
-{const _ew=endWeek;endWeek=function(){try{if(S&&S.me){const k=S.tour?((S.tour.br&&S.tour.br.length<=2)||(S.results[0]&&S.results[0].w0===S.w&&/Campeão|Final|Semifinal/.test(S.results[0].r))?'deep':'tour'):(S._wk||'train');S.me.wlog=S.me.wlog||{};S.me.wlog[S.w]=k;for(const w in S.me.wlog)if(+w<S.w-10)delete S.me.wlog[w];S._wk=null}}catch(e){}return _ew()}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 function v5Peak(w){const m=S.me,L=m.wlog||{};w=w==null?S.w:w;let pk=60;const last=L[w-1];
  pk+=last==='rest'?16:last==='train'?8:last==='deep'?-10:last==='tour'?-3:0;
  let n=0;for(let k=w-4;k<w;k++)if(L[k]==='tour'||L[k]==='deep')n++;if(n>=3)pk-=(n-2)*12;

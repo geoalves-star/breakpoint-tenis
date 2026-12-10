@@ -66,7 +66,7 @@ function bcHintCard(){const o=S.ob;if(!o||S.ended||S.tour)return'';o.h=o.h||{};f
 {const _ng=newGame;newGame=function(o){const r=_ng.apply(this,arguments);try{S.ob=null;bcObInit()}catch(e){}return r}}
 {const _sp=setPreset;setPreset=function(){const r=_sp.apply(this,arguments);try{if(S.ob)S.ob.tr=1}catch(e){}return r}}
 {const _sd=setDay;setDay=function(){const r=_sd.apply(this,arguments);try{if(S.ob)S.ob.tr=1}catch(e){}return r}}
-{const _ew=endWeek;endWeek=function(){const r=_ew.apply(this,arguments);try{bcObTick()}catch(e){}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 {const _r=render;render=function(...a){try{if(S&&S.ob&&!MENU)bcObTick()}catch(e){}const v=_r.apply(this,a);try{if(S&&S.me&&!MENU&&TAB==='home'&&!S.tour&&!S.modals.length){const wk=document.querySelector('.bcwk');if(wk&&!document.querySelector('.bcob,.bchint')){const h=bcObCard()+bcHintCard();if(h)wk.insertAdjacentHTML('afterend',h)}}}catch(e){console.error(e)}return v}}
 
 // ---------- conquistas: novas, cerimônia e cartão ----------

@@ -80,7 +80,7 @@ function bcSpWeek(){const m=S.me;if(!m||S.ended||S.cm)return;const nt=(m.st.titl
   S.modals.push({k:'Ação de patrocínio',e:sp.e,ti:`${sp.n} chama você para ${k}`,q:`Faz parte do contrato (${(c.done||0)+1}ª de ${c.obl} ações no ano). Participar cansa um pouco, mas agrada a marca.`,o:[{l:'Participar',t:`+${money(v)} · −10 energia · marca mais satisfeita`,fx:{bcSpAct:c.id,ok:1,money:v,energy:-10}},{l:'Recusar desta vez',t:'A marca fica bem menos satisfeita',fx:{bcSpAct:c.id,ok:0}}]})}}}
 {const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcSpGo){go('me');PROFTAB='spon'}if(fx&&fx.bcSpAct){const c=(S.me.spons||[]).find(x=>x.id===fx.bcSpAct);if(c){if(fx.ok){c.done=(c.done||0)+1;c.sat=clamp((c.sat??70)+8,0,100);S.me.fol=Math.round(S.me.fol*1.01)}else c.sat=clamp((c.sat??70)-14,0,100)}}}catch(e){console.error(e)}return r}}
 {const _ft=fxText;fxText=function(fx){if(fx&&(fx.bcSpGo)&&Object.keys(fx).length===1)return'';return _ft.apply(this,arguments)}}
-{const _ew=endWeek;endWeek=function(){const go=!S.modals.length,w0=S.w;const r=_ew.apply(this,arguments);if(go&&S.w!==w0)try{bcSpWeek()}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // vantagens: companhia aérea barateia viagens; marca de raquete dá desconto em raquetes
 {const _to=tripOf;tripOf=function(e,from,main){const r=_to.apply(this,arguments);try{const a=(S.me.spons||[]).map(c=>bcSpOf(c.id)).find(s=>s&&s.cat==='aerea');if(a&&r.c){const cut=Math.round(r.c*a.perk);r.c-=cut;r.total-=cut;r.air=a.n}}catch(e){}return r}}
 // logotipo das marcas (inventadas)
@@ -117,19 +117,7 @@ for(const[f,cat]of BCLEDF){try{const o=window[f];if(typeof o!=='function')contin
 {const _w=withdraw;withdraw=function(){const b=S.me.money;const r=_w.apply(this,arguments);bcLedInv(S.me.money-b);return r}}
 {const _t=travLog;travLog=function(v){try{bcLedAdd('Viagens',-(v.total||v.c||0))}catch(e){}return _t.apply(this,arguments)}}
 // fecha a semana: custos fixos, rendas fixas, prêmios, impostos, multas e o resto
-{const _ew=endWeek;endWeek=function(){const m=S.me;if(!m||S.modals.length||S.cm||S.ended)return _ew.apply(this,arguments);const w0=S.w;let fx=null;
- try{const ag=AGENT()+TAXR(),sp=sponPay(),as=assetSum('inc');fx={inc:{'Federação':fedSupport(),'Patrocínios':sp,'Bens e aluguéis':as,'Marca própria':brandInc()},exp:{'Fama e imagem':fameCost(),'Impostos e comissões':Math.round((sp+as)*ag),'Treinador':coachSal(),'Fisioterapia':PHYSIO[m.physio].c,'Academia':CENTERS[m.center].c,'Estilo de vida':LIFE[m.life].c,'Manutenção de bens':assetSum('u'),'Equipe':staffCost(),'Cordas':eqWeek(),'Família e moradia':relCost()}}}catch(e){fx=null}
- const nt0=(m.st.titles||[]).length;const r=_ew.apply(this,arguments);
- try{if(S.w!==w0&&fx){const L=bcLed();for(const[k,v]of Object.entries(fx.inc))if(v)L.cur[k]=(L.cur[k]||0)+v;for(const[k,v]of Object.entries(fx.exp))if(v)L.cur[k]=(L.cur[k]||0)-v;
-  const pz=(m.st.prize||0)-(L.lp||0),fe=(m.st.fees||0)-(L.lf||0),fi=(m.st.fines||0)-(L.lfi||0);L.lp=m.st.prize||0;L.lf=m.st.fees||0;L.lfi=m.st.fines||0;
-  if(pz>0)L.cur['Prêmios']=(L.cur['Prêmios']||0)+pz;if(fe>0)L.cur['Impostos e comissões']=(L.cur['Impostos e comissões']||0)-fe;if(fi>0)L.cur['Multas e rescisões']=(L.cur['Multas e rescisões']||0)-fi;
-  // bônus por título dos patrocinadores
-  const T=(m.st.titles||[]).slice(nt0);let sb=0;for(const t of T){const tr=TIERS[t.tier];if(!tr)continue;(m.spons||[]).forEach(c=>{const s=bcSpOf(c.id);if(s)sb+=Math.round(s.bon*(c.mult||1)*(c.bm||1)*Math.min(1,tr.w/2))})}if(sb)L.cur['Bônus de patrocínio']=(L.cur['Bônus de patrocínio']||0)+sb;
-  // poupança automática: parte dos prêmios vai para o investimento
-  const net=pz-Math.max(0,fe);if(m.autoInv&&net>0){const v=Math.min(Math.round(net*m.autoInv),Math.max(0,Math.floor(m.money)));if(v>=500){m.money-=v;m.inv=(m.inv||0)+v;L.cur.__inv=(L.cur.__inv||0)-v}}
-  let sum=0;for(const[k,v]of Object.entries(L.cur))sum+=v;const res=Math.round((m.money-(L.m0??m.money))-sum);if(Math.abs(res)>=1)L.cur[res>0?'Outras entradas':'Outras saídas']=(L.cur[res>0?'Outras entradas':'Outras saídas']||0)+res;
-  let wi=0,we=0;for(const[k,v]of Object.entries(L.cur)){if(k==='__inv'){L.inv=(L.inv||0)-v;continue}if(v>0){L.inc[k]=(L.inc[k]||0)+v;wi+=v}else{L.exp[k]=(L.exp[k]||0)-v;we-=v}}
-  L.wk.push({w:w0,i:Math.round(wi),e:Math.round(we)});if(L.wk.length>26)L.wk.splice(0,L.wk.length-26);L.cur={};L.m0=m.money}}catch(e){console.error(e)}return r}}
+/* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 function bcFinDash(){const m=S.me;if(S.cm)return'';const L=bcLed(),inc=Object.entries(L.inc).sort((a,b)=>b[1]-a[1]),exp=Object.entries(L.exp).sort((a,b)=>b[1]-a[1]),ti=inc.reduce((s,x)=>s+x[1],0),te=exp.reduce((s,x)=>s+x[1],0),res=ti-te;
  let fin=0,fout=0;try{fin=fedSupport()+sponPay()+assetSum('inc')+brandInc();fout=weekCost()}catch(e){}const sal=fin-fout,run=sal<0?Math.floor(Math.max(0,m.money)/(-sal)):null;
  const bars=(arr,tot,cls)=>arr.slice(0,8).map(([k,v])=>`<div class="bcfr"><span>${esc(k)}</span><div class="bar"><i class="${cls}" style="width:${Math.max(3,Math.round(v/Math.max(1,arr[0][1])*100))}%"></i></div><b>${money(Math.round(v))}</b></div>`).join('')||'<p class="xs mut">Nada ainda nesta temporada.</p>';
