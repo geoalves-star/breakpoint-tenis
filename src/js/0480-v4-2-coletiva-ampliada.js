@@ -1,0 +1,12 @@
+// =============== v4.2: coletiva ampliada ===============
+function pcExtra(Q,ev,win,stage,opp){const m=S.me,md=MEDIA[ri(0,4)],nm=m.name,p=opp!=null?IDX.get(opp):null,cn=COUNTRIES[m.c][1];
+ Q.push({q:`Que recado você deixa para quem torce por você em ${cn}?`,o:[['Emocionado','Cada mensagem de vocês me empurra em quadra. Obrigado!',{app:2,folP:2}],['Focado','Ainda não fiz nada. Quero muito mais.',{me:.2}]]});
+ if(m.spons&&m.spons.length)Q.push({q:'Seus patrocinadores estão satisfeitos com a temporada?',o:[['Valorizar a marca','Tenho parceiros que acreditam no meu trabalho desde o começo.',{app:1,money:2000}],['Só tênis','Prefiro falar só de tênis hoje.',{me:.2,app:-1}]]});
+ if(isPro())Q.push({q:`Você vai defender ${cn} na ${TEAMN()}?`,o:[['Sempre que chamarem','Jogar pelo meu país é uma honra enorme.',{app:3,folP:1}],['A agenda decide','Primeiro preciso cuidar do meu calendário.',{app:-2,me:.1}]]});
+ if(m.energy<55||(m.load||0)>60)Q.push({q:'Você parece cansado. Vai diminuir o ritmo?',o:[['Poupar o corpo','Preciso descansar para render mais.',{en:8,app:.5}],['Sem tempo para descanso','Estou num grande momento e quero jogar tudo.',{me:.2,en:-4,folP:1}]]});
+ if(p&&!win)Q.push({q:`${p.n} foi superior hoje?`,o:[['Dar o mérito','Mérito total. Jogou melhor do que eu.',{app:2,behav:-2}],['Eu perdi sozinho','Perdi mais do que o adversário ganhou.',{me:.2,behav:2,post:{a:md[0],h:md[1],t:`😶 ${nm} depois da derrota: "Perdi mais do que o adversário ganhou."`,k:'md'}}]]});
+ if(p&&win&&(RK.pro[opp]||999)<(myRank('pro')||999))Q.push({q:'Foi a maior vitória da sua carreira?',o:[['Humildade','Só mais uma vitória. Amanhã tem mais.',{me:.2,app:1}],['Recado dado','Agora o circuito sabe quem eu sou.',{folP:3,behav:2,me:.3,post:{a:md[0],h:md[1],t:`📣 ${nm} após vencer ${p.n}: "Agora o circuito sabe quem eu sou."`,k:'md'}}]]});
+ if(stage==='Final')Q.push({q:`Como é jogar uma final em ${ev.name}?`,o:[['Sonho realizado','Eu sonhava com isso desde criança.',{folP:2,app:1}],['Não basta','Final é bom, mas eu vim para ganhar.',{me:.3}]]});
+ if(S.cm)Q.push({q:`Qual é o papel de ${S.cm.n} nessa fase?`,o:[['Elogiar o treinador','Sem o trabalho da minha equipe, nada disso acontece.',{cmT:5,app:1}],['O mérito é meu','Quem entra em quadra sou eu.',{cmT:-6,folP:2,behav:3}]]});
+ if(opp!=null&&opp===S.rival&&S.rvRev)Q.push({q:'Essa partida tinha gosto de revanche?',o:[['Sem mágoa','Cada jogo é uma história nova.',{heat:-5,app:1}],['Com certeza','Eu esperava por esse jogo desde aquela final.',{heat:8,folP:2}]]})}
+
