@@ -53,6 +53,8 @@ Arquivos usados para montar e testar o jogo. Não são publicados no site (ver `
 - `dev/build.js`: junta `src/` e gera o `index.html` (`--check` só confere se está atualizado).
 - `dev/patches/`: histórico dos módulos e scripts que geram cada versão a partir da anterior.
 - `dev/tests/`: testes automáticos de tela (Playwright) e o simulador de carreiras usado no balanceamento. O teste rápido atual é `node dev/tests/smoke.js`.
+  Ele roda sozinho no GitHub a cada envio e a cada pull request (aba **Actions**), junto com `node dev/build.js --check`,
+  para ATP e WTA. A configuração fica em `.github/workflows/testes.yml`.
 
 ## Ao lançar uma versão nova
 
