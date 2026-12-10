@@ -19,7 +19,7 @@ function aboutView(back){return `<div class="cnt" style="padding-top:20px">${bac
 // ---- compartilhar backup ----
 function shareSave(){try{const fn=`breakpoint_${(S.me.name||'carreira').normalize('NFD').replace(/[^A-Za-z0-9]+/g,'_')}_${year()}.json`,file=new File([JSON.stringify(S)],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Backup Breakpoint',text:'Meu save do Breakpoint'}).then(()=>{S.me.bkW=S.w;save();TOAST='📤 Backup compartilhado';render()}).catch(()=>{});return}}catch(e){}dlSave()}
 // ---- busca e filtros ----
-let RKQ='',HFIL='all';
+let RKQ='',HFIL='all',RKN={k:'',n:100};
 function rkSearch(){return `<input id="rkq" placeholder="🔍 Buscar jogador" value="${esc(RKQ)}" style="width:100%;margin:6px 0" oninput="RKQ=this.value;clearTimeout(window._rq);window._rq=setTimeout(()=>{render();const i=document.getElementById('rkq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)">`}
 function histFilter(h){const f=HFIL;if(f==='all')return true;if(f==='w')return h.win;if(f==='l')return!h.win;if(f==='fin')return/Final/.test(h.rd)&&!/Semi|Quartas|Oitavas/.test(h.rd);if(f==='gs')return h.tier==='GS';if(f==='rv')return!!h.rv;if(['hard','clay','grass'].includes(f))return h.sf===f;return true}
 function histChips(){return `<div class="chips">${[['all','Todas'],['w','Vitórias'],['l','Derrotas'],['fin','Finais'],['gs','Grand Slams'],['rv','⚔️ Rival'],['hard','Duro'],['clay','Saibro'],['grass','Grama']].map(([k,l])=>`<button class="${HFIL===k?'on':''}" onclick="HFIL='${k}';render()">${l}</button>`).join('')}</div>`}

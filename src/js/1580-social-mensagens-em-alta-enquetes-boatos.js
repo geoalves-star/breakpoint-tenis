@@ -76,14 +76,16 @@ function tip(k){S.tips=S.tips||{};if(S.tips[k]||!TIPS[k])return'';return `<div c
 function rankView(){
  if(['race','rec','big3','wk','hof','hist'].includes(RKTAB)){return careerSeg()+(RKG2.some(x=>x[0]===RKTAB)?tip('rankc'):'')+`<div class="card">${rankTabs()}</div>`+({race:raceView,rec:recView,big3:big3View,wk:wonderView,hof:hofView,hist:histYearsView}[RKTAB])()}
  const cat=RKTAB==='jr'?'jr':RKTAB==='dbl'?'dbl':'pro',ids=Object.keys(RK[cat]).filter(id=>RK[cat][id]).sort((a,b)=>RK[cat][a]-RK[cat][b]);
- const mr=RK[cat].me;let show=ids.slice(0,100);if(RKQ.trim()){const q=RKQ.trim().toLowerCase();show=ids.filter(id=>(id==='me'?S.me.name:(IDX.get(+id)||{}).n||'').toLowerCase().includes(q)).slice(0,60)}
- if(!RKQ.trim()&&mr&&mr>100)show=show.concat(['sep'],ids.slice(Math.max(100,mr-6),mr+5));
+ if(RKN.k!==cat)RKN={k:cat,n:100};const N=RKN.n;
+ const mr=RK[cat].me;let show=ids.slice(0,N);if(RKQ.trim()){const q=RKQ.trim().toLowerCase();show=ids.filter(id=>(id==='me'?S.me.name:(IDX.get(+id)||{}).n||'').toLowerCase().includes(q)).slice(0,60)}
+ if(!RKQ.trim()&&mr&&mr>N)show=show.concat(['sep'],ids.slice(Math.max(N,mr-6),mr+5));
  const row=id=>{if(id==='sep')return`<tr><td colspan="4" class="mut">…</td></tr>`;
   const me=id==='me',p=me?null:IDX.get(+id),rv=+id===S.rival;
   return `<tr class="${me?'me':rv?'rv':''}" ${me?'':`onclick="openP(${p.id})" style="cursor:pointer"`}><td>${RK[cat][id]}</td><td><div class="row">${me?av(S.me.name,S.me.c,'xs',myAv()):av(p.n,p.c,'xs',pAv(p))}<span>${me?flag(S.me.c)+' <b>'+esc(S.me.name)+'</b>':flag(p.c)+' '+esc(p.n)+(rv?' ⚔️':'')}</span></div></td><td class="mut">${me?meAge():ageOf(p)}</td><td style="text-align:right"><b>${fmt(PTS[cat][id])}</b></td></tr>`};
  return careerSeg()+`<div class="card">${rankTabs()}${rkSearch()}
  ${cat==='jr'&&meAge()>18?'<p class="mut small">Você não está mais no circuito juvenil.</p>':''}${!mr?`<p class="mut small">Você ainda não pontuou neste ranking.</p>`:''}
  <table><tr><th>#</th><th>Jogador</th><th>Idade</th><th style="text-align:right">Pontos</th></tr>${show.map(row).join('')}</table>
+ ${!RKQ.trim()&&ids.length>N?`<button class="ghost" style="width:100%;margin:8px 0" onclick="RKN.n+=100;render()">${L3('Ver mais 100','Show 100 more','Ver 100 más')} (${N+1}–${Math.min(N+100,ids.length)})</button>`:''}
  <p class="xs mut">Pontos das últimas 52 semanas, como no ranking oficial. Toque em um jogador para ver o perfil ou editar o nome.</p></div>`;
 }
 function aiAttrs(p){if(!p)return null;const r=seeded(p.id*31+7),age=ageOf(p),fit=p.fit??.5,b=p.b||0,o={};ATTR.forEach(([k])=>o[k]=(r()-.5)*8);
