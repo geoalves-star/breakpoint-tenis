@@ -11,6 +11,8 @@
 //   colocar código novo entre dois módulos, use um número no meio (por exemplo 1495-).
 // - De cada arquivo sai uma única quebra de linha final, se houver; arquivos juntados por *.js
 //   são ligados com uma quebra de linha. Assim tanto faz o editor salvar com ou sem linha final.
+// - Também gera o version.json ({"v":"x.y"}, tirado de const VERSION). O jogo aberto confere esse arquivo
+//   pequeno para avisar que saiu versão nova, sem baixar o index.html inteiro.
 // Não usa nenhuma biblioteca: basta o Node.
 const fs = require('fs');
 const path = require('path');
@@ -18,6 +20,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const OUT = path.join(ROOT, 'index.html');
+const VOUT = path.join(ROOT, 'version.json');
 
 const read = f => fs.readFileSync(f, 'utf8');
 const strip = s => (s.endsWith('\n') ? s.slice(0, -1) : s);
@@ -37,8 +40,12 @@ function build() {
 }
 
 const html = build();
+const vm = html.match(/const VERSION='([\d.]+)'/);
+if (!vm) throw new Error("const VERSION='x.y' não encontrado em src/js/");
+const ver = JSON.stringify({ v: vm[1] }) + '\n';
 if (process.argv.includes('--check')) {
   const cur = fs.existsSync(OUT) ? read(OUT) : '';
+  let ok = true;
   if (cur === html) {
     console.log('index.html está igual ao gerado a partir de src/ (' + Buffer.byteLength(html) + ' bytes).');
   } else {
@@ -46,10 +53,18 @@ if (process.argv.includes('--check')) {
     while (i < cur.length && cur[i] === html[i]) i++;
     const line = cur.slice(0, i).split('\n').length;
     console.error('index.html é DIFERENTE do gerado a partir de src/ (primeira diferença na linha ' + line + ').');
+    ok = false;
+  }
+  if ((fs.existsSync(VOUT) ? read(VOUT) : '') !== ver) {
+    console.error('version.json não bate com const VERSION (' + vm[1] + ').');
+    ok = false;
+  }
+  if (!ok) {
     console.error('Mude os arquivos em src/ e rode: node dev/build.js');
     process.exit(1);
   }
 } else {
   fs.writeFileSync(OUT, html);
-  console.log('index.html gerado (' + Buffer.byteLength(html) + ' bytes).');
+  fs.writeFileSync(VOUT, ver);
+  console.log('index.html gerado (' + Buffer.byteLength(html) + ' bytes) e version.json (versão ' + vm[1] + ').');
 }

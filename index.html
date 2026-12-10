@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Breakpoint Tênis</title>
 <meta name="author" content="Geovanne">
 <meta name="theme-color" content="#0b3327">
@@ -1461,6 +1461,7 @@ body.bc .bcinjr{display:grid;grid-template-columns:42px 1fr;gap:2px 8px;padding:
 body.bc .bcinjn{margin:6px 0 8px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--bad) 12%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 35%,var(--line));font-size:13.5px}
 .bcrr .bcrrg{margin:10px 0 12px}.bcrrt{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}.bcrrt th{font-weight:600;text-align:left;color:var(--mut,#888);font-size:11px;padding:3px 4px}.bcrrt td{padding:5px 4px;border-top:1px solid #8882}.bcrrt td:not(:first-child),.bcrrt th:not(:first-child){text-align:center;width:52px}.bcrrt tr.q td:first-child{box-shadow:inset 3px 0 0 var(--gold,#c9a227)}
 .bcupd{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;justify-content:space-between;background:#111;color:#fff;border:1px solid var(--gold,#e8c547);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 24px #0006}.bcupd button{flex:none;width:auto;padding:8px 14px;margin:0}
+.bcupd button.ghost{background:transparent!important;color:#fff!important;border:1px solid #fff5}
 .bcbar{position:sticky;top:-16px;z-index:15;display:flex;align-items:center;gap:10px;margin:-16px -16px 10px;padding:10px 16px;background:var(--app,#f4f3ef);border-bottom:1px solid var(--line,#0002);box-shadow:0 2px 10px #0001}
 .modal .box .bcbar{top:-18px;margin:-18px -18px 12px;padding:10px 18px;border-radius:22px 22px 0 0}
 .bcbkb{flex:none;width:auto!important;margin:0!important;padding:8px 14px!important;font-size:14px!important;font-weight:700;border-radius:999px!important}
@@ -3514,7 +3515,7 @@ function seedHash(s){let h=2166136261;for(const ch of String(s).toUpperCase())h=
 const RARE={w1:0,w50:0,jt1:0,pro:0,t1:0,top100:0,w200:1,jgs:1,jr1:1,t10:1,atp:1,top10:1,five:1,ace1k:1,fol1m:1,mil:1,cause:1,eq:1,mara:1,brand:1,w500:2,t30:2,m1000:2,gs1:2,fin:2,n1:2,oly:2,team:2,rv10:2,magic:2,gs5:3,cgs:3,wk52:3,csl:3,gold:3,stk50:3,ten:3,ldance:3};
 const RARL=[['Comum','#9aa3b5'],['Rara','#39c0ff'],['Épica','#b388ff'],['Lendária','#ffd400']];
 // ---- atalhos ----
-document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('dblclick',e=>{if(!(e.target.closest&&e.target.closest('.phwrap')))e.preventDefault()},{passive:false});let _lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-_lt<320&&!(e.target.closest&&e.target.closest('input,textarea,select,.phwrap'))){e.preventDefault();e.target.click&&e.target.closest('button,.opt,[onclick]')&&e.target.closest('button,.opt,[onclick]').click()}_lt=n},{passive:false});
+document.addEventListener('dblclick',e=>{if(!(e.target.closest&&e.target.closest('.phwrap')))e.preventDefault()},{passive:false});let _lt=0,_mt=0;document.addEventListener('touchstart',e=>{if(e.touches.length>1)_mt=1},{passive:true});document.addEventListener('touchend',e=>{if(_mt){if(!e.touches.length)_mt=0;_lt=0;return}const n=Date.now();if(n-_lt<320&&!(e.target.closest&&e.target.closest('input,textarea,select,.phwrap'))){e.preventDefault();e.target.click&&e.target.closest('button,.opt,[onclick]')&&e.target.closest('button,.opt,[onclick]').click()}_lt=n},{passive:false});
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;const k=e.key;
  if(k==='Escape'){if(PCARD!=null){closeP();return}if(INMENU){INMENU=false;render();return}if(STORY){STORY=null;render();return}if(DOC){DOC=false;render();return}if(EXPIMG){EXPIMG=null;render();return}if(RETRO){retroClose();return}if(DRAWV){DRAWV=false;render();return}}
  if(/^[1-9]$/.test(k)){const L=[...document.querySelectorAll(IM?'.courtov .choices button:not([disabled])':'.modal .opt, .modal .box > button.opt')];const b=L[+k-1];if(b){e.preventDefault();b.click()}}
@@ -8171,10 +8172,18 @@ function bcAmRefund(won){const T=S.tour;if(!T||!won)return 0;const ev=curEv();le
 if(typeof bcBoardHead==='function'){const _bh=bcBoardHead;bcBoardHead=function(nDone,live){let h=_bh.apply(this,arguments);try{if(live&&IM&&IM.E&&IM.E.tb)h=h.replace('<td>Game</td>','<td>Tie-break</td>')}catch(e){}return h}}
 if(typeof bcExplain==='function'){const _bx=bcExplain;bcExplain=function(o){let h=_bx.apply(this,arguments);try{if(bcFmt()&&bcFmt().na)h=h.replace('Iguais (40-40): precisa ganhar 2 pontos seguidos.','Iguais (40-40), sem vantagem: quem ganhar o próximo ponto leva o game.')}catch(e){}return h}}
 // ---------------------------------------------------------------- 11) aviso de versão nova (o app aberto há horas continua com o código antigo)
-function bcVerCheck(){try{if(!/^https?:$/.test(location.protocol)||!/vercel\.app$/.test(location.hostname))return;
- fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const mm=t&&t.match(/const VERSION='([\d.]+)'/);if(!mm||mm[1]===VERSION||document.getElementById('bcupd'))return;
-  const d=document.createElement('div');d.id='bcupd';d.className='bcupd';d.innerHTML=`<span>Nova versão ${mm[1]} disponível. ${IM||LIVE?'Atualize quando terminar a partida.':'Seu progresso fica salvo.'}</span><button onclick="try{save()}catch(e){};location.reload()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}catch(e){}}
-setTimeout(bcVerCheck,5000);setInterval(bcVerCheck,15*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)bcVerCheck()});
+// O site publica version.json (poucos bytes, gerado pelo dev/build.js) para não baixar o jogo inteiro a cada conferência.
+let BCVERT=0,BCVERNO='';
+function bcVerCheck(){try{if(!/^https?:$/.test(location.protocol)||!/vercel\.app$/.test(location.hostname))return;const n=Date.now();if(n-BCVERT<5*60*1000)return;BCVERT=n;
+ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}catch(e){}
+ fetch('version.json?t='+n,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{const v=o&&String(o.v);if(!v||!/^[\d.]+$/.test(v)||v===VERSION||v===BCVERNO||document.getElementById('bcupd'))return;bcVerShow(v)}).catch(()=>{})}catch(e){}}
+function bcVerShow(v){const d=document.createElement('div');d.id='bcupd';d.className='bcupd';d.setAttribute('role','status');
+ d.innerHTML=`<span>${L3(`Nova versão ${v} disponível.`,`New version ${v} available.`,`Nueva versión ${v} disponible.`)} <span id="bcupdtx"></span></span><span style="display:flex;gap:6px;flex:none"><button class="ghost" onclick="bcVerLater('${v}')">${L3('Depois','Later','Después')}</button><button onclick="bcVerGo()">${L3('Atualizar','Update','Actualizar')}</button></span>`;
+ document.body.appendChild(d);bcVerTx()}
+function bcVerTx(){const t=document.getElementById('bcupdtx');if(t)t.textContent=(IM||LIVE)?L3('Atualize quando terminar a partida.','Update when the match is over.','Actualiza cuando termine el partido.'):L3('Seu progresso fica salvo.','Your progress is saved.','Tu progreso queda guardado.')}
+function bcVerLater(v){BCVERNO=v;const d=document.getElementById('bcupd');if(d)d.remove()}
+function bcVerGo(){if(IM||LIVE){bcVerTx();return}try{saveNow()}catch(e){}location.reload()}
+setTimeout(bcVerCheck,5000);setInterval(()=>{BCVERT=0;bcVerCheck()},15*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)bcVerCheck()});
 
 // ===== v7.9: partida mais confortável =====
 // quadra no topo da tela (sem rolar a cada ponto), botão voltar sempre à vista, sair da quadra e voltar depois,

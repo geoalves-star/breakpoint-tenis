@@ -126,8 +126,16 @@ function bcAmRefund(won){const T=S.tour;if(!T||!won)return 0;const ev=curEv();le
 if(typeof bcBoardHead==='function'){const _bh=bcBoardHead;bcBoardHead=function(nDone,live){let h=_bh.apply(this,arguments);try{if(live&&IM&&IM.E&&IM.E.tb)h=h.replace('<td>Game</td>','<td>Tie-break</td>')}catch(e){}return h}}
 if(typeof bcExplain==='function'){const _bx=bcExplain;bcExplain=function(o){let h=_bx.apply(this,arguments);try{if(bcFmt()&&bcFmt().na)h=h.replace('Iguais (40-40): precisa ganhar 2 pontos seguidos.','Iguais (40-40), sem vantagem: quem ganhar o próximo ponto leva o game.')}catch(e){}return h}}
 // ---------------------------------------------------------------- 11) aviso de versão nova (o app aberto há horas continua com o código antigo)
-function bcVerCheck(){try{if(!/^https?:$/.test(location.protocol)||!/vercel\.app$/.test(location.hostname))return;
- fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const mm=t&&t.match(/const VERSION='([\d.]+)'/);if(!mm||mm[1]===VERSION||document.getElementById('bcupd'))return;
-  const d=document.createElement('div');d.id='bcupd';d.className='bcupd';d.innerHTML=`<span>Nova versão ${mm[1]} disponível. ${IM||LIVE?'Atualize quando terminar a partida.':'Seu progresso fica salvo.'}</span><button onclick="try{save()}catch(e){};location.reload()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}catch(e){}}
-setTimeout(bcVerCheck,5000);setInterval(bcVerCheck,15*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)bcVerCheck()});
+// O site publica version.json (poucos bytes, gerado pelo dev/build.js) para não baixar o jogo inteiro a cada conferência.
+let BCVERT=0,BCVERNO='';
+function bcVerCheck(){try{if(!/^https?:$/.test(location.protocol)||!/vercel\.app$/.test(location.hostname))return;const n=Date.now();if(n-BCVERT<5*60*1000)return;BCVERT=n;
+ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}catch(e){}
+ fetch('version.json?t='+n,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{const v=o&&String(o.v);if(!v||!/^[\d.]+$/.test(v)||v===VERSION||v===BCVERNO||document.getElementById('bcupd'))return;bcVerShow(v)}).catch(()=>{})}catch(e){}}
+function bcVerShow(v){const d=document.createElement('div');d.id='bcupd';d.className='bcupd';d.setAttribute('role','status');
+ d.innerHTML=`<span>${L3(`Nova versão ${v} disponível.`,`New version ${v} available.`,`Nueva versión ${v} disponible.`)} <span id="bcupdtx"></span></span><span style="display:flex;gap:6px;flex:none"><button class="ghost" onclick="bcVerLater('${v}')">${L3('Depois','Later','Después')}</button><button onclick="bcVerGo()">${L3('Atualizar','Update','Actualizar')}</button></span>`;
+ document.body.appendChild(d);bcVerTx()}
+function bcVerTx(){const t=document.getElementById('bcupdtx');if(t)t.textContent=(IM||LIVE)?L3('Atualize quando terminar a partida.','Update when the match is over.','Actualiza cuando termine el partido.'):L3('Seu progresso fica salvo.','Your progress is saved.','Tu progreso queda guardado.')}
+function bcVerLater(v){BCVERNO=v;const d=document.getElementById('bcupd');if(d)d.remove()}
+function bcVerGo(){if(IM||LIVE){bcVerTx();return}try{saveNow()}catch(e){}location.reload()}
+setTimeout(bcVerCheck,5000);setInterval(()=>{BCVERT=0;bcVerCheck()},15*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)bcVerCheck()});
 
