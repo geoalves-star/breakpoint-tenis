@@ -2,9 +2,9 @@
 
 Jogo de navegador de carreira no tênis. Criado por Geovanne.
 
-Versão atual: 5.7
+Versão atual: 8.5
 
-O jogo inteiro fica em um único arquivo (`index.html`), sem build. Funciona offline e pode ser instalado como app (PWA).
+O jogo inteiro fica em um único arquivo (`index.html`), sem build. As instruções para trabalhar no projeto com o Claude Code estão em `CLAUDE.md`. Funciona offline e pode ser instalado como app (PWA).
 
 ## Publicação
 
@@ -45,7 +45,7 @@ Para importar por link, publique o arquivo num GitHub Gist e cole o link em Impo
 Arquivos usados para montar e testar o jogo. Não são publicados no site (ver `.vercelignore`).
 
 - `dev/patches/`: módulos e scripts que geram cada versão a partir da anterior.
-- `dev/tests/`: testes automáticos de tela (Playwright) e o simulador de carreiras usado no balanceamento.
+- `dev/tests/`: testes automáticos de tela (Playwright) e o simulador de carreiras usado no balanceamento. O teste rápido atual é `node dev/tests/smoke.js`.
 
 ## Ao lançar uma versão nova
 
