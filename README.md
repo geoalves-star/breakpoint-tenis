@@ -4,7 +4,7 @@ Jogo de navegador de carreira no tênis. Criado por Geovanne.
 
 Versão atual: 8.5
 
-O jogo inteiro fica em um único arquivo (`index.html`), sem build. As instruções para trabalhar no projeto com o Claude Code estão em `CLAUDE.md`. Funciona offline e pode ser instalado como app (PWA).
+O jogo publicado é um único arquivo (`index.html`). Ele é gerado a partir da pasta `src/` com `node dev/build.js` e vai pronto no commit: a Vercel não roda build. As instruções para trabalhar no projeto com o Claude Code estão em `CLAUDE.md`. Funciona offline e pode ser instalado como app (PWA).
 
 ## Publicação
 
@@ -21,7 +21,7 @@ Configuração do projeto na Vercel:
 
 | Arquivo | Para que serve |
 |---|---|
-| `index.html` | o jogo completo |
+| `index.html` | o jogo completo (gerado a partir de `src/`; não edite direto) |
 | `sw.js` | cache offline; o nome do cache muda a cada versão para os celulares receberem a atualização |
 | `manifest.webmanifest` | dados do app instalável |
 | `icon-*.png`, `apple-touch-icon.png` | ícones |
@@ -40,16 +40,23 @@ O jogo vem só com nomes fictícios. Cada pessoa pode trocar nomes e imagens dos
 (menu ☰ → Editor de jogadores / Imagens dos torneios) e exportar um pacote `.json`.
 Para importar por link, publique o arquivo num GitHub Gist e cole o link em Importar lista ou pacote.
 
+## Pasta `src/`
+
+O código do jogo, dividido em partes: `shell.html` (esqueleto da página), `css/` (estilos) e `js/` (módulos numerados,
+juntados em ordem). Depois de mudar qualquer arquivo, rode `node dev/build.js` para gerar o `index.html`.
+Não é publicada no site (ver `.vercelignore`).
+
 ## Pasta `dev/`
 
 Arquivos usados para montar e testar o jogo. Não são publicados no site (ver `.vercelignore`).
 
-- `dev/patches/`: módulos e scripts que geram cada versão a partir da anterior.
+- `dev/build.js`: junta `src/` e gera o `index.html` (`--check` só confere se está atualizado).
+- `dev/patches/`: histórico dos módulos e scripts que geram cada versão a partir da anterior.
 - `dev/tests/`: testes automáticos de tela (Playwright) e o simulador de carreiras usado no balanceamento. O teste rápido atual é `node dev/tests/smoke.js`.
 
 ## Ao lançar uma versão nova
 
-1. Atualize `index.html`.
+1. Mude os arquivos em `src/` (inclusive `const VERSION`) e rode `node dev/build.js`.
 2. Troque o nome do cache em `sw.js` (por exemplo, `breakpoint-v52` → `breakpoint-v53`).
 3. Faça o commit no `main`.
 

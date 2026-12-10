@@ -1,0 +1,10 @@
+// =============== selos das conquistas ===============
+function badgeSVG(id,e,on){const rr=RARE[id]??1,col=RARL[rr][1],n='bg'+id;const pts=rr>=2?Array.from({length:24},(_,i)=>{const a=i*Math.PI/12,R0=i%2?27:31;return(32+R0*Math.sin(a)).toFixed(1)+','+(32-R0*Math.cos(a)).toFixed(1)}).join(' '):null;
+ return `<svg viewBox="0 0 64 72" width="56" height="63" aria-hidden="true" style="${on?'':'filter:grayscale(1);opacity:.45'}"><defs><linearGradient id="${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${col}"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
+ <path d="M20 52 L14 70 L22 66 L27 71 L31 54 Z" fill="${col}" opacity=".85"/><path d="M44 52 L50 70 L42 66 L37 71 L33 54 Z" fill="${col}" opacity=".65"/>
+ ${pts?`<polygon points="${pts}" fill="url(#${n})"/>`:`<circle cx="32" cy="32" r="29" fill="url(#${n})"/>`}<circle cx="32" cy="32" r="21" fill="#10221b" stroke="#ffffff55" stroke-width="1.2"/>${rr===3?`<circle cx="32" cy="32" r="24.5" fill="none" stroke="#fff6" stroke-dasharray="2 3"/>`:''}
+ ${on?`<text x="32" y="39" font-size="19" text-anchor="middle">${e}</text>`:`<path d="M26 31v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#cfd6d2" stroke-width="2.4"/><rect x="24" y="30" width="16" height="12" rx="2.5" fill="#cfd6d2"/>`}</svg>`}
+function achCard(){const m=S.me,A=m.ach||{},n=Object.keys(A).length;const byR=[3,2,1,0].map(r=>ACH.filter(a=>(RARE[a[0]]??1)===r));
+ return `<div class="card"><h3>🏅 Galeria de troféus <span class="xs mut">${n}/${ACH.length}</span></h3><div class="bar" style="margin:4px 0 12px"><i style="width:${n/ACH.length*100}%"></i></div>
+ ${byR.map((L,ri)=>L.length?`<div class="sec-t" style="color:${RARL[3-ri][1]}">${RARL[3-ri][0]} · ${L.filter(a=>A[a[0]]).length}/${L.length}</div><div class="badg">${L.map(([id,e,nm,d])=>`<div class="bdg ${A[id]?'on':''}" title="${esc(d)}">${badgeSVG(id,e,!!A[id])}<b>${nm}</b><span>${A[id]?year0(A[id]):d}</span></div>`).join('')}</div>`:'').join('')}</div>`}
+

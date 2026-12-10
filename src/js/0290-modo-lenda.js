@@ -1,0 +1,6 @@
+// =============== modo lenda ===============
+function legendPast(age){const m=S.me,st=m.st,evs={};for(let k=0;k<52;k++)weekEvents(k).forEach(e=>{(evs[e.tier]=evs[e.tier]||[]).push(e.name)});
+ m.leg=1;m.legEnd=Math.min(40,age+ri(5,8));m.pro=1;m.proW=-(age-18)*52;m.money=2.5e6+R()*3e6;m.fol=Math.round(1.2e6+R()*2e6);st.hiPro=ri(3,25);st.w=ri(280,420);st.l=ri(150,230);m.health=ri(50,60);m.wear=ri(5,8);m.conf=55;
+ const add=(t,n)=>{for(let i=0;i<n;i++){const L=evs[t]||[];if(!L.length)return;st.titles.push({y:ri(2018,2026),n:pick(L),tier:t})}};add('A250',ri(4,9));add('A500',ri(0,3));if(st.hiPro<=10)add('M1000',ri(0,2));st.titles.sort((a,b)=>a.y-b.y);
+ st.prize=Math.round(m.money*2.2);hl(`🦁 Começo do capítulo final: ${st.titles.length} títulos e melhor ranking #${st.hiPro} até aqui`)}
+function legCard(){const m=S.me;if(!m.leg||S.ended)return'';const won=m.st.titles.some(t=>t.tier==='GS'&&t.y>=2027);return `<div class="card legc"><h3>🦁 A última dança</h3><p class="small" style="margin:0">${won?`Missão cumprida: ${G('campeão','campeã')} de Grand Slam no capítulo final da carreira! 🏆`:`Missão: ganhar um Grand Slam antes de se aposentar. Você tem ${meAge()} anos e o corpo deve aguentar até uns ${m.legEnd||38}. Cada temporada conta.`}</p></div>`}

@@ -1,0 +1,18 @@
+// =============== tutorial ===============
+const TUT=[
+ {tab:'home',t:'👋 Bem-vindo ao Breakpoint Tênis!',d:'Você comanda a carreira inteira: torneios, treinos, equipe, dinheiro e vida fora da quadra. Este guia rápido mostra onde fica cada coisa.'},
+ {tab:'home',t:'📊 O cabeçalho',d:'No topo ficam seu ranking, nível geral, dinheiro e aprovação da torcida (😊). As barras mostram a ⚡ energia (curto prazo) e a 🦵 carga física (longo prazo). Carga alta aumenta o risco de lesão.'},
+ {tab:'home',t:'🗓️ Cada semana, uma decisão',d:'No Início, o cartão principal mostra a melhor decisão da semana com um botão grande. Abaixo ficam as pendências (o que precisa da sua atenção) e, recolhidos, agenda, metas, rival, finanças e notícias.'},
+ {tab:'tour',t:'🎾 Torneios',d:'Aqui estão os torneios da semana. Cada um tem um corte de ranking: dentro dele você entra direto, senão joga o qualifying. Até os 17 anos só há torneios juvenis; depois você escolhe quando virar profissional. Comece pelos juvenis (J30/J60) e pelos ITF.'},
+ {tab:'tour',sub:'cal',t:'📅 Calendário oficial',d:'No começo de cada ano, monte sua temporada: escolha os torneios ou use "Montar temporada automaticamente". Você mora numa base fixa (Equipe → Base e viagens) e paga a viagem de cada torneio: quanto mais longe, mais caro. Dá para mudar a agenda quando quiser. Em Campeões você vê a história de cada torneio. No Início, "Simular até o próximo grande torneio" avança rápido.'},
+ {tab:'home',t:'🎮 Partidas',d:'Quando você entra num torneio, as partidas aparecem aqui no Início: escolha a tática e como jogar (pontos decisivos, todos os pontos ou só assistir), simule ou veja a chave. A aba Torneios serve para escolher torneios e montar o calendário.'},
+ {tab:'train',t:'💪 Equipe',d:'Monte o plano semanal de treino, contrate treinador, fisioterapia, psicólogo, nutricionista e empresário, e compre equipamento. Tudo tem custo semanal.'},
+ {tab:'social',t:'📱 Fama e imagem',d:'Poste uma vez por semana, responda mensagens diretas, vote em enquetes e desminta boatos. Entrevistas, eventos e polêmicas mudam seguidores, comportamento e patrocinadores.'},
+ {tab:'rank',t:'🏆 Carreira: rankings e circuito',d:'Na aba Carreira ficam seu Perfil, os Rankings (oficial, juvenil, duplas e Race) e o Circuito: recordes, Big 3, promessas, Hall da Fama e a história ano a ano. Toque em um jogador para ver o perfil e comparar com você.'},
+ {tab:'me',t:'👤 Perfil',d:'Atributos e estilo, carreira (verbete, conquistas e lendas), partidas, patrocínios, patrimônio e marca, vida pessoal e visual.'},
+ {tab:'home',t:'☰ Menu e boa sorte!',d:'O botão ☰ salva, faz backup, liga os sons e reabre este guia. Dicas 💡 aparecem na primeira vez que você abre cada parte. Rumo ao topo! 🎾'}];
+function tutGo(i){while(i>=0&&i<TUT.length&&!TUT[i])i+=(i>=(S.tut??0)?1:-1);if(i>=TUT.length||i<0){S.tut=null;save();render();window.scrollTo(0,0);return}S.tut=i;const T=TUT[i];TAB=T.tab;if(T.sub)TOURTAB=T.sub;else if(T.tab==='tour')TOURTAB='week';render();window.scrollTo(0,0)}
+function tutView(){const i=S.tut,T=TUT[i];if(!T){S.tut=null;return''}return `<div class="tutbox"><div class="row sb"><span class="mk">Passo ${i+1} de ${TUT.length}</span><button class="ghost" onclick="tutGo(99)">Pular</button></div>
+ <h3 style="margin:6px 0">${T.t}</h3><p class="small" style="margin:0 0 10px">${T.d}</p><div class="bar" style="margin-bottom:10px"><i style="width:${(i+1)/TUT.length*100}%"></i></div>
+ <div class="g2">${i>0?`<button class="sec" onclick="tutGo(${i-1})">← Voltar</button>`:'<span></span>'}<button onclick="tutGo(${i+1})">${i===TUT.length-1?'Começar a jogar 🎾':'Próximo ➜'}</button></div></div>`}
+

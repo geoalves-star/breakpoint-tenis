@@ -1,0 +1,23 @@
+// =============== v4.3: ganchos ===============
+{const _ng=newGame;newGame=function(o){_ng(o);try{S.lvl=o.lvl||'completo';S.me.fed=50;save()}catch(e){}}}
+{const _af=applyFx;applyFx=function(fx){_af(fx);if(!fx)return;try{const m=S.me,c=S.cn=S.cn||{};
+ if(fx.cnRun){c.cand={y:year(),plat:fx.cnRun,bon:0};news(`🏛️ ${m.name} lança candidatura ao Conselho de Jogadores, defendendo ${CNPLAT[fx.cnRun]}.`)}
+ if(fx.cnCamp&&c.cand){const cd=c.cand;if(fx.cnCamp==='top'){const ok=R()<.25+((m.app??50)-50)/100+((myRank('pro')||999)<=50?.15:0);if(ok){cd.bon+=.14;const p=IDX.get(ORD.pro[ri(0,9)]);news(`🤝 ${p.n} declara apoio a ${m.name} na eleição do Conselho.`)}else{cd.bon-=.04;news('🙅 O top 10 procurado preferiu não apoiar ninguém. A imprensa repercutiu a recusa.')}}
+  if(fx.cnCamp==='deb'){const ok=R()<.35+((m.app??50)-50)/80-(m.behav>60?.15:0);cd.bon+=ok?.1:-.07;news(ok?'🎙️ Você foi bem no debate: muitos colegas gostaram das propostas.':'🎙️ O debate não foi bem: suas respostas viraram piada no vestiário.')}
+  if(fx.cnCamp==='net'){cd.bon+=.03+Math.min(.05,Math.log10(Math.max(10,m.fol))/100);m.fol=Math.round(m.fol*1.02)}}
+ if(fx.behav>=4){booSet(4);if(R()<.5)pressCol('provoc')}}catch(e){console.error(e)}}}
+{const _fs=fedSupport;fedSupport=function(){return Math.round(_fs()*(.6+.8*((S.me&&S.me.fed)??50)/100))}}
+{const _lc=legCost;legCost=function(a,b){const r=_lc(a,b);if(S&&S.rules&&S.rules.trav&&r.c)r.c=Math.round(r.c*.85/10)*10;return r}}
+{const _aw=award;award=function(id,t,idx){const r=_aw(id,t,idx);try{if(id==='me'&&r&&r.pr>0&&S.rules){const m=S.me;let f=0;if(S.rules.chal&&[TIERS.C175,TIERS.C125,TIERS.C100,TIERS.C75,TIERS.C50,TIERS.M25,TIERS.M15].includes(t))f+=.3;if(S.rules.slam&&t===TIERS.GS){const L=t.pts.length;if(idx>=L-3)f+=.4;else if(idx===0)f-=.1}
+ const ex=Math.round(r.pr*f);if(ex){m.money+=ex;m.st.prize+=ex;r.pr+=ex}if(S.rules.pens){const cut=Math.round(r.pr*.01);m.money-=cut;m.pens=(m.pens||0)+cut}}}catch(e){}return r}}
+{const _ef=eff;eff=function(id,surf,tac,opp){const A=_ef.apply(this,arguments);try{if(A&&S.rules&&S.rules.slow){A.sv-=.5;A.rt+=.5}if(A&&id==='me'&&S.me){const cm=crowdMood();if(cm<0){A.sv-=.3;A.rt-=.3}else if(cm>0){A.sv+=.25;A.rt+=.25}}}catch(e){}return A}}
+{const _ec=enterCourt;enterCourt=function(){_ec();try{if(IM){const cm=crowdMood();if(cm<0)IM.feed.unshift('🗣️ Vaias quando você entra em quadra: a torcida não esqueceu a polêmica.');else if(cm>0)IM.feed.unshift('👏 A torcida está com você: aplausos na entrada em quadra.');render()}}catch(e){}}}
+{const _en=enter;enter=function(key){const m=S.me,home=COUNTRIES[m.c][0];let alt=null,ev=null;try{const W=weekEvents(S.w);ev=W.find(e=>e.key===key);if(ev&&ev.iso!==home)alt=W.find(e=>e.key!==key&&e.iso===home&&TIERS[e.tier].cat===TIERS[ev.tier].cat&&TIERS[e.tier].w>=(TIERS[e.tier].cat==='jr'?1.2:2.5)&&TIERS[e.tier].w>=TIERS[ev.tier].w*.6&&!((m.hsk||{})[e.name+year()])&&entryStatus(e).ok)}catch(e){}
+ const was=!!S.tour;_en(key);try{if(!was&&S.tour&&alt){(m.hsk=m.hsk||{})[alt.name+year()]=1;m.app=clamp((m.app??50)-1.5,0,100);m.fed=clamp((m.fed??50)-2,0,100);booSet(6,`🗣️ Torcedores de ${COUNTRIES[m.c][1]} reclamaram: você trocou o ${alt.name} pelo ${ev.name}.`);pressCol('skip',{alt:alt.name,ev:ev.name});save();render()}}catch(e){}}}
+{const _ps=playSpecial;playSpecial=function(kind,accept){try{if(kind!=='lv'){const m=S.me;if(accept){m.fed=clamp((m.fed??50)+6,0,100);pressCol('teamY')}else{m.fed=clamp((m.fed??50)-10,0,100);booSet(10);pressCol('declTeam')}}}catch(e){}return _ps(kind,accept)}}
+{const _ch=champion;champion=function(ev){try{const m=S.me;if(ev.iso===COUNTRIES[m.c][0]&&ev.tier!=='EXH')m.fed=clamp((m.fed??50)+3,0,100);if((TIERS[ev.tier].w||0)>=2)pressCol('title',{ev:ev.name})}catch(e){}return _ch(ev)}}
+{const _um=userMatch;userMatch=function(opp,ev,bo5,stage,pre){const res=_um.apply(this,arguments);try{const m=S.me;if(res.win)m.lstk=0;else{m.lstk=(m.lstk||0)+1;if(m.lstk===4)pressCol('slump',{n:4})}}catch(e){}return res}}
+{const _ecr=endCareer;endCareer=function(why){try{const m=S.me;if(m&&m.pens>0&&!m.pensPaid){m.pensPaid=1;m.money+=m.pens*2;news(`💰 O fundo de aposentadoria do Conselho devolveu ${money(m.pens*2)} para você.`)}}catch(e){}return _ecr(why)}}
+{const _as=autoSkip;let busy=false;autoSkip=function(){_as();if(!S||busy||LVL()!=='rapido')return;busy=true;let n=0;try{while(S.modals.length&&['Entrevista','Coletiva de imprensa','Evento'].includes(S.modals[0].k)&&n++<12){const md=S.modals.shift();applyFx(md.o[0].fx||{})}}finally{busy=false}}}
+{const _ny=newYear;newYear=function(){_ny();try{if(LVL()==='rapido'&&!S.ended&&!Object.keys(S.plan).some(w=>+w>=S.w)){autoPlan('eq',0);TOAST=null}}catch(e){}}}
+
