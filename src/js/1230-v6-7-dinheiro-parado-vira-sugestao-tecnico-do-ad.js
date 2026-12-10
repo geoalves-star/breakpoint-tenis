@@ -34,7 +34,7 @@ async function bcAwShare(i){try{const c=S.cm,t=(c.tro||[])[i];if(!t)return;const
  g.fillStyle=HI;g.fillRect(0,H-150,W,150);g.fillStyle=BAR;g.textAlign='left';g.font=`800 52px ${FC}`;g.fillText('BREAKPOINT',80,H-62);g.textAlign='right';g.font=`600 30px ${FD}`;g.fillText('breakpoint-vercel-one.vercel.app',W-80,H-62);
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],`breakpoint_${t.k}_${t.y}.png`,{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:`${nm} · Breakpoint Tênis`});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}}catch(e){console.error(e)}}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcShare!=null){const i=fx.bcShare;setTimeout(()=>bcAwShare(i),0)}}catch(e){}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 // cerimônia ganha o botão de compartilhar
 {const _g=bcGive;bcGive=function(k,y,why,quiet){const r=_g.apply(this,arguments);try{const c=S.cm,md=S.modals[S.modals.length-1];if(!quiet&&md&&md.k==='Prêmio')md.o.push({l:'Compartilhar o troféu',t:'Imagem pronta para Instagram e X',fx:{bcShare:c.tro.length-1}})}catch(e){}return r}}
 // sala de troféus: tocar num prêmio ganho gera a imagem

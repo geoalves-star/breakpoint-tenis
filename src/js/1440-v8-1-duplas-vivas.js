@@ -85,8 +85,5 @@ function bcDblForm(t,firstRoundLoss){S.dstk=S.dstk||{};const k=bcDKey(t);if(t.tm
  if(S.dstk[k]>=4&&R()<.2)bcDblSplit(t,'depois de uma sequência de derrotas na estreia')}
 function bcDblSplit(t,why){const i=(S.dteams||[]).findIndex(x=>x[0]===t[0]&&x[1]===t[1]);if(i<0)return;S.dteams.splice(i,1);const k=bcDKey(t);if(S.dstk)delete S.dstk[k];
  const a=IDX.get(t[0]),b=IDX.get(t[1]);if(a&&b&&((RK.dbl||{})[a.id]||999)<=25)news(`💔 Duplas: ${flag(a.c)} ${a.n} e ${flag(b.c)} ${b.n} encerram a parceria ${why}.`)}
-{const _ny=newYear;newYear=function(){try{if(S&&S.dteams&&S.dblSim){const L=S.dteams.slice(),byP=L.slice().sort((a,b)=>bcTeamP(b)-bcTeamP(a)),byR=L.slice().sort((a,b)=>bcTeamR(b)-bcTeamR(a));
-   for(const t of L){const rp=byP.indexOf(t),rr=byR.indexOf(t),ch=(S.dchem||{})[bcDKey(t)]||0;let pr=.12;if(rp-rr>20)pr=.45;if(ch>60)pr*=.5;
-    const a=IDX.get(t[0]),b=IDX.get(t[1]);if(a&&b&&Math.abs(bcDblR(a)-bcDblR(b))>8)pr+=.2;if(R()<pr)bcDblSplit(t,'para a nova temporada')}
-   const before=new Set(S.dteams.map(bcDKey));bcDblPair();const nw=S.dteams.filter(t=>!before.has(bcDKey(t))&&t.every(id=>((RK.dbl||{})[id]||999)<=60)).sort((a,b)=>bcTeamP(b)-bcTeamP(a));for(const t of nw.slice(0,2)){const a=IDX.get(t[0]),b=IDX.get(t[1]);if(a&&b)news(`🤝 Nova dupla para a temporada: ${flag(a.c)} ${a.n} e ${flag(b.c)} ${b.n}.`)}}}catch(e){console.error(e)}return _ny.apply(this,arguments)}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 

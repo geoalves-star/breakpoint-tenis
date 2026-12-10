@@ -36,7 +36,7 @@ function bcPanPlay(acc){const m=S.me,y=year(),[city,iso]=bcPanHost(y);S.pan={y,d
  else news(`🌎 ${m.name} se despede dos Jogos Pan-Americanos de ${city}.`);
  S.busy=S.w;S.busyName='Jogos Pan-Americanos';S.busyMsg='Você jogou os Jogos Pan-Americanos nesta semana.';
  S.modals.push({k:'Seleção',e:'🌎',ti:`Jogos Pan-Americanos ${y}`,q:'',html:`<p><b>${esc(city)} · quadra dura</b></p>${log.map(x=>`<div class="small">${x}</div>`).join('')}<p style="font-weight:700" class="${med?'win':'loss'}">${med==='ouro'?'🥇 MEDALHA DE OURO!':med==='prata'?'🥈 Medalha de prata.':med==='bronze'?'🥉 Medalha de bronze.':'Sem medalha desta vez.'}</p>`,o:[{l:'Continuar',t:'',fx:{}}].concat(med?[{l:'Compartilhar a medalha',t:'Imagem pronta para Instagram e X',fx:{bcPanSh:med}}]:[])});try{checkAch()}catch(e){}save();render()}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcPanSh){const k=fx.bcPanSh,m=S.me,y=year();setTimeout(()=>bcShareCard({kick:'Jogos Pan-Americanos',tag:String(y),icon:k==='ouro'?'🥇':k==='prata'?'🥈':'🥉',title:`Medalha de ${k}`,big:bcPanHost(y)[0],name:m.name,sub:`${COUNTRIES[m.c][1]} · tênis, simples`,file:`breakpoint_pan_${y}`}),0)}}catch(e){}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 /* camada de render: agora dentro de render(), em 1560-interface.js */
 // a semana do Pan não passa em branco: se o jogador avançar sem responder, conta como recusa silenciosa
 /* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
@@ -53,7 +53,7 @@ function bcCapInvite(){const c=S.cm,y=year(),sp=SPW(),wk=S.w%52;if(!bcV2()||S.en
  if(wk!==((sp.q-2+52)%52))return;c.capInv[y]=1;const ci=c.c??S.me.c;if(teamOf(ci).length<3)return;
  S.modals.push({k:'Seleção',e:'🇺🇳',ti:`Convite da federação: capitã${c.f?'':'o'} da seleção`,q:`A federação ${flag(ci)} quer você no comando da seleção na ${TEAMN()} de ${y}. Os jogadores convocados rendem mais com você (+${(1+.2*bcMyLv()).toFixed(1).replace('.',',')} no nível) e cada confronto vencido dá experiência de técnico.`,html:`<div class="xs mut" style="margin-top:6px">${lineupHtml(ci).replace(/Capitão: [^<]*/,'Convocados hoje')}</div>`,
   o:[{l:'Aceitar o convite',t:'Você comanda a seleção nesta temporada',fx:{bcCap:1}},{l:'Recusar',t:'Foco total na sua equipe',fx:{}}]})}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcCap){const c=S.cm,ci=c.c??S.me.c;c.cap={y:year(),c:ci,res:[],q:null,fin:0};S.capt=S.capt||{};S.capt[ci]=c.n;news(`🇺🇳 ${c.n} é ${c.f?'a nova capitã':'o novo capitão'} da seleção ${flag(ci)} na ${TEAMN()}.`);try{addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:`🇺🇳 Seleção ${flag(ci)} anuncia ${c.n} como ${c.f?'capitã':'capitão'} na ${TEAMN()} ${year()}.`,k:'md'})}catch(e){}}}catch(e){}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 // qualificatória: se o atleta principal não jogou por essa seleção, o confronto acontece do mesmo jeito
 function bcCapQual(wk){const c=S.cm,cc=bcCapC();if(cc==null||c.cap.q!=null||wk!==SPW().q)return;
  const others=teamCountries().filter(x=>x!==cc);if(!others.length)return;const opp=pick(others),log=[];const w=tie(cc,opp,log);c.cap.q=w?1:0;

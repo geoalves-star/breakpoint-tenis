@@ -27,7 +27,7 @@ const bcScOdds=()=>clamp(.4+.06*bcMyLv()+.05*(cmRep()-1),.4,.95);
 function bcScInvite(id){const c=S.cm,p=IDX.get(id);if(!p)return;if(!bcFree()){TOAST='Sem vaga na equipe. Libere uma vaga ou construa estrutura para mais alunos.';return}
  if(R()<bcScOdds()){c.pup=c.pup||[];c.pup.push({id,since:S.w,r0:p.r,n:p.n,c:p.c,t:0,tr:58,foc:'comp'});c.pupN=(c.pupN||0)+1;c.rad=(c.rad||[]).filter(x=>x.id!==id);news(`🔭 ${flag(p.c)} ${p.n} aceitou o convite e entrou na sua equipe.`);TOAST=`✅ ${p.n} entrou na sua equipe`}
  else{c.rad=(c.rad||[]).filter(x=>x.id!==id);c.rad.push({id,w:S.w,no:S.w});news(`🔭 ${p.n} agradeceu o convite, mas preferiu esperar. Fica no seu radar.`);TOAST=`${p.n} preferiu esperar`}}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcScIn!=null)bcScInvite(fx.bcScIn);if(fx&&fx.bcScR!=null){const c=S.cm;c.rad=(c.rad||[]).filter(x=>x.id!==fx.bcScR);c.rad.push({id:fx.bcScR,w:S.w,est:(c.scR&&c.scR.id===fx.bcScR)?c.scR.est:null});if(c.rad.length>5)c.rad.shift();TOAST='🔭 Guardado no radar'}}catch(e){console.error(e)}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 function bcRadInv(id){const c=S.cm,x=(c.rad||[]).find(q=>q.id===id);if(x&&x.no!=null&&S.w-x.no<8){TOAST=`Espere mais ${8-(S.w-x.no)} semana(s) para convidar de novo.`;render();return}bcScInvite(id);save();render()}
 // ---------- painel da equipe ----------
 function bcStaffHtml(){const c=S.cm,s=bcSt(),cost=bcStCost();

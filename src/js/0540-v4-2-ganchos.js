@@ -1,5 +1,5 @@
 // =============== v4.2: ganchos ===============
-{const _af=applyFx;applyFx=function(fx){_af(fx);if(!fx)return;try{if(fx.cmPup!=null)cmAddPup(fx.cmPup);if(fx.cmNew!=null)cmTake(fx.cmNew);if(fx.cmQuit)cmQuit(fx.cmQuit);if(fx.retro!=null)setTimeout(()=>retroOpen(fx.retro),0)}catch(e){console.error(e)}}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _ft=fxText;fxText=function(fx){let t=_ft(fx);if(fx&&fx.cmT&&Math.abs(fx.cmT)>1)t+=(t?' · ':'')+`${fx.cmT>0?'+':''}${fx.cmT} confiança no treinador`;return t}}
 {const _cw=cmWeek;cmWeek=function(){_cw();try{if(S.cm&&!S.ended)cmPupWeek()}catch(e){console.error(e)}}}
 {const _cc=cmCard;cmCard=function(){return _cc()+cmTeamCard()}}
@@ -9,7 +9,7 @@
  if(win){(c.awards=c.awards||[]).push(y);c.wallet+=25000;hl(`🏅 Treinador do Ano ${y}: ${c.n}`);news(`🏅 ${c.n} é eleit${G('o','a')} Treinador do Ano ${y}! Prêmio de ${money(25000)}.`);addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:`🏅 Treinador do Ano ${y}: ${c.n}, o nome por trás da temporada de ${S.me.name}.`,k:'md'})}
  h+=`<div class="small ${win?'win':''}">🧑‍🏫 Treinador do ano: ${win?'<b>você!</b>':flag(oth.c)+' '+esc(oth.n)}</div>`}}catch(e){console.error(e)}return h}}
 {const _ss=seasonSummary;seasonSummary=function(){_ss();try{const sn=retroSnap();const md=S.modals.filter(x=>x.k==='Resumo da temporada').pop();if(md&&sn)md.o.unshift({l:'🎬 Ver a retrospectiva do ano',t:'Seu ano em telas animadas, com card para compartilhar',fx:{retro:sn.y}})}catch(e){console.error(e)}}}
-{const _ny=newYear;newYear=function(){_ny();try{const c=S.cm;if(c&&!S.ended&&!c.fired&&c.born!=null){const a=ageOf(c);if(a>=70){c.fired='cmapos';endCareer('cmapos')}else if(a===69)news(`⏳ ${c.n} completa 69 anos: esta deve ser a última temporada como treinador.`)}}catch(e){console.error(e)}}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 {const _ec=endCareer;endCareer=function(why){_ec(why);try{if(S.cm){S.cm.final=1;cmArchive(S.me);(S.cm.pup||[]).forEach(x=>{try{cmArchPup(x)}catch(e){}});S.cm.pup=[];S.endHtml=(S.endHtml||'')+cmLegacyHtml()}}catch(e){console.error(e)}}}
 {const _ta=tripAdd;tripAdd=function(o){_ta(o);try{const st=S.me.st;st.km=(st.km||0)+(o.km||0);if(!o.home&&o.bi!=null){st.ctry=st.ctry||[];if(!st.ctry.includes(o.bi))st.ctry.push(o.bi)}}catch(e){}}}
 {const _ch=champion;champion=function(ev){try{const m=S.me;if(ev.tier!=='EXH'&&ev.iso===COUNTRIES[m.c][0])m.st.homeT=(m.st.homeT||0)+1}catch(e){}return _ch(ev)}}

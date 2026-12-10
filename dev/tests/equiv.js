@@ -38,7 +38,9 @@ async function run(browser, file, seed, modo) {
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + file);
   await p.clock.runFor(600);
-  const res = await p.evaluate(([modo, anos, dump]) => {
+  const res = await p.evaluate(([modo, anos, dump, seed]) => {
+    // recomeça o sorteio aqui: eventos assíncronos da abertura (animações, imagens) podem ter gasto números
+    { let a = seed >>> 0; Math.random = function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; RNG = Math.random }
     const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) };
     const snap = () => { let st; try { st = JSON.stringify(S) } catch (e) { st = 'ERRO ' + e.message } const app = document.getElementById('app'), h = app ? app.innerHTML : ''; if (dump) full.push(st + '\n=====\n' + h); return hash(st) + ':' + hash(h) };
     const full = []; window.__full = full;
@@ -53,7 +55,7 @@ async function run(browser, file, seed, modo) {
     BCWEL = false; try { S.acad.mode = 'skip' } catch (e) {} try { S.ob.on = 0 } catch (e) {}
     out.push('inicio ' + snap());
     const answerAll = () => { let k = 0; while (S.modals && S.modals.length && k++ < 15) { const md = S.modals[0]; const n = (md.o || []).length || 1; try { answer((pick++) % n) } catch (e) { log.push('ERRO janela ' + e.message); S.modals.shift() } } };
-    for (let w = 0; w < anos * 52; w++) {
+    for (let w = 0; w < Math.round(anos * 52); w++) {
       LIVE = null; const m = S.me;
       try {
         answerAll();
@@ -82,7 +84,7 @@ async function run(browser, file, seed, modo) {
     try { newYear() } catch (e) { log.push('ERRO newYear ' + e.message) } out.push('newYear ' + snap());
     try { endCareer() } catch (e) { log.push('ERRO endCareer ' + e.message) } try { render() } catch (e) {} out.push('fim ' + snap());
     return { out, log, full, resumo: `${S.me.name} ${year()} ranking ${myRank('pro') || '-'} V-D ${S.me.st.w}-${S.me.st.l}` };
-  }, [modo, ANOS, !!process.env.DUMP]);
+  }, [modo, ANOS, !!process.env.DUMP, seed]);
   await ctx.close();
   return { ...res, errs };
 }

@@ -5,8 +5,7 @@ const v5Fed=()=>{const f=S.me&&S.me.fedProg;return f&&S.w<f.end?f:null};
 function v5PathModal(){const md=S.modals.find(x=>x.k==='Carreira'&&x.ti==='Hora de virar profissional?'&&!x.v5);if(!md)return;md.v5=1;
  md.o.push({l:'Universidade nos EUA (2 anos)',t:'Bolsa integral e treino forte, sem prêmios. Só circuito profissional nas férias de verão.',fx:{v5:'college'}},{l:'Programa da federação (2 anos)',t:'Ajuda de custo semanal e CT pago, mas convocações obrigatórias.',fx:{v5:'fedprog'}});
  md.q+=' Também dá para ir para uma universidade americana ou entrar no programa de desenvolvimento da federação.'}
-{const _ap2=applyFx;applyFx=function(fx){_ap2(fx);try{const m=S.me;if(fx&&fx.v5==='college'){const u=pick(V5UNI);m.college={uni:u,start:S.w,end:S.w+104,ncaa:0};m.proAsk=1;news(`Você aceitou a bolsa na ${u}. Dois anos de tênis universitário pela frente.`)}
- if(fx&&fx.v5==='fedprog'){m.fedProg={start:S.w,end:S.w+104};m.pro=true;news(`Você entrou no programa de desenvolvimento da federação: ajuda de custo e CT pagos por dois anos.`)}}catch(e){console.error(e)}}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _es2=entryStatus;entryStatus=function(ev){const s=_es2(ev);try{const c=v5Col(),t=TIERS[ev.tier];if(c&&t.cat==='pro'){const wk=(ev.w!=null?ev.w:S.w)%52;if(wk<21||wk>34)return{ok:0,txt:'Temporada universitária'}}}catch(e){}return s}}
 function v5PathWeek(){const m=S.me;if(!m||S.ended)return;const c=v5Col(),f=v5Fed();
  if(c){const wk=S.w%52;if(wk<21||wk>34){ATTR.forEach(([k])=>{if(k!=='me')m.attrs[k]=Math.min(m.pot||95,m.attrs[k]+.045)});m.attrs.me=Math.min(95,m.attrs.me+.03);m.money+=Math.round(weekCost()*.8)}

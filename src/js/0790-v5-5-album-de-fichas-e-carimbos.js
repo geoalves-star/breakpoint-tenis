@@ -34,7 +34,7 @@ function v5AlbScan(){const m=S.me;if(!m||!S.hist)return;m.alb=m.alb||{};for(cons
 /* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // título em casa / superfícies / lucky loser / volta por cima: marca no fim do torneio
 {const _ft=finishTour;finishTour=function(res,pts){const T=S.tour,ev=T?curEv():null,ll=T&&T.ll;const r=_ft(res,pts);try{const m=S.me;if(ll)v5Unlock('ll');if(ev&&res==='Campeão'){const t=(m.st.titles||[])[m.st.titles.length-1];if(t&&ev.iso===COUNTRIES[m.c][0])t.home=1;m.surfT=new Set([...(m.surfT||[]),ev.surf]);if((m.injH||[]).some(h=>h.y===year()&&h.w>=8))v5Unlock('back')}}catch(e){}return r}}
-{const _ny2=newYear;newYear=function(){try{const m=S.me;if(m&&isPro()&&!(m.cvY>0))v5Unlock('clean');if(m)m.cvY=0}catch(e){}return _ny2()}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 {const _um2=userMatch;userMatch=function(...a){const r=_um2(...a);try{if(r&&r.cv&&r.cv.length)S.me.cvY=(S.me.cvY||0)+1}catch(e){}return r}}
 // tela do álbum (aba Carreira > Álbum)
 function v5AlbumView(){const m=S.me,A=m.alb||{},L=Object.entries(A).map(([id,e])=>({id:+id,...e,rr:v5Rar(e.best)})).sort((a,b)=>a.rr-b.rr||a.best-b.best);const got=Object.keys(m.stp||{}).length;

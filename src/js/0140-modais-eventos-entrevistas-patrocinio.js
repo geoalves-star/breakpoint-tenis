@@ -2,7 +2,66 @@
 function folTargetBase(){const m=S.me,st=m.st,rp=S.ended?null:myRank('pro'),rj=meAge()<=19?(myRank('jr')||st.hiJr):null;let t=rp?2e7/Math.pow(rp,.9):300;{const T=st.titles||[],gs=T.filter(x=>x.tier==='GS').length,big=T.filter(x=>['A250','A500','M1000','FIN','GS'].includes(x.tier)).length;const lg=(st.hiPro?2e7/Math.pow(st.hiPro,.9)*.3:0)+gs*1.2e6+big*4e4;t=Math.max(t,Math.min(lg,2e7)*(S.ended?.6:1))}if(rj)t=Math.max(t,80000/Math.pow(rj,.7));return Math.max(300,t)*(1+Math.max(0,S.me.behav-50)/100)}
 function folTarget(){return folTargetBase()*(.6+(S.me.app??50)/125)}
 function fixFol(){const m=S.me,cap=Math.max(3000,folTarget()*2.5);if(m.fol>cap)m.fol=Math.round(cap+(m.fol-cap)*.9);m.fol=Math.max(100,Math.round(m.fol))}
+// applyFx: aplica o efeito de uma escolha (janelas, eventos, entrevistas...). Junta, em um lugar só, as 17
+// camadas que as versões 4.2 a 8.2 tinham empilhado em volta do núcleo (applyFxCore). A ordem é a da pilha
+// antiga; os números entre colchetes são os módulos de src/js de onde cada camada veio.
 function applyFx(fx){
+ // ---------- antes ----------
+ // [1450] contrato de interclubes
+ try{if(fx&&fx.bcIcl){S.iclC=Object.assign({y:year()},fx.bcIcl);news(L3(`🏟️ Contrato de interclubes assinado com o ${fx.bcIcl.club}.`,`🏟️ Interclubs contract signed with ${fx.bcIcl.club}.`,`🏟️ Contrato de interclubes firmado con el ${fx.bcIcl.club}.`))}}catch(e){console.error(e)}
+
+ // ---------- núcleo ----------
+ applyFxCore(fx);
+
+ // ---------- depois ----------
+ if(fx){
+  // [0540] modo treinador antigo e retrospectiva
+  try{if(fx.cmPup!=null)cmAddPup(fx.cmPup);if(fx.cmNew!=null)cmTake(fx.cmNew);if(fx.cmQuit)cmQuit(fx.cmQuit);if(fx.retro!=null)setTimeout(()=>retroOpen(fx.retro),0)}catch(e){console.error(e)}
+  // [0630] Conselho de Jogadores e vaias
+  try{const m=S.me,c=S.cn=S.cn||{};
+  if(fx.cnRun){c.cand={y:year(),plat:fx.cnRun,bon:0};news(`🏛️ ${m.name} lança candidatura ao Conselho de Jogadores, defendendo ${CNPLAT[fx.cnRun]}.`)}
+  if(fx.cnCamp&&c.cand){const cd=c.cand;if(fx.cnCamp==='top'){const ok=R()<.25+((m.app??50)-50)/100+((myRank('pro')||999)<=50?.15:0);if(ok){cd.bon+=.14;const p=IDX.get(ORD.pro[ri(0,9)]);news(`🤝 ${p.n} declara apoio a ${m.name} na eleição do Conselho.`)}else{cd.bon-=.04;news('🙅 O top 10 procurado preferiu não apoiar ninguém. A imprensa repercutiu a recusa.')}}
+   if(fx.cnCamp==='deb'){const ok=R()<.35+((m.app??50)-50)/80-(m.behav>60?.15:0);cd.bon+=ok?.1:-.07;news(ok?'🎙️ Você foi bem no debate: muitos colegas gostaram das propostas.':'🎙️ O debate não foi bem: suas respostas viraram piada no vestiário.')}
+   if(fx.cnCamp==='net'){cd.bon+=.03+Math.min(.05,Math.log10(Math.max(10,m.fol))/100);m.fol=Math.round(m.fol*1.02)}}
+  if(fx.behav>=4){booSet(4);if(R()<.5)pressCol('provoc')}}catch(e){console.error(e)}
+  // [0640] turnê de despedida e aposentadoria imediata
+  try{const m=S.me;if(fx.farewell){m.farewell=1;m.legEnd=meAge()+1;m.app=clamp((m.app??50)+5,0,100);m.fol=Math.round(m.fol*1.05);news(`🎻 ${m.name} anuncia que esta será a última temporada da carreira. Começa a turnê de despedida!`);hl('🎻 Anunciou a turnê de despedida');addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:`🎻 ${m.name} ${flag(m.c)} anuncia a última temporada. Cada jogo agora é uma despedida.`,k:'md'})}if(fx.retNow){setTimeout(()=>{try{CONFIRM_RESET=null;endCareer('escolha');save();render()}catch(e){}},0)}}catch(e){console.error(e)}
+ }
+ // [0650] lembrete de backup
+ if(fx&&fx.bk){try{shareSave()}catch(e){try{dlSave()}catch(e2){}}}
+ // [0710] jogar com dor ou desistir (W.O.)
+ try{if(fx&&fx.v5==='dor'){S.me.pain={w:S.w,k:S.me.painK}}if(fx&&fx.v5==='wo'&&S.tour&&!S.tour.over){S.tour.log.push({c:'loss',t:'Desistência por lesão (W.O.)'});finishTour('Desistência (lesão)',null)}}catch(e){console.error(e)}
+ // [0740] faculdade ou programa da federação aos 17-18 anos
+ try{const m=S.me;if(fx&&fx.v5==='college'){const u=pick(V5UNI);m.college={uni:u,start:S.w,end:S.w+104,ncaa:0};m.proAsk=1;news(`Você aceitou a bolsa na ${u}. Dois anos de tênis universitário pela frente.`)}
+ if(fx&&fx.v5==='fedprog'){m.fedProg={start:S.w,end:S.w+104};m.pro=true;news(`Você entrou no programa de desenvolvimento da federação: ajuda de custo e CT pagos por dois anos.`)}}catch(e){console.error(e)}
+ // [1050] conversa de meio de temporada
+ try{if(fx&&fx.v5g){const m=S.me,g=(S.goals||[]).find(x=>x.k==='rank');
+ if(fx.v5g==='focus'){m.money-=fx.cost||0;S.v5gF=S.w+8;news('🎯 Bloco de treino focado nas metas: 8 semanas de treino mais eficiente.')}
+ if(fx.v5g==='lower'&&g){g.v=niceN(g.v*1.5);g.t=`Terminar o ano no top ${g.v} do ranking ${g.cat==='pro'?CIRC():'juvenil'}`;g.rew='+3 confiança';g.low=1;m.conf=clamp((m.conf??50)+3,10,95)}
+ if(fx.v5g==='keep'){m.conf=clamp((m.conf??50)+(fx.conf||0),10,95)}}}catch(e){}
+ // [1230] compartilhar prêmio
+ try{if(fx&&fx.bcShare!=null){const i=fx.bcShare;setTimeout(()=>bcAwShare(i),0)}}catch(e){}
+ // [1240] disputa de talento com o técnico rival
+ try{if(fx&&fx.bcTal){const [id,bid]=fx.bcTal,c=S.cm,rc=bcRiv(),p=IDX.get(id);if(p&&rc){
+ if(bid&&c.wallet>=5000){c.wallet-=5000;const pr=clamp(.5+(cmRep()-Math.ceil(rc.lv/2))*.12+(bcMyLv()-rc.lv)*.04,.15,.85);if(R()<pr){cmAddPup(id);news(`⚔️ Você venceu a disputa: ${p.n} escolheu treinar com você.`)}else{c.rvA.push(id);p.co=rc.id;news(`⚔️ ${p.n} preferiu ${rc.n}. Fica para a próxima.`)}}
+ else{if(bid)TOAST='Você não tem US$ 5 mil na sua conta.';c.rvA.push(id);p.co=rc.id;news(`⚔️ ${p.n} agora treina com ${rc.n}.`)}}}}catch(e){console.error(e)}
+ // [1250] compartilhar conquista
+ try{if(fx&&fx.bcAch){const id=fx.bcAch;setTimeout(()=>bcAchShare(id),0)}}catch(e){}
+ // [1260a] medalha nos Jogos Pan-Americanos
+ try{if(fx&&fx.bcPanSh){const k=fx.bcPanSh,m=S.me,y=year();setTimeout(()=>bcShareCard({kick:'Jogos Pan-Americanos',tag:String(y),icon:k==='ouro'?'🥇':k==='prata'?'🥈':'🥉',title:`Medalha de ${k}`,big:bcPanHost(y)[0],name:m.name,sub:`${COUNTRIES[m.c][1]} · tênis, simples`,file:`breakpoint_pan_${y}`}),0)}}catch(e){}
+ // [1260b] capitão da seleção
+ try{if(fx&&fx.bcCap){const c=S.cm,ci=c.c??S.me.c;c.cap={y:year(),c:ci,res:[],q:null,fin:0};S.capt=S.capt||{};S.capt[ci]=c.n;news(`🇺🇳 ${c.n} é ${c.f?'a nova capitã':'o novo capitão'} da seleção ${flag(ci)} na ${TEAMN()}.`);try{addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:`🇺🇳 Seleção ${flag(ci)} anuncia ${c.n} como ${c.f?'capitã':'capitão'} na ${TEAMN()} ${year()}.`,k:'md'})}catch(e){}}}catch(e){}
+ // [1270] olheiro: convite e radar
+ try{if(fx&&fx.bcScIn!=null)bcScInvite(fx.bcScIn);if(fx&&fx.bcScR!=null){const c=S.cm;c.rad=(c.rad||[]).filter(x=>x.id!==fx.bcScR);c.rad.push({id:fx.bcScR,w:S.w,est:(c.scR&&c.scR.id===fx.bcScR)?c.scR.est:null});if(c.rad.length>5)c.rad.shift();TOAST='🔭 Guardado no radar'}}catch(e){console.error(e)}
+ // [1320] desistência de torneio inscrito
+ try{if(fx&&fx.bcWdKeep)PSEL=0;if(fx&&fx.bcWd){const k=fx.bcWd,e=weekEvents(S.w).find(x=>x.key===k);if(e&&S.plan[S.w]===k){const f=bcWdFine(e);delete S.plan[S.w];S.wdW=S.w;if(f){S.me.money-=f;S.me.app=clamp((S.me.app??50)-2,0,100)}news(`📋 ${S.me.name} desistiu do ${e.name}${f?` e pagou ${money(f)} de multa`:' por motivo médico'}.`);PSEL=0}}}catch(e){console.error(e)}
+ // [1360] abrir o sorteio da chave
+ try{if(fx&&fx.bcDrw)DRAWV=true}catch(e){}
+ // [1380] patrocínios: abrir a aba e ações combinadas
+ try{if(fx&&fx.bcSpGo){go('me');PROFTAB='spon'}if(fx&&fx.bcSpAct){const c=(S.me.spons||[]).find(x=>x.id===fx.bcSpAct);if(c){if(fx.ok){c.done=(c.done||0)+1;c.sat=clamp((c.sat??70)+8,0,100);S.me.fol=Math.round(S.me.fol*1.01)}else c.sat=clamp((c.sat??70)-14,0,100)}}}catch(e){console.error(e)}
+}
+// núcleo; quem chama é a função de cima, que junta as camadas das versões seguintes
+function applyFxCore(fx){
  const m=S.me;if(!fx)return;
  if(fx.en)m.energy=clamp(m.energy+fx.en,0,100);
  if(fx.inj&&R()<fx.inj&&!m.injury){m.injury=ri(1,2);news(`🚑 Você se machucou e ficará ${m.injury} semana(s) fora.`)}

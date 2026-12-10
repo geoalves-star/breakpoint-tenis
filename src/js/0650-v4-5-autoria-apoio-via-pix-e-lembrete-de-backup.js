@@ -11,5 +11,5 @@ function supportCard(){if(!pixOn())return'';return `<div class="card" id="apoio"
 function bkWeek(){const m=S.me;if(!m||S.ended||S.tour)return;const last=m.bkW;const asked=m.bkAskW;
  const due=(last==null&&asked==null&&S.w>=3)||(last==null&&asked!=null&&S.w-asked>=26)||(last!=null&&S.w-last>=26&&(asked==null||S.w-asked>=26));if(!due)return;m.bkAskW=S.w;
  S.modals.push({k:'Backup',e:'💾',ti:'Proteja a sua carreira',q:'Seu progresso fica salvo só neste aparelho. Se você limpar os dados do navegador, desinstalar o app ou trocar de celular, a carreira se perde. O backup é um arquivo pequeno: guarde no Drive, no WhatsApp ou no e-mail e importe em qualquer aparelho.',o:[{l:'Fazer backup agora',t:'Baixa ou compartilha o arquivo da carreira',fx:{bk:1}},{l:'Lembrar depois',t:'Aviso de novo em alguns meses do jogo',fx:{}}]})}
-{const _af=applyFx;applyFx=function(fx){_af(fx);if(fx&&fx.bk){try{shareSave()}catch(e){try{dlSave()}catch(e2){}}}}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 

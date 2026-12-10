@@ -225,7 +225,61 @@ function endWeek(){
  // [1470] momentos da carreira (ilustrações)
  try{if(S&&S.me&&!S.ended)bcMomWeek()}catch(e){console.error(e)}
 }
+// newYear: vira a temporada. Junta, em um lugar só, as 13 camadas que as versões 4.2 a 8.1 tinham empilhado
+// em volta do núcleo (newYearCore). A ordem é a da pilha antiga; os números entre colchetes são os módulos
+// de src/js de onde cada camada veio.
 function newYear(){
+ // ---------- antes ----------
+ // [1440] duplas que se separam e novas duplas
+ try{if(S&&S.dteams&&S.dblSim){const L=S.dteams.slice(),byP=L.slice().sort((a,b)=>bcTeamP(b)-bcTeamP(a)),byR=L.slice().sort((a,b)=>bcTeamR(b)-bcTeamR(a));
+   for(const t of L){const rp=byP.indexOf(t),rr=byR.indexOf(t),ch=(S.dchem||{})[bcDKey(t)]||0;let pr=.12;if(rp-rr>20)pr=.45;if(ch>60)pr*=.5;
+    const a=IDX.get(t[0]),b=IDX.get(t[1]);if(a&&b&&Math.abs(bcDblR(a)-bcDblR(b))>8)pr+=.2;if(R()<pr)bcDblSplit(t,'para a nova temporada')}
+   const before=new Set(S.dteams.map(bcDKey));bcDblPair();const nw=S.dteams.filter(t=>!before.has(bcDKey(t))&&t.every(id=>((RK.dbl||{})[id]||999)<=60)).sort((a,b)=>bcTeamP(b)-bcTeamP(a));for(const t of nw.slice(0,2)){const a=IDX.get(t[0]),b=IDX.get(t[1]);if(a&&b)news(`🤝 Nova dupla para a temporada: ${flag(a.c)} ${a.n} e ${flag(b.c)} ${b.n}.`)}}}catch(e){console.error(e)}
+ // [1400c] bônus de fim de temporada do top 12
+ try{const m=S.me;if(m&&!S.ended&&isPro()){const r=myRank('pro');const y0=S.w-52;
+  const miss=(m.ptsPro||[]).filter(e=>e[0]>=y0&&e[0]<S.w&&e[1]===0&&e[2]!=='G').length;
+  if(r&&r<=12){const base=BCBONUS[r-1]*(CIRC()==='WTA'?.9:1),cut=Math.min(1,.25*miss),v=Math.round(base*(1-cut)/1000)*1000;
+   if(v>0){m.money+=v;m.st.prize=(m.st.prize||0)+v;try{bcLedAdd('Bônus de fim de ano',v)}catch(e){}news(`💰 Bônus de fim de temporada ${CIRC()==='WTA'?'da WTA':'da ATP'} (top 12 com compromisso cumprido): ${money(v)}${miss?` · descontado ${Math.round(cut*100)}% por ${miss} obrigatório(s) perdido(s)`:''}.`)}
+   else news(`Você terminou no top 12, mas perdeu o bônus de fim de temporada por faltar a ${miss} torneios obrigatórios.`)}}}catch(e){console.error(e)}
+ // [1400b] quem está bem no ranking adia a aposentadoria
+ try{if(S&&S.pro)for(const p of S.pro){const a=ageOf(p),r=RK.pro[p.id]||9999;
+  if(a+1>=(p.rt||34)&&r<=100&&(p.rt||34)<40&&R()<(r<=30?.92:r<=60?.85:.7))p.rt=(p.rt||34)+1;
+  else if(a>=29&&r>300&&R()<.22)p.rt=Math.min(p.rt||34,a)}}catch(e){}
+ // [1400a] juvenis fortes viram profissionais antes dos 19 anos
+ let early=[],grads=[];try{if(S&&S.jr){grads=S.jr.filter(p=>ageOf(p)>=19);early=S.jr.filter(p=>{const a=ageOf(p);return a<19&&((a>=18&&p.r>=56)||(a>=17&&p.r>=60)||(a>=16&&p.r>=65))});
+  if(early.length){S.jr=S.jr.filter(p=>!early.includes(p));for(const p of early){p.pts=[];S.pro.push(p)}}}}catch(e){console.error(e)}
+ // [1000] retrospectiva da temporada (dados do ano que termina)
+ let d1000=null;try{if(!QUIET&&!SIMALL&&S&&S.me&&!S.ended)d1000=v5RetroData()}catch(e){}
+ // [0790] carimbo "temporada limpa"
+ try{const m=S.me;if(m&&isPro()&&!(m.cvY>0))v5Unlock('clean');if(m)m.cvY=0}catch(e){}
+ // [0770] renda mínima
+ try{v5BaseYear()}catch(e){console.error(e)}
+
+ // ---------- núcleo ----------
+ newYearCore();
+
+ // ---------- depois ----------
+ // [0540] modo treinador antigo: idade do treinador
+ try{const c=S.cm;if(c&&!S.ended&&!c.fired&&c.born!=null){const a=ageOf(c);if(a>=70){c.fired='cmapos';endCareer('cmapos')}else if(a===69)news(`⏳ ${c.n} completa 69 anos: esta deve ser a última temporada como treinador.`)}}catch(e){console.error(e)}
+ // [0630] nível "rápido": planeja a temporada sozinho
+ try{if(LVL()==='rapido'&&!S.ended&&!Object.keys(S.plan).some(w=>+w>=S.w)){autoPlan('eq',0);TOAST=null}}catch(e){}
+ // [0640] fenômenos, profundidade do circuito e conversa sobre o corpo
+ try{if(!S.ended){if(R()<.45)spawnPhenom();try{computeRanks();depthKeep()}catch(e){}bodyAsk()}}catch(e){console.error(e)}
+ // [0800] ranking online
+ try{v5OnSync(true)}catch(e){}
+ // [1000] abre a retrospectiva
+ if(d1000&&(d1000.w+d1000.l)>0){V5RT={d:d1000,i:0};setTimeout(v5RtShow,400)}
+ // [1060] carreira rápida
+ try{if(v5Quick()&&!S.ended){const done=year()-S.quick.y0;if(done>=S.quick.n){endCareer(`Fim da carreira rápida: ${S.quick.n} temporadas.`)}else{try{autoPlan('eq')}catch(e){}news(`⏱️ Carreira rápida: temporada ${done+1} de ${S.quick.n}.`)}}}catch(e){console.error(e)}
+ // [1400a] nível do circuito estável e pontos dos novos profissionais
+ try{// nível do circuito estável ao longo dos anos (sem inflação de rating)
+  const rs=S.pro.map(p=>p.r).sort((a,b)=>b-a);if(rs.length>=100){const d=clamp(75-rs[99],-3,3)*.7;if(Math.abs(d)>.05){for(const p of S.pro.concat(S.jr)){p.r+=d;if(p.pot!=null)p.pot=Math.min(97,p.pot+d)}}}}catch(e){}
+ try{for(const p of early.concat(grads))if(S.pro.includes(p)&&!(p.pts&&p.pts.length))bcSeedPts(p);if(early.length>2){const b=early.sort((a,b)=>b.r-a.r)[0];news(`🌱 ${early.length} juvenis viraram profissionais antes dos 19 anos, entre eles ${flag(b.c)} ${b.n} (${ageOf(b)} anos).`)}}catch(e){console.error(e)}
+ // [1430] pontos de duplas antigos
+ try{for(const p of S.pro)if(p.dpts)p.dpts=p.dpts.filter(e=>e[0]>S.w-60)}catch(e){}
+}
+// núcleo; quem chama é a função de cima, que junta as camadas das versões seguintes
+function newYearCore(){
  const grads=S.jr.filter(p=>ageOf(p)>=19);S.jr=S.jr.filter(p=>ageOf(p)<19);
  grads.sort((a,b)=>b.r-a.r).forEach((p,i)=>{if(i<55||p.r>=44){p.pts=[];S.pro.push(p)}});
  const rkOld={...RK.pro};

@@ -12,8 +12,8 @@ Object.assign(RARE,{phenw:1,fare:1});
 {const _ef=eff;eff=function(id,surf,tac,opp){const A=_ef.apply(this,arguments);try{if(A&&id!=='me'&&RK.pro){const r=RK.pro[id];if(r&&r<=10){const x=r<=3?1.3:.8;A.sv+=x;A.rt+=x}}if(A&&id==='me'&&S.me&&!S.ended){const p=fatPen();if(p){A.sv-=p;A.rt-=p}if(S.me.farewell&&S.me.legEnd){A.sv+=.3;A.rt+=.3}}}catch(e){}return A}}
 function depthKeep(){const top=ORD.pro.filter(id=>id!=='me').slice(0,10).map(id=>IDX.get(id)).filter(Boolean);if(top.length<10)return;const avg=top.reduce((s,p)=>s+p.r,0)/top.length;if(avg>=86)return;
  const C=S.pro.filter(p=>ageOf(p)<=24&&p.pot<94).sort((a,b)=>b.pot-a.pot).slice(0,4);C.forEach(p=>{p.pot=Math.min(95,p.pot+2+(86-avg)*.5);p.fit=Math.max(p.fit??.5,.65)})}
-{const _ny=newYear;newYear=function(){_ny();try{if(!S.ended){if(R()<.45)spawnPhenom();try{computeRanks();depthKeep()}catch(e){}bodyAsk()}}catch(e){console.error(e)}}}
-{const _af=applyFx;applyFx=function(fx){_af(fx);if(!fx)return;try{const m=S.me;if(fx.farewell){m.farewell=1;m.legEnd=meAge()+1;m.app=clamp((m.app??50)+5,0,100);m.fol=Math.round(m.fol*1.05);news(`🎻 ${m.name} anuncia que esta será a última temporada da carreira. Começa a turnê de despedida!`);hl('🎻 Anunciou a turnê de despedida');addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:`🎻 ${m.name} ${flag(m.c)} anuncia a última temporada. Cada jogo agora é uma despedida.`,k:'md'})}if(fx.retNow){setTimeout(()=>{try{CONFIRM_RESET=null;endCareer('escolha');save();render()}catch(e){}},0)}}catch(e){console.error(e)}}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _um=userMatch;userMatch=function(opp,ev,bo5,stage,pre){const res=_um.apply(this,arguments);try{const p=IDX.get(opp);if(res.win&&p&&p.phen)S.me.st.phenW=1}catch(e){}return res}}
 
 // QR Code Generator for JavaScript · Copyright (c) 2009 Kazuhiko Arase · MIT License · 'QR Code' é marca registrada da DENSO WAVE

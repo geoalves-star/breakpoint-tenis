@@ -78,7 +78,7 @@ function bcSpWeek(){const m=S.me;if(!m||S.ended||S.cm)return;const nt=(m.st.titl
  // ação de patrocínio (gravação, evento, fotos)
  if(!S.modals.length&&!S.tour&&R()<.12){const L=(m.spons||[]).filter(c=>(c.done||0)<(c.obl||2));if(L.length){const c=L[Math.floor(R()*L.length)],sp=bcSpOf(c.id),k=['gravar um comercial','um evento com clientes','uma sessão de fotos da nova coleção','uma live nas redes da marca','visitar a sede e conhecer a equipe'][Math.floor(R()*5)],v=Math.round(sp.pay*(c.mult||1)*.6/10)*10;
   S.modals.push({k:'Ação de patrocínio',e:sp.e,ti:`${sp.n} chama você para ${k}`,q:`Faz parte do contrato (${(c.done||0)+1}ª de ${c.obl} ações no ano). Participar cansa um pouco, mas agrada a marca.`,o:[{l:'Participar',t:`+${money(v)} · −10 energia · marca mais satisfeita`,fx:{bcSpAct:c.id,ok:1,money:v,energy:-10}},{l:'Recusar desta vez',t:'A marca fica bem menos satisfeita',fx:{bcSpAct:c.id,ok:0}}]})}}}
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcSpGo){go('me');PROFTAB='spon'}if(fx&&fx.bcSpAct){const c=(S.me.spons||[]).find(x=>x.id===fx.bcSpAct);if(c){if(fx.ok){c.done=(c.done||0)+1;c.sat=clamp((c.sat??70)+8,0,100);S.me.fol=Math.round(S.me.fol*1.01)}else c.sat=clamp((c.sat??70)-14,0,100)}}}catch(e){console.error(e)}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 {const _ft=fxText;fxText=function(fx){if(fx&&(fx.bcSpGo)&&Object.keys(fx).length===1)return'';return _ft.apply(this,arguments)}}
 /* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // vantagens: companhia aérea barateia viagens; marca de raquete dá desconto em raquetes

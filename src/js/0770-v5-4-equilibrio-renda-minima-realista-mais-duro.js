@@ -3,7 +3,7 @@
 const v5Floor=r=>!r?0:r<=100?300000:r<=175?200000:r<=250?100000:0;
 function v5BaseYear(){const m=S.me;if(!m||S.ended||!isPro())return;const r=myRank('pro'),earned=(m.st.prize||0)-(m.v5py??(m.st.prize||0)),fl=v5Floor(r);m.v5py=m.st.prize||0;
  if(fl&&earned<fl){const pay=Math.round(fl-earned);m.money+=pay;news(`Renda mínima do circuito: você terminou o ano em #${r} e ganhou ${money(earned)} em prêmios. O circuito completou ${money(pay)} até o piso de ${money(fl)}.`)}}
-{const _ny=newYear;newYear=function(){try{v5BaseYear()}catch(e){console.error(e)}return _ny()}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 /* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // dificuldade Realista mais dura desde o início; pressão nas fases finais de Grand Slam
 {const _ef4=eff;eff=function(id,surf,t,o){const r=_ef4(id,surf,t,o);try{if(id==='me'&&r){if(S.diff==='real'){r.sv-=2.5;r.rt-=2.5}if(S.diff==='facil'){r.sv+=1.5;r.rt+=1.5}

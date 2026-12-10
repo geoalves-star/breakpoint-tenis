@@ -248,23 +248,11 @@ function bcUCPlay(){const m=S.me,{T,best}=bcUCTeams();if(!T.includes(m.c))return
 // ---------------------------------------------------------------- 10) compromisso do top 30: bônus de fim de ano
 // juvenis fortes viram profissionais antes dos 19 e chegam com pontos de ITF/Challenger já somados
 function bcSeedPts(p){const pos=S.pro.filter(q=>q!==p&&q.r>p.r).length+1,T=Math.round(11000*Math.pow(pos,-.7)*.85);if(T<1)return;const ws=[];for(let j=0;j<8;j++)ws.push(R()+.3);const s=ws.reduce((a,b)=>a+b);p.pts=ws.map(x=>[S.w-ri(1,50),Math.max(1,Math.round(T*x/s))])}
-{const _ny=newYear;newYear=function(){let early=[],grads=[];try{if(S&&S.jr){grads=S.jr.filter(p=>ageOf(p)>=19);early=S.jr.filter(p=>{const a=ageOf(p);return a<19&&((a>=18&&p.r>=56)||(a>=17&&p.r>=60)||(a>=16&&p.r>=65))});
-  if(early.length){S.jr=S.jr.filter(p=>!early.includes(p));for(const p of early){p.pts=[];S.pro.push(p)}}}}catch(e){console.error(e)}
- const r=_ny.apply(this,arguments);
- try{// nível do circuito estável ao longo dos anos (sem inflação de rating)
-  const rs=S.pro.map(p=>p.r).sort((a,b)=>b-a);if(rs.length>=100){const d=clamp(75-rs[99],-3,3)*.7;if(Math.abs(d)>.05){for(const p of S.pro.concat(S.jr)){p.r+=d;if(p.pot!=null)p.pot=Math.min(97,p.pot+d)}}}}catch(e){}
- try{for(const p of early.concat(grads))if(S.pro.includes(p)&&!(p.pts&&p.pts.length))bcSeedPts(p);if(early.length>2){const b=early.sort((a,b)=>b.r-a.r)[0];news(`🌱 ${early.length} juvenis viraram profissionais antes dos 19 anos, entre eles ${flag(b.c)} ${b.n} (${ageOf(b)} anos).`)}}catch(e){console.error(e)}
- return r}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 // quem ainda está bem no ranking adia a aposentadoria; quem caiu muito pendura a raquete mais cedo
-{const _ny=newYear;newYear=function(){try{if(S&&S.pro)for(const p of S.pro){const a=ageOf(p),r=RK.pro[p.id]||9999;
-  if(a+1>=(p.rt||34)&&r<=100&&(p.rt||34)<40&&R()<(r<=30?.92:r<=60?.85:.7))p.rt=(p.rt||34)+1;
-  else if(a>=29&&r>300&&R()<.22)p.rt=Math.min(p.rt||34,a)}}catch(e){}return _ny.apply(this,arguments)}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 const BCBONUS=[2000000,1600000,1300000,1100000,950000,820000,720000,640000,570000,510000,460000,420000];
-{const _ny=newYear;newYear=function(){try{const m=S.me;if(m&&!S.ended&&isPro()){const r=myRank('pro');const y0=S.w-52;
-  const miss=(m.ptsPro||[]).filter(e=>e[0]>=y0&&e[0]<S.w&&e[1]===0&&e[2]!=='G').length;
-  if(r&&r<=12){const base=BCBONUS[r-1]*(CIRC()==='WTA'?.9:1),cut=Math.min(1,.25*miss),v=Math.round(base*(1-cut)/1000)*1000;
-   if(v>0){m.money+=v;m.st.prize=(m.st.prize||0)+v;try{bcLedAdd('Bônus de fim de ano',v)}catch(e){}news(`💰 Bônus de fim de temporada ${CIRC()==='WTA'?'da WTA':'da ATP'} (top 12 com compromisso cumprido): ${money(v)}${miss?` · descontado ${Math.round(cut*100)}% por ${miss} obrigatório(s) perdido(s)`:''}.`)}
-   else news(`Você terminou no top 12, mas perdeu o bônus de fim de temporada por faltar a ${miss} torneios obrigatórios.`)}}}catch(e){console.error(e)}return _ny.apply(this,arguments)}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 
 // ---------------------------------------------------------------- 11) quadras: nome, teto, sessão noturna e placas de patrocínio
 const BCCOURTS={'Australian Open':['Rod Laver Arena','Margaret Court Arena','John Cain Arena'],'Roland Garros':['Court Philippe-Chatrier','Court Suzanne-Lenglen','Court Simonne-Mathieu'],

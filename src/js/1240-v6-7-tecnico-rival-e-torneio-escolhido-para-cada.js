@@ -29,9 +29,7 @@ function bcRivWeek(){const c=S.cm;if(!bcV2())return;bcRivInit();const rc=bcRiv()
  // fim de temporada: o rival sobe de nível quando os atletas dele evoluem
  if(S.w%52===0){const best=Math.min(...bcRivA().map(p=>RK.pro[p.id]||RK.jr[p.id]*3||999));if(best<=150&&rc.lv<10&&R()<.7){rc.lv++;news(`⚔️ ${rc.n}, seu rival, subiu para o nível ${rc.lv}.`)}}}
 /* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
-{const _af=applyFx;applyFx=function(fx){const r=_af.apply(this,arguments);try{if(fx&&fx.bcTal){const [id,bid]=fx.bcTal,c=S.cm,rc=bcRiv(),p=IDX.get(id);if(!p||!rc)return r;
- if(bid&&c.wallet>=5000){c.wallet-=5000;const pr=clamp(.5+(cmRep()-Math.ceil(rc.lv/2))*.12+(bcMyLv()-rc.lv)*.04,.15,.85);if(R()<pr){cmAddPup(id);news(`⚔️ Você venceu a disputa: ${p.n} escolheu treinar com você.`)}else{c.rvA.push(id);p.co=rc.id;news(`⚔️ ${p.n} preferiu ${rc.n}. Fica para a próxima.`)}}
- else{if(bid)TOAST='Você não tem US$ 5 mil na sua conta.';c.rvA.push(id);p.co=rc.id;news(`⚔️ ${p.n} agora treina com ${rc.n}.`)}}}catch(e){console.error(e)}return r}}
+/* camada de applyFx: agora dentro de applyFx(), em 0140-modais-eventos-entrevistas-patrocinio.js */
 // o rival disputa os prêmios da temporada
 {const _sc=bcSeasonCoach;bcSeasonCoach=function(){const c=S.cm;const done=c&&c.sy&&c.sy[year()];let h=_sc();try{if(done||!bcV2())return h;const rc=bcRiv();if(!rc)return h;const won=(c.sy[year()]||{}).won||[];
  const best=Math.min(...bcRivA().map(p=>RK.pro[p.id]||999).concat([999]));const sc=(best<=1?10:best<=5?8:best<=10?6.5:best<=20?5:best<=50?3.5:best<=100?2.5:0)+R()*4+rc.lv*.3;

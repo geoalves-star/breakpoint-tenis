@@ -43,5 +43,5 @@ function bcDblEvent(ev,tm,n){const T=bcDTable(ev),RD=Math.log2(n),ns=Math.min(n/
   S.dchamps=S.dchamps||{};(S.dchamps[ev.name]=S.dchamps[ev.name]||[]).push([year(),ch[0],ch[1]]);if(S.dchamps[ev.name].length>12)S.dchamps[ev.name].shift()}}
 /* camada de endWeek: agora dentro de endWeek(), em 0160-treino-semana.js */
 // limpa pontos de duplas muito antigos para o save não crescer
-{const _ny=newYear;newYear=function(){const r=_ny.apply(this,arguments);try{for(const p of S.pro)if(p.dpts)p.dpts=p.dpts.filter(e=>e[0]>S.w-60)}catch(e){}return r}}
+/* camada de newYear: agora dentro de newYear(), em 0160-treino-semana.js */
 
