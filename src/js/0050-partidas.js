@@ -24,7 +24,7 @@ function eff(id,surf,tacK,opp){
    sv+=e;rt+=e}
   const cf=((S.me.conf??50)-50)*.025;sv+=cf;rt+=cf;{const m=S.me,sb=STYLEB[m.style]||STYLEB.completo;sv+=sb[1];rt+=sb[2];if((m.adapt||0)>S.w){sv-=1.5;rt-=1.5}if(S.diff==='facil'){sv+=1.5;rt+=1.5}else if(S.diff==='real'){const r=RK.pro&&RK.pro.me,d=r&&r<=3?2.6:r&&r<=10?1.6:.5;sv-=d;rt-=d}if(m.chron&&(m.load||0)>50){sv-=m.chron.p==='ombro'?1.5:.8;rt-=m.chron.p==='joelho'?1.5:.8}if(S.tour&&S.tour.sess==='noite'&&CUR_EV&&CUR_EV.iso===COUNTRIES[m.c][0]){sv+=.6;rt+=.6}if(S.tour&&S.tour.sess==='dia'&&CUR_EV&&climateOf(CUR_EV,S.w)==='quente'){rt+=(a.fi-c65)*.03}}{const eb=eqBonus();sv+=eb.sv;rt+=eb.rt}try{const tb=tenB(surf,CUR_EV);sv+=tb.sv;rt+=tb.rt;if((STF().ana||0)>=2&&opp&&opp!=='me'){sv+=.4;rt+=.4}}catch(e){}
   const pen=Math.max(0,40-S.me.energy)*.15+Math.max(0,(S.me.load||0)-75)*.08;return{sv:sv-pen,rt:rt-pen,me:a.me,v:T.v,fi:a.fi}}
- const p=IDX.get(id),f=envB(COUNTRIES[p.c][0],p.fs,surf)+cq(p)*.35+.8,cl=climateOf(CUR_EV,S.w);let sv=p.r+p.b+f,rt=p.r-p.b+f;if(cl==='indoor'||cl==='altitude')sv+=p.b*.3;return{sv,rt,me:p.r,v:2,fi:p.r*.85+(p.fit??.5)*15};
+ const p=IDX.get(id),f=envB(COUNTRIES[p.c][0],p.fs,surf)+cq(p)*.35+.8,cl=climateOf(CUR_EV,S.w);let sv=p.r+p.b+f+(p.hand==='canhoto'?.3:0),rt=p.r-p.b+f;if(cl==='indoor'||cl==='altitude')sv+=p.b*.3;return{sv,rt,me:p.r,v:2,fi:p.r*.85+(p.fit??.5)*15};
 }
 function simMatch(A,B,bo5,rec){
  const fa=gauss()*A.v*V5CAL.v,fb=gauss()*B.v*V5CAL.v,b0=v5B0(A);

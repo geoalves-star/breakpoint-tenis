@@ -1861,6 +1861,7 @@ function newGame0(o){
  const age=o.leg?clamp(+o.age||31,30,34):clamp(+o.age||14,14,24);
  S={v:5,nm2:1,circ:o.circ,w:0,nextId:1,pro:[],jr:[],news:[],feed:[],draws:{},played:{},tour:null,results:[],hist:[],ms:{},modals:[],heat:25,posted:-1,plan:{},busy:-1};
  for(let i=0;i<600;i++){const r=clamp(91-54*Math.pow((i+1)/600,.6)+gauss()*1.5,30,95);S.pro.push(mkAI(r,ri(19,35),11000*Math.pow(i+1,-.7)))}
+ bpStarsApply();
  const tmp=[];for(let i=0;i<300;i++){const ag=ri(14,18);tmp.push({age:ag,r:22+(ag-14)*5+R()*14})}
  tmp.sort((a,b)=>b.r-a.r).forEach((t,i)=>S.jr.push(mkAI(t.r,t.age,2500*Math.pow(i+1,-.7),true)));
  const base=o.leg?76+R()*5:30+Math.min(age-14,6)*2.8+Math.max(0,age-20)*1.2+(o.tal==='elite'?3:o.tal==='medio'?1.5:R()*3);
@@ -1892,6 +1893,91 @@ function newGame0(o){
  allocWeek();save();
 }
 
+// =============== atletas inspirados nos reais (v8.9) ===============
+// Nomes fictícios, parecidos com os de tenistas do circuito, mas nunca iguais.
+// Cada linha: [posição inicial no ranking, nome, país, ano e mês de nascimento, estilo (b: + sacador, − devolvedor),
+//              piso favorito (0 duro, 1 saibro, 2 grama), canhoto (1), físico (0–1, opcional), destaques nos atributos].
+// Usados só na criação do mundo; depois cada um envelhece, evolui e se aposenta como qualquer jogador da IA.
+const BPSTARS={
+ATP:[
+ [1,'Alexandr Zvarev','DE',1997,4,3,0,0,.8,{bh:4,sv:2}],
+ [2,'Yannik Sinter','IT',2001,8,1,0,0,.85,{bh:3,rt:3,fh:2}],
+ [3,'Carlo Alcarez','ES',2003,5,0,1,0,.9,{fh:4,vo:3,fi:2}],
+ [4,'Ben Shelten','US',2002,10,5,0,1,.75,{sv:6,fh:2}],
+ [5,'Danil Medvedov','RU',1996,2,-4,0,0,.7,{rt:5,bh:3,vo:-3}],
+ [6,'Arthur Fills','FR',2004,6,2,0,0,.75,{fh:3,sv:2}],
+ [7,'Flavio Cobelli','IT',2002,5,-1,1,0,.7,{fh:2,fi:2}],
+ [8,'Francis Tiafo','US',1998,1,1,0,0,.65,{fh:3,me:-2}],
+ [9,'Tyler Fritsch','US',1997,10,4,0,0,.6,{sv:4,fh:3}],
+ [10,'Rafa Jodal','ES',2006,9,0,1,0,.75,{fh:3,fi:2}],
+ [11,'Félix Ozger-Aliassim','CA',2000,8,3,0,0,.75,{sv:4,fh:2}],
+ [12,'Novac Dokovic','RS',1987,5,-3,0,0,.75,{rt:6,bh:4,me:6}],
+ [13,'Alex de Minor','AU',1999,2,-4,0,0,.9,{fi:5,rt:3,sv:-3}],
+ [14,'Lorenzo Musetto','IT',2002,3,-1,1,0,.6,{bh:4,vo:2}],
+ [15,'Holgar Runé','DK',2003,4,1,1,0,.7,{bh:2,me:-1}],
+ [16,'Jakub Mensek','CZ',2005,9,4,0,0,.6,{sv:5}],
+ [17,'João Fonsenca','BR',2006,8,1,1,0,.7,{fh:5}],
+ [18,'Jake Drapper','GB',2001,12,3,2,1,.55,{sv:3,fh:2}],
+ [19,'Kasper Rudd','NO',1998,12,-1,1,0,.75,{fh:3,fi:2,vo:-2}],
+ [20,'Andrei Rublov','RU',1997,10,0,0,0,.65,{fh:4,me:-3}],
+ [22,'Tommy Pall','US',1997,5,0,2,0,.75,{fi:2,vo:2}],
+ [24,'Francisco Cerondolo','AR',1998,8,-1,1,0,.7,{fh:4}],
+ [25,'Alejandro Davidovic Fokino','ES',1999,6,-1,1,0,.75,{vo:2,me:-2}],
+ [26,'Hubert Hurkasz','PL',1997,2,5,2,0,.55,{sv:5,vo:2}],
+ [27,'Stefanos Tsitsapas','GR',1998,8,2,1,0,.65,{fh:3,vo:2,bh:-2}],
+ [28,'Alexandr Bublek','KZ',1997,6,5,2,0,.5,{sv:5,me:-3}],
+ [30,'Lerner Tienn','US',2005,12,-3,0,1,.7,{rt:3,bh:2}],
+ [31,'Jiri Lehecki','CZ',2001,11,3,0,0,.6,{sv:2,fh:2}],
+ [33,'Grigor Dimitrev','BG',1991,5,1,2,0,.55,{bh:3,vo:3}],
+ [35,'Giovanni Mpetchi Perrigard','FR',2003,7,6,2,0,.45,{sv:7,rt:-3}],
+ [40,'Karen Khachanoff','RU',1996,5,3,0,0,.6,{sv:3}],
+ [44,'Sebastian Kordo','US',2000,7,2,0,0,.55,{bh:2}],
+ [70,'Thiago Seyboth Wilde','BR',2000,3,2,1,0,.6,{fh:3}]],
+WTA:[
+ [1,'Elena Rybakova','KZ',1999,6,5,0,0,.7,{sv:6,me:2}],
+ [2,'Mira Andreyeva','RU',2007,4,0,1,0,.8,{bh:3,me:2}],
+ [3,'Arina Sabalenko','BY',1998,5,4,0,0,.75,{sv:4,fh:4}],
+ [4,'Koko Gaff','US',2004,3,1,1,0,.9,{fi:5,bh:3,fh:-2}],
+ [5,'Jessica Pegola','US',1994,2,-2,0,0,.65,{rt:3,bh:2}],
+ [6,'Elina Svitolena','UA',1994,9,-3,1,0,.7,{fi:3,rt:3}],
+ [7,'Lynda Noskova','CZ',2004,11,3,0,0,.65,{sv:3,fh:2}],
+ [8,'Karolina Mochova','CZ',1996,8,1,2,0,.5,{vo:4,bh:2}],
+ [9,'Iga Swiatec','PL',2001,5,-1,1,0,.85,{fh:4,fi:3}],
+ [10,'Marta Kostiuk','UA',2002,6,0,1,0,.7,{bh:2}],
+ [11,'Amanda Anissimova','US',2001,8,2,2,0,.6,{bh:4}],
+ [12,'Maja Chwalinsky','PL',2001,8,-1,1,0,.7,{fi:2}],
+ [13,'Iva Jovik','US',2007,12,0,0,0,.7,{bh:2}],
+ [14,'Elise Mertons','BE',1995,11,-1,0,0,.65,{vo:2}],
+ [15,'Alexandra Eyala','PH',2005,5,-2,0,1,.7,{rt:3}],
+ [16,'Sorana Cirsteia','RO',1990,4,1,0,0,.55,{fh:2}],
+ [17,'Jasmine Paolino','IT',1996,1,-3,1,0,.85,{fi:4,rt:2}],
+ [18,'Qinwen Zhen','CN',2002,10,3,0,0,.7,{sv:3,fh:3}],
+ [19,'Madison Kays','US',1995,2,4,0,0,.6,{sv:4,fh:3}],
+ [20,'Belinda Bencich','CH',1997,3,0,0,0,.6,{rt:2}],
+ [21,'Victoria Mbocko','CA',2006,8,3,0,0,.7,{sv:3}],
+ [22,'Naomi Osaki','JP',1997,10,4,0,0,.55,{sv:4,fh:3}],
+ [23,'Clara Tausen','DK',2002,12,3,0,0,.65,{sv:3}],
+ [24,'Emma Navarra','US',2001,5,-1,0,0,.75,{fi:2}],
+ [26,'Leyla Fernandes','CA',2002,9,-1,0,1,.75,{rt:2}],
+ [27,'Emma Radukanu','GB',2002,11,0,0,0,.55,{rt:2}],
+ [28,'Diana Schnaider','RU',2004,4,1,0,1,.65,{fh:2}],
+ [29,'Maria Sakari','GR',1995,7,0,0,0,.8,{fi:3}],
+ [32,'Ekaterina Alexandrovna','RU',1994,11,3,2,0,.6,{sv:3}],
+ [34,'Paula Badoza','ES',1997,11,1,1,0,.55,{fh:2}],
+ [36,'Jelena Ostapenka','LV',1997,6,2,1,0,.55,{fh:4,me:-3}],
+ [40,'Beatriz Hadad Maya','BR',1996,5,1,1,1,.65,{fh:2,me:2}]]};
+function bpStarsApply(){
+ const L=BPSTARS[CIRC()==='WTA'?'WTA':'ATP'];if(!L||!S||!S.pro)return;
+ for(const [rk,n,iso,y,mo,b,fs,lh,fit,ax] of L){
+  const p=S.pro[rk-1],c=COUNTRIES.findIndex(x=>x[0]===iso);if(!p||c<0)continue;
+  const age=2026-y+(mo===1?1:0);
+  p.n=n;p.c=c;p.b=b;p.fs=fs;p.born=S.w-(2027-y)*52+Math.round((mo-1)*4.33);
+  if(lh)p.hand='canhoto';if(ax)p.ax=ax;p.star=1;
+  if(fit!=null){p.fit=fit;p.pk=clamp(Math.round(25+fit*6),25,32)}
+  if(p.rt<=age+1)p.rt=Math.min(42,age+2);
+  p.pot=age<27?clamp(p.r+(28-age)*1.1,p.r,95):p.r;
+ }
+}
 // =============== ranking ===============
 function sumPts(a){const lo=S.w-53;let s=0;for(const[w,v]of a)if(w>lo)s+=v;return s}
 function computeRanks(){
@@ -1968,7 +2054,7 @@ function eff(id,surf,tacK,opp){
    sv+=e;rt+=e}
   const cf=((S.me.conf??50)-50)*.025;sv+=cf;rt+=cf;{const m=S.me,sb=STYLEB[m.style]||STYLEB.completo;sv+=sb[1];rt+=sb[2];if((m.adapt||0)>S.w){sv-=1.5;rt-=1.5}if(S.diff==='facil'){sv+=1.5;rt+=1.5}else if(S.diff==='real'){const r=RK.pro&&RK.pro.me,d=r&&r<=3?2.6:r&&r<=10?1.6:.5;sv-=d;rt-=d}if(m.chron&&(m.load||0)>50){sv-=m.chron.p==='ombro'?1.5:.8;rt-=m.chron.p==='joelho'?1.5:.8}if(S.tour&&S.tour.sess==='noite'&&CUR_EV&&CUR_EV.iso===COUNTRIES[m.c][0]){sv+=.6;rt+=.6}if(S.tour&&S.tour.sess==='dia'&&CUR_EV&&climateOf(CUR_EV,S.w)==='quente'){rt+=(a.fi-c65)*.03}}{const eb=eqBonus();sv+=eb.sv;rt+=eb.rt}try{const tb=tenB(surf,CUR_EV);sv+=tb.sv;rt+=tb.rt;if((STF().ana||0)>=2&&opp&&opp!=='me'){sv+=.4;rt+=.4}}catch(e){}
   const pen=Math.max(0,40-S.me.energy)*.15+Math.max(0,(S.me.load||0)-75)*.08;return{sv:sv-pen,rt:rt-pen,me:a.me,v:T.v,fi:a.fi}}
- const p=IDX.get(id),f=envB(COUNTRIES[p.c][0],p.fs,surf)+cq(p)*.35+.8,cl=climateOf(CUR_EV,S.w);let sv=p.r+p.b+f,rt=p.r-p.b+f;if(cl==='indoor'||cl==='altitude')sv+=p.b*.3;return{sv,rt,me:p.r,v:2,fi:p.r*.85+(p.fit??.5)*15};
+ const p=IDX.get(id),f=envB(COUNTRIES[p.c][0],p.fs,surf)+cq(p)*.35+.8,cl=climateOf(CUR_EV,S.w);let sv=p.r+p.b+f+(p.hand==='canhoto'?.3:0),rt=p.r-p.b+f;if(cl==='indoor'||cl==='altitude')sv+=p.b*.3;return{sv,rt,me:p.r,v:2,fi:p.r*.85+(p.fit??.5)*15};
 }
 function simMatch(A,B,bo5,rec){
  const fa=gauss()*A.v*V5CAL.v,fb=gauss()*B.v*V5CAL.v,b0=v5B0(A);
@@ -3712,7 +3798,7 @@ let EXPIMG=null;
 function expView(){return `<div class="modal" onclick="if(event.target===this){EXPIMG=null;render()}"><div class="box" style="text-align:center"><h3>${EXPT||'📸 Card da carreira'}</h3><img src="${EXPIMG}" style="width:100%;border-radius:12px"><p class="xs mut">No celular, toque e segure na imagem para salvar ou compartilhar.</p><button class="full" style="margin:4px 0 8px" onclick="expShare()">📤 Compartilhar (WhatsApp e outros)</button><div class="g2"><a class="btn" href="${EXPIMG}" download="${EXPFN||'breakpoint_carreira.png'}" style="text-align:center;padding:12px;background:var(--acc);color:var(--acctxt);border-radius:12px;font-weight:800;text-decoration:none">⬇️ Baixar</a><button class="sec" onclick="EXPIMG=null;render()">Fechar</button></div></div></div>`}
 
 // =============== opções do jogador ===============
-const VERSION='8.7';
+const VERSION='8.9';
 let OPTS=(()=>{try{return Object.assign({skipInt:false,fz:1,eco:false,vol:.8},JSON.parse(localStorage.getItem('breakpoint_opts')||'{}'))}catch(e){return{skipInt:false,fz:1,eco:false,vol:.8}}})();
 function setOptG(k,v){OPTS[k]=v;try{localStorage.setItem('breakpoint_opts',JSON.stringify(OPTS))}catch(e){}applyOpts();render()}
 function applyOpts(){document.body.style.zoom=OPTS.fz;document.body.classList.toggle('eco',!!OPTS.eco);if(MGN)MGN.gain.value=OPTS.vol}
@@ -9601,7 +9687,7 @@ function pcardView(){
  const p=IDX.get(PCARD);if(!p)return'';const cat=S.pro.some(x=>x.id===p.id)?'pro':'jr',[w,l]=h2h(p.id),isRv=p.id===S.rival;
  const last=S.hist.filter(h=>h.o===p.id).slice(0,5);
  return `<div class="pcard" onclick="if(event.target===this)closeP()"><div class="box" style="background:var(--app);border:1px solid var(--line);border-radius:22px 22px 0 0;max-width:460px;width:100%;padding:18px;max-height:88vh;overflow:auto">
- <div class="row">${av(p.n,p.c,'lg'+(isRv?' rv':''),pAv(p))}<div style="flex:1"><div class="mk">${isRv?'⚔️ Seu rival':cat==='pro'?'Profissional':'Juvenil'}</div><div class="big">${esc(p.n)}</div><div class="small mut">${flag(p.c)} ${COUNTRIES[p.c][1]} · ${ageOf(p)} anos</div></div></div>
+ <div class="row">${av(p.n,p.c,'lg'+(isRv?' rv':''),pAv(p))}<div style="flex:1"><div class="mk">${isRv?'⚔️ Seu rival':cat==='pro'?'Profissional':'Juvenil'}</div><div class="big">${esc(p.n)}</div><div class="small mut">${flag(p.c)} ${COUNTRIES[p.c][1]} · ${ageOf(p)} anos${p.hand==='canhoto'?' · '+L3('canhoto','left-handed','zurdo'):''}</div></div></div>
  <div class="g3" style="margin:14px 0"><div class="pill"><b>${RK[cat][p.id]?'#'+RK[cat][p.id]:'—'}</b><span>${cat==='pro'?CIRC():'Juvenil'}</span></div><div class="pill"><b>${Math.round(p.r)}</b><span>Nível</span></div><div class="pill"><b>${w}-${l}</b><span>Contra você</span></div>
  <div class="pill"><b style="font-size:13px">${oppStyle(p)}</b><span>Estilo</span></div><div class="pill"><b style="font-size:13px">${SURF[['hard','clay','grass'][p.fs]]}</b><span>Piso favorito</span></div><div class="pill"><b>${fmt(PTS[cat][p.id]||0)}</b><span>Pontos</span></div></div>
  ${p.co&&COI.get(p.co)?`<div class="small" style="margin:-4px 0 6px">🧑‍🏫 Treinador: ${flag(COI.get(p.co).c)} ${esc(COI.get(p.co).n)} <span class="stars">${'★'.repeat(COI.get(p.co).q)}</span></div>`:'<div class="small mut" style="margin:-4px 0 6px">🧑‍🏫 Sem treinador</div>'}
@@ -10056,6 +10142,7 @@ function rankView(){
 }
 function aiAttrs(p){if(!p)return null;const r=seeded(p.id*31+7),age=ageOf(p),fit=p.fit??.5,b=p.b||0,o={};ATTR.forEach(([k])=>o[k]=(r()-.5)*8);
  const A={sv:p.r+b*2+o.sv,rt:p.r-b*1.6+o.rt,fh:p.r+1+o.fh,bh:p.r-1+o.bh,vo:p.r-5+b*1.4+o.vo+(p.fs===2?2:0),fi:p.r-3+(fit-.5)*14+o.fi-Math.max(0,age-30)*1.2,me:p.r+o.me+Math.min(4,(age-22)*.5)};
+ if(p.ax)for(const k in p.ax)if(A[k]!=null)A[k]+=p.ax[k];
  const mean=Object.values(A).reduce((x,y)=>x+y,0)/7,sh=p.r-mean;for(const k in A)A[k]=clamp(Math.round((A[k]+sh)*10)/10,15,99);return A}
 function attrKnown(p){const[w,l]=h2h(p.id),c=myCoach();return w+l>0||(c&&c.q>=3)||p.id===S.rival}
 function aiAttrCard(p){const A=aiAttrs(p),kn=attrKnown(p),fmtv=v=>kn?Math.round(v):'~'+Math.min(99,Math.round(v/5)*5);const best=ATTR.slice().sort((a,b)=>A[b[0]]-A[a[0]])[0],worst=ATTR.slice().sort((a,b)=>A[a[0]]-A[b[0]])[0];

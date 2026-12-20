@@ -27,6 +27,7 @@ function newGame0(o){
  const age=o.leg?clamp(+o.age||31,30,34):clamp(+o.age||14,14,24);
  S={v:5,nm2:1,circ:o.circ,w:0,nextId:1,pro:[],jr:[],news:[],feed:[],draws:{},played:{},tour:null,results:[],hist:[],ms:{},modals:[],heat:25,posted:-1,plan:{},busy:-1};
  for(let i=0;i<600;i++){const r=clamp(91-54*Math.pow((i+1)/600,.6)+gauss()*1.5,30,95);S.pro.push(mkAI(r,ri(19,35),11000*Math.pow(i+1,-.7)))}
+ bpStarsApply();
  const tmp=[];for(let i=0;i<300;i++){const ag=ri(14,18);tmp.push({age:ag,r:22+(ag-14)*5+R()*14})}
  tmp.sort((a,b)=>b.r-a.r).forEach((t,i)=>S.jr.push(mkAI(t.r,t.age,2500*Math.pow(i+1,-.7),true)));
  const base=o.leg?76+R()*5:30+Math.min(age-14,6)*2.8+Math.max(0,age-20)*1.2+(o.tal==='elite'?3:o.tal==='medio'?1.5:R()*3);
