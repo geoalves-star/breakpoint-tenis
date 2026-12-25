@@ -12,7 +12,7 @@ Site oficial: https://breakpoint-vercel-one.vercel.app (publicado pela Vercel a 
 ## Regras do jogo que não mudam
 
 - Nenhum nome, foto ou logo de jogador real. Nomes de torneios, cidades e estádios reais são permitidos.
-- Exceção pedida pelo Geovanne (v8.11): os atletas do topo no começo da carreira têm nomes fictícios parecidos com os de
+- Exceção pedida pelo Geovanne (v8.12): o top 500 da ATP e da WTA e os brasileiros do começo da carreira têm nomes fictícios parecidos com os de
   tenistas reais, nunca iguais, com estilo, mão, piso e idade inspirados neles (`BPSTARS` em `src/js/0035-atletas-inspirados.js`).
 - Todas as marcas (patrocínios, raquetes, roupas, clubes) são inventadas.
 - Nomes que o próprio jogador importa ficam só no aparelho dele (editor de jogadores e pacotes da comunidade).
