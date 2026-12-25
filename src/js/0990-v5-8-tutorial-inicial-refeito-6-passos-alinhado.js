@@ -9,7 +9,12 @@ let V5TUTD=0;function v5TutFix(){if(V5TUTD)return;V5TUTD=1;TUT.length=0;TUT.push
 {const _tv=tutView;tutView=function(){v5TutFix();return _tv()}}{const _tg=tutGo;tutGo=function(i){v5TutFix();return _tg(i)}}
 
 // ---------- guias em passos nas abas Torneios e Equipe ----------
-function v5GuideCard(id,title,steps,extra){const off=OPTS.gdOff&&OPTS.gdOff[id];return `<details class="v5gd"${off?'':' open'} ontoggle="OPTS.gdOff=OPTS.gdOff||{};OPTS.gdOff['${id}']=!this.open;try{localStorage.setItem('breakpoint_opts',JSON.stringify(OPTS))}catch(e){}"><summary><b>${title}</b><i>›</i></summary><div class="v5gdb">${steps.map((t,i)=>`<div class="v5step"><span class="v5stn">${i+1}</span><div><b>${t[0]}</b><small>${t[1]}</small></div></div>`).join('')}${extra||''}</div></details>`}
+// v8.8: o guia abre sozinho só na primeira vez (por aparelho); depois fica recolhido, a não ser que o jogador abra
+let V5GD={};
+function v5GuideCard(id,title,steps,extra){OPTS.gdSeen=OPTS.gdSeen||{};
+ if(!(id in V5GD)){const seen=OPTS.gdSeen[id]||(OPTS.gdOff&&OPTS.gdOff[id]);V5GD[id]=!seen;if(!OPTS.gdSeen[id]){OPTS.gdSeen[id]=1;try{localStorage.setItem('breakpoint_opts',JSON.stringify(OPTS))}catch(e){}}}
+ let tour=false;try{tour=!!BCTR}catch(e){}
+ return `<details class="v5gd"${V5GD[id]||tour?' open':''} ontoggle="V5GD['${id}']=this.open"><summary><b>${title}</b><i>›</i></summary><div class="v5gdb">${steps.map((t,i)=>`<div class="v5step"><span class="v5stn">${i+1}</span><div><b>${t[0]}</b><small>${t[1]}</small></div></div>`).join('')}${extra||''}</div></details>`}
 {const _tw=tourWeekView;tourWeekView=function(){const s=_tw();try{if(TOURTAB&&TOURTAB!=='week')return s;
  const leg=`<div class="v5leg"><span><b class="lg g">Inscrever</b> você entra direto na chave</span><span><b class="lg y">Qualifying</b> precisa ganhar o quali antes</span><span><b class="lg b">Pedir convite</b> só entra se o torneio aceitar</span><span><b class="lg r">Sem ranking</b> ainda não dá para entrar</span></div>`;
  return v5GuideCard('tour','Como escolher um torneio',[['Veja os torneios desta semana','Cada cartão mostra categoria, piso, pontos, prêmio e o custo da viagem saindo da sua base.'],['Confira o botão de cada um','O texto do botão diz como você entra (veja abaixo).'],['Toque para se inscrever','A partida aparece na aba Semana. Só dá para jogar um torneio por semana.']],leg)+s}catch(e){return s}}}

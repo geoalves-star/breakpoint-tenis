@@ -1,6 +1,6 @@
 // =============== v6.0: ritmo da carreira — mensagem respondida na própria semana, pico de forma e próximo marco ===============
 // ---------- responder a mensagem obrigatória direto no card da semana ----------
-{const _mu=v5Must;v5Must=function(){const L=_mu();try{const i=L.findIndex(x=>x.id==='dm');if(i>=0){const D=(S.dms||[]).filter(d=>!d.done),d=D[D.length-1];if(d&&d.o&&d.o.length){const more=D.length-1;
+{const _mu=v5Must;v5Must=function(){const L=_mu();try{const i=L.findIndex(x=>x.id==='dm');if(i>=0){const pw=S.me.proW,D0=(S.dms||[]).filter(d=>!d.done),D=pw!=null&&D0.some(d=>(d.w??S.w)>=pw)?D0.filter(d=>(d.w??S.w)>=pw):D0,d=D[D.length-1];if(d&&d.o&&d.o.length){const more=D.length-1;
  L[i]={...L[i],t:`Mensagem de ${d.a}${more?` (+${more})`:''}`,d:String(d.t||'').replace(/<[^>]+>/g,'').slice(0,220),b:[...d.o.slice(0,3).map((o,j)=>[o[0],`dmAnswer('${d.id}',${j});save();render()`]),['Ver no Social',"SOCTAB='dm';go('social')"]]}}}}catch(e){}return L}}
 // ---------- pico de forma para os grandes torneios ----------
 const V5PKT=['GS','M1000','FIN','OLY'];
