@@ -1,7 +1,8 @@
 // =============== seleção: Copa Davis / BJK Cup e Laver Cup ===============
 const TEAMN=()=>CIRC()==='WTA'?'BJK Cup':'Copa Davis';
 let SPW=()=>CIRC()==='WTA'?{q:14,f:46,lv:-1}:{q:4,f:47,lv:37};
-function teamOf(ci){const L=ORD.pro.filter(id=>IDX.get(id).c===ci).slice(0,6);if(S.me.c===ci&&!S.ended&&myRank('pro')){L.push('me');L.sort((a,b)=>(RK.pro[a]||999)-(RK.pro[b]||999))}return L.slice(0,4)}
+let DVAI=false; // true enquanto a IA joga as Finais sem você: o seu atleta não entra na escalação
+function teamOf(ci){const L=ORD.pro.filter(id=>IDX.get(id).c===ci).slice(0,6);if(!DVAI&&S.me.c===ci&&!S.ended&&myRank('pro')){L.push('me');L.sort((a,b)=>(RK.pro[a]||999)-(RK.pro[b]||999))}return L.slice(0,4)}
 const tRat=id=>id==='me'?ovr():IDX.get(id).r;
 function teamStr(ci){const t=teamOf(ci);return t.length<3?0:t.slice(0,3).reduce((s,id)=>s+tRat(id),0)/3}
 function matchUp(a,b,log,host){if(a==='me'||b==='me'){const opp=a==='me'?b:a;CUR_EV={iso:host,name:TEAMN(),city:'',surf:'hard'};const res=simMatch(eff('me','hard','equil',opp),eff(opp,'hard'),CIRC()==='ATP'&&false);res.win?S.me.st.w++:S.me.st.l++;S.me.energy=clamp(S.me.energy-6,0,100);S.me.load=clamp((S.me.load||0)+4,0,100);
@@ -41,5 +42,8 @@ function lineupHtml(ci){const T=teamOf(ci);const i=T.indexOf('me');if(i>1){T.spl
 function specialCard(){const k=specialToday();if(!k||S.tour||S.busy===S.w)return'';const m=S.me;
  const txt={q:[`🇺🇳 Convocação: ${TEAMN()}`,`${COUNTRIES[m.c][1]} conta com você na qualificatória. Não vale pontos de ranking, mas vale muito para a torcida.`],f:[`🇺🇳 Finais da ${TEAMN()}`,`${COUNTRIES[m.c][1]} está nas Finais com 8 seleções. Campeão leva US$ 1 mi e o carinho do país inteiro.`],lv:['🌍 Convite: Laver Cup',`Você foi ${G('convidado','convidada')} para o Time ${EUR.includes(COUNTRIES[m.c][0])?'Europa':'Mundo'}. Exibição de luxo, com bom cachê.`]}[k];
  return `<div class="card" style="border-color:var(--gold)"><div class="mk" style="color:var(--gold)">${txt[0]}</div><p class="small" style="margin:6px 0 6px">${txt[1]}</p>${k!=='lv'?lineupHtml(m.c)+dvDblToggle():''}<div class="g2" style="margin-top:10px"><button onclick="playSpecial('${k}',true)">Jogar</button><button class="sec" onclick="playSpecial('${k}',false)">Recusar</button></div></div>`}
-function aiTeamWeek(){const wk=S.w%52,sp=SPW();if(wk!==sp.f||S.dv&&S.dv.y===year()&&S.dv.done[wk])return;const teams=teamCountries().sort((a,b)=>teamStr(b)-teamStr(a)).slice(0,8);let br=shuffle(teams);while(br.length>1){const nx=[];for(let i=0;i<br.length;i+=2)nx.push(tie(br[i],br[i+1],null)?br[i]:br[i+1]);br=nx}if(br[0]!=null)news(`🏆 ${flag(br[0])} ${COUNTRIES[br[0]][1]} venceu a ${TEAMN()}.`)}
+// Finais por seleções sem a sua participação: sempre há um campeão no histórico, e nenhum jogo conta para você
+function aiTeamWeek(){if(S.w%52!==SPW().f||chEntry(TEAMN(),{tier:'TEAM',surf:'hard',city:'',iso:'UN'}).w.some(x=>x[0]===year()))return;
+ DVAI=true;try{const teams=teamCountries().sort((a,b)=>teamStr(b)-teamStr(a)).slice(0,8);let br=shuffle(teams);while(br.length>1){const nx=[];for(let i=0;i<br.length;i+=2)nx.push(tie(br[i],br[i+1],null)?br[i]:br[i+1]);br=nx}
+  if(br[0]!=null){recTeam(TEAMN(),COUNTRIES[br[0]][1],br[0],false);news(`🏆 ${flag(br[0])} ${COUNTRIES[br[0]][1]} venceu a ${TEAMN()}.`)}}finally{DVAI=false}}
 

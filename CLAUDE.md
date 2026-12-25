@@ -95,6 +95,8 @@ Se precisar traduzir um texto antigo em português, adicione a frase no dicioná
    - `node dev/build.js --check` (o `index.html` tem que estar igual ao gerado a partir de `src/`).
    - `node dev/tests/smoke.js` e `CIRC=WTA node dev/tests/smoke.js` (uma temporada simulada e todas as telas; precisa
      terminar com "sem erros de JavaScript"). Use `ANOS=3` para mudanças de equilíbrio.
+   - `node dev/tests/regras.js`: simula carreiras inteiras e confere regras que já quebraram (idade no modo lenda, campeão da
+     Copa Davis todo ano, nomes sem repetir, botão da chave). Achou um erro de regra novo? Acrescente a conferência ali.
    - O GitHub roda o `--check` e o teste rápido (ATP e WTA) sozinho a cada envio e pull request
      (`.github/workflows/testes.yml`); confira se ficou verde antes de juntar um pull request.
    - Para mudanças visuais, abra o `index.html` num navegador com tela de celular (390×844) e confira as telas mexidas.

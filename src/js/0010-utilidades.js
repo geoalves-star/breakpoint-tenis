@@ -60,6 +60,8 @@ const CW_ATP={BR:3,AR:6,ES:7,IT:9,FR:9,US:9,RS:3,DE:5,GB:4,AU:5,CZ:4,CL:3,JP:3,C
 const CW_WTA={BR:2,AR:2,ES:4,IT:4,FR:5,US:11,RS:2,DE:4,GB:3,AU:3,CZ:7,CL:1,JP:4,CA:3,NO:1,DK:1,PT:1,CO:2,PL:3,GR:1,NL:2,CH:3,KR:2,MX:2,HR:2,BE:2,SE:1,CN:6,KZ:2,UA:4,AT:1,HU:2,RU:7,IN:1,RO:4};
 function pickCountry(){const W=CIRC()==='WTA'?CW_WTA:CW_ATP;let tot=0;for(const k in W)tot+=W[k];let x=R()*tot;for(const k in W){x-=W[k];if(x<=0)return COUNTRIES.findIndex(c=>c[0]===k)}return 0}
 function genName(c,f){const N=NAMES[COUNTRIES[c][0]]||NAMES.US;return pick(f?N.f:N.m)+' '+pick(f&&N.lf?N.lf:N.l)}
+// nome que ainda não está em uso no circuito (se o país esgotou as combinações, usa dois sobrenomes)
+function newName(c,f){let n='',i=0;const used=x=>S.pro.some(p=>p.n===x)||S.jr.some(p=>p.n===x)||(S.me&&S.me.name===x);do{n=genName(c,f);if(i>40)n+=' '+genName(c,f).split(' ').pop()}while(i++<80&&used(n));return n}
 function bodyGenes(p,age){const fit=R();p.fit=+fit.toFixed(2);p.pk=clamp(Math.round(24+fit*6+gauss()*.8),25,31);p.pk=clamp(Math.round(25+fit*6+gauss()*.8),25,32);p.rt=clamp(Math.round(33+fit*6+gauss()*2),30,42);if(age!=null&&p.rt<=age)p.rt=Math.min(42,age+ri(1,3))}
 const FIRST_F=['Ana','Sofia','Laura','Elena','Maria','Julia','Camila','Valentina','Emma','Mia','Chloé','Léa','Giulia','Martina','Paula','Lucía','Sara','Nina','Olivia','Alice','Clara','Beatriz','Isabela','Yuna','Hana','Mei','Daria','Anastasia','Petra','Karolina','Marta','Lena','Ingrid','Freya','Bianca','Carolina','Luiza','Manuela','Eva','Zoe','Aiko','Sakura','Jade','Noemi','Viktoria','Mila','Alba','Irene'];
 const ATTR=[['sv','Saque'],['rt','Devolução'],['fh','Forehand'],['bh','Backhand'],['vo','Voleio'],['fi','Físico'],['me','Mental']];
