@@ -16,7 +16,7 @@ function potUp(v,why){const m=S.me;if(meAgeF()>29)return;const lim=(m.potB||m.po
 function stars(){return '★'.repeat(clamp(Math.round((S.me.pot-70)/4.4),1,5))}
 
 function mkAI(r,age,T,jr){
- const cc=pickCountry();const p={id:S.nextId++,n:genName(cc,CIRC()==='WTA'),c:cc,born:S.w-age*52-ri(0,51),r,b:Math.round(gauss()*3),fs:R()<.7?favSurfIdx(COUNTRIES[cc][0]):ri(0,2),pts:[]};
+ const cc=pickCountry();const p={id:S.nextId++,n:newName(cc,CIRC()==='WTA'),c:cc,born:S.w-age*52-ri(0,51),r,b:Math.round(gauss()*3),fs:R()<.7?favSurfIdx(COUNTRIES[cc][0]):ri(0,2),pts:[]};
  bodyGenes(p,age);
  p.pot=jr?clamp(r+(19-age)*4+2+Math.pow(R(),3)*40,40,95):(age<27?clamp(r+R()*(28-age)*2.2,r,95):r);
  if(T>0){const ws=[];for(let j=0;j<10;j++)ws.push(R()+.3);const s=ws.reduce((a,b)=>a+b);ws.forEach(x=>p.pts.push([S.w-ri(1,51),Math.round(T*x/s)]))}

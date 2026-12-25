@@ -12,7 +12,7 @@ Site oficial: https://breakpoint-vercel-one.vercel.app (publicado pela Vercel a 
 ## Regras do jogo que não mudam
 
 - Nenhum nome, foto ou logo de jogador real. Nomes de torneios, cidades e estádios reais são permitidos.
-- Exceção pedida pelo Geovanne (v8.9): os atletas do topo no começo da carreira têm nomes fictícios parecidos com os de
+- Exceção pedida pelo Geovanne (v8.11): os atletas do topo no começo da carreira têm nomes fictícios parecidos com os de
   tenistas reais, nunca iguais, com estilo, mão, piso e idade inspirados neles (`BPSTARS` em `src/js/0035-atletas-inspirados.js`).
 - Todas as marcas (patrocínios, raquetes, roupas, clubes) são inventadas.
 - Nomes que o próprio jogador importa ficam só no aparelho dele (editor de jogadores e pacotes da comunidade).
@@ -97,6 +97,8 @@ Se precisar traduzir um texto antigo em português, adicione a frase no dicioná
    - `node dev/build.js --check` (o `index.html` tem que estar igual ao gerado a partir de `src/`).
    - `node dev/tests/smoke.js` e `CIRC=WTA node dev/tests/smoke.js` (uma temporada simulada e todas as telas; precisa
      terminar com "sem erros de JavaScript"). Use `ANOS=3` para mudanças de equilíbrio.
+   - `node dev/tests/regras.js`: simula carreiras inteiras e confere regras que já quebraram (idade no modo lenda, campeão da
+     Copa Davis todo ano, nomes sem repetir, botão da chave). Achou um erro de regra novo? Acrescente a conferência ali.
    - O GitHub roda o `--check` e o teste rápido (ATP e WTA) sozinho a cada envio e pull request
      (`.github/workflows/testes.yml`); confira se ficou verde antes de juntar um pull request.
    - Para mudanças visuais, abra o `index.html` num navegador com tela de celular (390×844) e confira as telas mexidas.

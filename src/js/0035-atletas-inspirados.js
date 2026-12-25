@@ -1,4 +1,4 @@
-// =============== atletas inspirados nos reais (v8.9) ===============
+// =============== atletas inspirados nos reais (v8.11) ===============
 // Nomes fictícios, parecidos com os de tenistas do circuito, mas nunca iguais.
 // Cada linha: [posição inicial no ranking (0 = próxima vaga livre), nome, país, ano e mês de nascimento, estilo (b: + sacador, − devolvedor),
 //              piso favorito (0 duro, 1 saibro, 2 grama), canhoto (1), físico (0–1, opcional), destaques nos atributos].
