@@ -11,7 +11,8 @@ function injure(a,b){const m=S.me;const _hl=1,serious=R()<(.25-.15*genE())+((m.l
   fanPost(pick(['força, volta logo! 🙏','que triste... recupera com calma','torcendo pela recuperação 💚']));if(!m.chron&&R()<.35){m.chron={p:pick(['joelho','ombro','costas']),w:S.w};news(`🦴 A lesão deixou sequela: dor crônica no ${m.chron.p}.`)}injChoice()}
  else{m.injury=ri(a,b);m.health=clamp((m.health??60)-1.5,0,100);news(`🚑 Lesão: ${m.injury} semana(s) fora.`)}}
 const peakAge=()=>25+4*clamp((cond()-40)/50,0,1);
-const retireAge=()=>Math.round(V5CAL.ra+V5CAL.rr*clamp((cond()-40)/45,0,1));
+// no modo lenda, a idade de parar é a prometida no começo (legEnd), e não a estimada pelo corpo
+const retireAge=()=>S.me.leg&&S.me.legEnd?S.me.legEnd:Math.round(V5CAL.ra+V5CAL.rr*clamp((cond()-40)/45,0,1));
 const meAgeF=()=>(S.w-S.me.born)/52;
 function ageF(){const a=meAgeF(),pk=peakAge();return a<22?1.25:a<pk-1?1:a<pk+1?.5:.08}
 function phase(a,pk){return a<pk-3?['Em evolução','win']:a<=pk+1?['No auge','win']:a<=pk+5?['Começando a cair','mut']:['Em declínio','loss']}
@@ -340,7 +341,7 @@ const DSIZE=[1e6,5e6,25e6],DMUL=[1,2.4,5];
 function donate(id,k){const c=CAUSES.find(x=>x.id===id),m=S.me,v=DSIZE[k],mul=DMUL[k];if(m.money<v)return;m.money-=v;m.don=m.don||{};m.don[id]=(m.don[id]||0)+v;
  const fx={app:c.app*mul,folP:c.folP*mul};if(c.behav)fx.behav=c.behav*mul;applyFx(fx);if(c.base)m.base=clamp((m.base??40)+c.base*mul,0,100);
  if(c.tax)m.taxCut=S.w+104;
- if(c.spawn){const n=[2,5,10][k];for(let i=0;i<n;i++){const j=mkAI(24+R()*10,14,0,true);j.c=m.c;j.n=genName(m.c,CIRC()==='WTA');j.pot=clamp(j.pot+8,50,95);j.fs=favSurfIdx(COUNTRIES[m.c][0]);S.jr.push(j)}news(`🎾 Seu projeto revelou ${n} jovens talentos ${G('','')}de ${COUNTRIES[m.c][1]} no circuito juvenil.`)}
+ if(c.spawn){const n=[2,5,10][k];for(let i=0;i<n;i++){const j=mkAI(24+R()*10,14,0,true);j.c=m.c;j.n=newName(m.c,CIRC()==='WTA');j.pot=clamp(j.pot+8,50,95);j.fs=favSurfIdx(COUNTRIES[m.c][0]);S.jr.push(j)}news(`🎾 Seu projeto revelou ${n} jovens talentos ${G('','')}de ${COUNTRIES[m.c][1]} no circuito juvenil.`)}
  const txt={edu:`🎓 ${m.name} doa ${money(v)} para educação: ${Math.round(v/2500)} bolsas de estudo.`,saude:`🏥 ${m.name} financia ${k===2?'um hospital infantil inteiro':'uma ala de hospital infantil'} com ${money(v)}.`,clima:`🌳 ${m.name} investe ${money(v)} em reflorestamento: ${fmt(v/10)} árvores plantadas.`,base:`🎾 ${m.name} investe ${money(v)} em quadras públicas e projetos de base em ${COUNTRIES[m.c][1]}.`,espaco:`🚀 ${m.name} investe ${money(v)} em um programa espacial.${k===2?' Um satélite vai levar seu nome!':''}`,politica:`🏛️ ${m.name} financia campanha política com ${money(v)} e divide opiniões.`}[id];
  news(txt);addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:txt,k:'md'});fanPost(c.app>0?pick(['que orgulho desse cara 💚','isso sim é ídolo','exemplo dentro e fora da quadra']):pick(['atleta devia ficar fora de política 😒','perdeu um fã','que decepção...']));
  TOAST=`${c.e} ${fxText(fx)}`;save();render()}

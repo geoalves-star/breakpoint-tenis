@@ -1609,6 +1609,8 @@ const CW_ATP={BR:3,AR:6,ES:7,IT:9,FR:9,US:9,RS:3,DE:5,GB:4,AU:5,CZ:4,CL:3,JP:3,C
 const CW_WTA={BR:2,AR:2,ES:4,IT:4,FR:5,US:11,RS:2,DE:4,GB:3,AU:3,CZ:7,CL:1,JP:4,CA:3,NO:1,DK:1,PT:1,CO:2,PL:3,GR:1,NL:2,CH:3,KR:2,MX:2,HR:2,BE:2,SE:1,CN:6,KZ:2,UA:4,AT:1,HU:2,RU:7,IN:1,RO:4};
 function pickCountry(){const W=CIRC()==='WTA'?CW_WTA:CW_ATP;let tot=0;for(const k in W)tot+=W[k];let x=R()*tot;for(const k in W){x-=W[k];if(x<=0)return COUNTRIES.findIndex(c=>c[0]===k)}return 0}
 function genName(c,f){const N=NAMES[COUNTRIES[c][0]]||NAMES.US;return pick(f?N.f:N.m)+' '+pick(f&&N.lf?N.lf:N.l)}
+// nome que ainda não está em uso no circuito (se o país esgotou as combinações, usa dois sobrenomes)
+function newName(c,f){let n='',i=0;const used=x=>S.pro.some(p=>p.n===x)||S.jr.some(p=>p.n===x)||(S.me&&S.me.name===x);do{n=genName(c,f);if(i>40)n+=' '+genName(c,f).split(' ').pop()}while(i++<80&&used(n));return n}
 function bodyGenes(p,age){const fit=R();p.fit=+fit.toFixed(2);p.pk=clamp(Math.round(24+fit*6+gauss()*.8),25,31);p.pk=clamp(Math.round(25+fit*6+gauss()*.8),25,32);p.rt=clamp(Math.round(33+fit*6+gauss()*2),30,42);if(age!=null&&p.rt<=age)p.rt=Math.min(42,age+ri(1,3))}
 const FIRST_F=['Ana','Sofia','Laura','Elena','Maria','Julia','Camila','Valentina','Emma','Mia','Chloé','Léa','Giulia','Martina','Paula','Lucía','Sara','Nina','Olivia','Alice','Clara','Beatriz','Isabela','Yuna','Hana','Mei','Daria','Anastasia','Petra','Karolina','Marta','Lena','Ingrid','Freya','Bianca','Carolina','Luiza','Manuela','Eva','Zoe','Aiko','Sakura','Jade','Noemi','Viktoria','Mila','Alba','Irene'];
 const ATTR=[['sv','Saque'],['rt','Devolução'],['fh','Forehand'],['bh','Backhand'],['vo','Voleio'],['fi','Físico'],['me','Mental']];
@@ -1850,7 +1852,7 @@ function potUp(v,why){const m=S.me;if(meAgeF()>29)return;const lim=(m.potB||m.po
 function stars(){return '★'.repeat(clamp(Math.round((S.me.pot-70)/4.4),1,5))}
 
 function mkAI(r,age,T,jr){
- const cc=pickCountry();const p={id:S.nextId++,n:genName(cc,CIRC()==='WTA'),c:cc,born:S.w-age*52-ri(0,51),r,b:Math.round(gauss()*3),fs:R()<.7?favSurfIdx(COUNTRIES[cc][0]):ri(0,2),pts:[]};
+ const cc=pickCountry();const p={id:S.nextId++,n:newName(cc,CIRC()==='WTA'),c:cc,born:S.w-age*52-ri(0,51),r,b:Math.round(gauss()*3),fs:R()<.7?favSurfIdx(COUNTRIES[cc][0]):ri(0,2),pts:[]};
  bodyGenes(p,age);
  p.pot=jr?clamp(r+(19-age)*4+2+Math.pow(R(),3)*40,40,95):(age<27?clamp(r+R()*(28-age)*2.2,r,95):r);
  if(T>0){const ws=[];for(let j=0;j<10;j++)ws.push(R()+.3);const s=ws.reduce((a,b)=>a+b);ws.forEach(x=>p.pts.push([S.w-ri(1,51),Math.round(T*x/s)]))}
@@ -2430,7 +2432,8 @@ function medal(kind,ev){const m=S.me;hl(`${kind.startsWith('ouro')?'🥇':kind.s
 // =============== seleção: Copa Davis / BJK Cup e Laver Cup ===============
 const TEAMN=()=>CIRC()==='WTA'?'BJK Cup':'Copa Davis';
 let SPW=()=>CIRC()==='WTA'?{q:14,f:46,lv:-1}:{q:4,f:47,lv:37};
-function teamOf(ci){const L=ORD.pro.filter(id=>IDX.get(id).c===ci).slice(0,6);if(S.me.c===ci&&!S.ended&&myRank('pro')){L.push('me');L.sort((a,b)=>(RK.pro[a]||999)-(RK.pro[b]||999))}return L.slice(0,4)}
+let DVAI=false; // true enquanto a IA joga as Finais sem você: o seu atleta não entra na escalação
+function teamOf(ci){const L=ORD.pro.filter(id=>IDX.get(id).c===ci).slice(0,6);if(!DVAI&&S.me.c===ci&&!S.ended&&myRank('pro')){L.push('me');L.sort((a,b)=>(RK.pro[a]||999)-(RK.pro[b]||999))}return L.slice(0,4)}
 const tRat=id=>id==='me'?ovr():IDX.get(id).r;
 function teamStr(ci){const t=teamOf(ci);return t.length<3?0:t.slice(0,3).reduce((s,id)=>s+tRat(id),0)/3}
 function matchUp(a,b,log,host){if(a==='me'||b==='me'){const opp=a==='me'?b:a;CUR_EV={iso:host,name:TEAMN(),city:'',surf:'hard'};const res=simMatch(eff('me','hard','equil',opp),eff(opp,'hard'),CIRC()==='ATP'&&false);res.win?S.me.st.w++:S.me.st.l++;S.me.energy=clamp(S.me.energy-6,0,100);S.me.load=clamp((S.me.load||0)+4,0,100);
@@ -2470,7 +2473,10 @@ function lineupHtml(ci){const T=teamOf(ci);const i=T.indexOf('me');if(i>1){T.spl
 function specialCard(){const k=specialToday();if(!k||S.tour||S.busy===S.w)return'';const m=S.me;
  const txt={q:[`🇺🇳 Convocação: ${TEAMN()}`,`${COUNTRIES[m.c][1]} conta com você na qualificatória. Não vale pontos de ranking, mas vale muito para a torcida.`],f:[`🇺🇳 Finais da ${TEAMN()}`,`${COUNTRIES[m.c][1]} está nas Finais com 8 seleções. Campeão leva US$ 1 mi e o carinho do país inteiro.`],lv:['🌍 Convite: Laver Cup',`Você foi ${G('convidado','convidada')} para o Time ${EUR.includes(COUNTRIES[m.c][0])?'Europa':'Mundo'}. Exibição de luxo, com bom cachê.`]}[k];
  return `<div class="card" style="border-color:var(--gold)"><div class="mk" style="color:var(--gold)">${txt[0]}</div><p class="small" style="margin:6px 0 6px">${txt[1]}</p>${k!=='lv'?lineupHtml(m.c)+dvDblToggle():''}<div class="g2" style="margin-top:10px"><button onclick="playSpecial('${k}',true)">Jogar</button><button class="sec" onclick="playSpecial('${k}',false)">Recusar</button></div></div>`}
-function aiTeamWeek(){const wk=S.w%52,sp=SPW();if(wk!==sp.f||S.dv&&S.dv.y===year()&&S.dv.done[wk])return;const teams=teamCountries().sort((a,b)=>teamStr(b)-teamStr(a)).slice(0,8);let br=shuffle(teams);while(br.length>1){const nx=[];for(let i=0;i<br.length;i+=2)nx.push(tie(br[i],br[i+1],null)?br[i]:br[i+1]);br=nx}if(br[0]!=null)news(`🏆 ${flag(br[0])} ${COUNTRIES[br[0]][1]} venceu a ${TEAMN()}.`)}
+// Finais por seleções sem a sua participação: sempre há um campeão no histórico, e nenhum jogo conta para você
+function aiTeamWeek(){if(S.w%52!==SPW().f||chEntry(TEAMN(),{tier:'TEAM',surf:'hard',city:'',iso:'UN'}).w.some(x=>x[0]===year()))return;
+ DVAI=true;try{const teams=teamCountries().sort((a,b)=>teamStr(b)-teamStr(a)).slice(0,8);let br=shuffle(teams);while(br.length>1){const nx=[];for(let i=0;i<br.length;i+=2)nx.push(tie(br[i],br[i+1],null)?br[i]:br[i+1]);br=nx}
+  if(br[0]!=null){recTeam(TEAMN(),COUNTRIES[br[0]][1],br[0],false);news(`🏆 ${flag(br[0])} ${COUNTRIES[br[0]][1]} venceu a ${TEAMN()}.`)}}finally{DVAI=false}}
 
 // =============== social ===============
 const FAN_FIRST=['lu','gabi','rafa','duda','teo','nina','caio','bia','juju','pedrinho','mari','vini','leka','tati'];
@@ -2770,7 +2776,8 @@ function injure(a,b){const m=S.me;const _hl=1,serious=R()<(.25-.15*genE())+((m.l
   fanPost(pick(['força, volta logo! 🙏','que triste... recupera com calma','torcendo pela recuperação 💚']));if(!m.chron&&R()<.35){m.chron={p:pick(['joelho','ombro','costas']),w:S.w};news(`🦴 A lesão deixou sequela: dor crônica no ${m.chron.p}.`)}injChoice()}
  else{m.injury=ri(a,b);m.health=clamp((m.health??60)-1.5,0,100);news(`🚑 Lesão: ${m.injury} semana(s) fora.`)}}
 const peakAge=()=>25+4*clamp((cond()-40)/50,0,1);
-const retireAge=()=>Math.round(V5CAL.ra+V5CAL.rr*clamp((cond()-40)/45,0,1));
+// no modo lenda, a idade de parar é a prometida no começo (legEnd), e não a estimada pelo corpo
+const retireAge=()=>S.me.leg&&S.me.legEnd?S.me.legEnd:Math.round(V5CAL.ra+V5CAL.rr*clamp((cond()-40)/45,0,1));
 const meAgeF=()=>(S.w-S.me.born)/52;
 function ageF(){const a=meAgeF(),pk=peakAge();return a<22?1.25:a<pk-1?1:a<pk+1?.5:.08}
 function phase(a,pk){return a<pk-3?['Em evolução','win']:a<=pk+1?['No auge','win']:a<=pk+5?['Começando a cair','mut']:['Em declínio','loss']}
@@ -3099,7 +3106,7 @@ const DSIZE=[1e6,5e6,25e6],DMUL=[1,2.4,5];
 function donate(id,k){const c=CAUSES.find(x=>x.id===id),m=S.me,v=DSIZE[k],mul=DMUL[k];if(m.money<v)return;m.money-=v;m.don=m.don||{};m.don[id]=(m.don[id]||0)+v;
  const fx={app:c.app*mul,folP:c.folP*mul};if(c.behav)fx.behav=c.behav*mul;applyFx(fx);if(c.base)m.base=clamp((m.base??40)+c.base*mul,0,100);
  if(c.tax)m.taxCut=S.w+104;
- if(c.spawn){const n=[2,5,10][k];for(let i=0;i<n;i++){const j=mkAI(24+R()*10,14,0,true);j.c=m.c;j.n=genName(m.c,CIRC()==='WTA');j.pot=clamp(j.pot+8,50,95);j.fs=favSurfIdx(COUNTRIES[m.c][0]);S.jr.push(j)}news(`🎾 Seu projeto revelou ${n} jovens talentos ${G('','')}de ${COUNTRIES[m.c][1]} no circuito juvenil.`)}
+ if(c.spawn){const n=[2,5,10][k];for(let i=0;i<n;i++){const j=mkAI(24+R()*10,14,0,true);j.c=m.c;j.n=newName(m.c,CIRC()==='WTA');j.pot=clamp(j.pot+8,50,95);j.fs=favSurfIdx(COUNTRIES[m.c][0]);S.jr.push(j)}news(`🎾 Seu projeto revelou ${n} jovens talentos ${G('','')}de ${COUNTRIES[m.c][1]} no circuito juvenil.`)}
  const txt={edu:`🎓 ${m.name} doa ${money(v)} para educação: ${Math.round(v/2500)} bolsas de estudo.`,saude:`🏥 ${m.name} financia ${k===2?'um hospital infantil inteiro':'uma ala de hospital infantil'} com ${money(v)}.`,clima:`🌳 ${m.name} investe ${money(v)} em reflorestamento: ${fmt(v/10)} árvores plantadas.`,base:`🎾 ${m.name} investe ${money(v)} em quadras públicas e projetos de base em ${COUNTRIES[m.c][1]}.`,espaco:`🚀 ${m.name} investe ${money(v)} em um programa espacial.${k===2?' Um satélite vai levar seu nome!':''}`,politica:`🏛️ ${m.name} financia campanha política com ${money(v)} e divide opiniões.`}[id];
  news(txt);addPost({a:MEDIA[0][0],h:MEDIA[0][1],t:txt,k:'md'});fanPost(c.app>0?pick(['que orgulho desse cara 💚','isso sim é ídolo','exemplo dentro e fora da quadra']):pick(['atleta devia ficar fora de política 😒','perdeu um fã','que decepção...']));
  TOAST=`${c.e} ${fxText(fx)}`;save();render()}
@@ -3575,7 +3582,7 @@ function lifeView(){const r=REL(),m=S.me;return tip('vida')+`<div class="card"><
  ${v5HomeCard()}`}
 // ---- academia (pós-carreira) ----
 function foundAcad(){const m=S.me;postInit();if(m.money<2e6){TOAST='Fundar a academia custa US$ 2 milhões.';render();return}m.money-=2e6;S.post.acad={y:year(),n:`Academia ${m.name.split(' ').slice(-1)[0]}`};news(`🏫 Você fundou a ${S.post.acad.n}!`);acadSpawn();save();render()}
-function acadSpawn(){const m=S.me,A=S.post&&S.post.acad;if(!A)return;for(let i=0;i<2;i++){const j=mkAI(26+R()*10,14,0,true);j.c=m.c;j.n=genName(m.c,CIRC()==='WTA');j.pot=clamp(j.pot+10,55,96);j.ac=1;j.fs=favSurfIdx(COUNTRIES[m.c][0]);S.jr.push(j)}S.post.log.unshift(`${year()}: 🏫 Dois novos alunos entraram na ${A.n}.`)}
+function acadSpawn(){const m=S.me,A=S.post&&S.post.acad;if(!A)return;for(let i=0;i<2;i++){const j=mkAI(26+R()*10,14,0,true);j.c=m.c;j.n=newName(m.c,CIRC()==='WTA');j.pot=clamp(j.pot+10,55,96);j.ac=1;j.fs=favSurfIdx(COUNTRIES[m.c][0]);S.jr.push(j)}S.post.log.unshift(`${year()}: 🏫 Dois novos alunos entraram na ${A.n}.`)}
 function acadCard(){const P=S.post||{},A=P.acad;if(!A)return `<div class="card"><h3>🏫 Sua academia</h3><p class="small">Funde uma academia com o seu nome: todo ano ela revela 2 jovens talentos ${flag(S.me.c)} com potencial acima da média.</p><button class="full" onclick="foundAcad()">Fundar academia (US$ 2 milhões)</button></div>`;
  const L=S.pro.concat(S.jr).filter(p=>p.ac).sort((a,b)=>b.r-a.r);return `<div class="card"><h3>🏫 ${esc(A.n)}</h3><div class="xs mut">Fundada em ${A.y} · ${L.length} alunos e ex-alunos em atividade</div>${L.slice(0,10).map(p=>{const cat=S.pro.includes(p)?'pro':'jr';return `<div class="spn" onclick="openP(${p.id})" style="cursor:pointer">${av(p.n,p.c,'sm',pAv(p))}<div style="flex:1"><b>${esc(p.n)}</b><div class="xs mut">${ageOf(p)} anos · ${RK[cat][p.id]?'#'+RK[cat][p.id]+(cat==='jr'?' juvenil':''):'sem ranking'} · nível ${Math.round(p.r)}</div></div></div>`}).join('')}</div>`}
 // ---- documentário ----
@@ -3712,7 +3719,7 @@ let EXPIMG=null;
 function expView(){return `<div class="modal" onclick="if(event.target===this){EXPIMG=null;render()}"><div class="box" style="text-align:center"><h3>${EXPT||'📸 Card da carreira'}</h3><img src="${EXPIMG}" style="width:100%;border-radius:12px"><p class="xs mut">No celular, toque e segure na imagem para salvar ou compartilhar.</p><button class="full" style="margin:4px 0 8px" onclick="expShare()">📤 Compartilhar (WhatsApp e outros)</button><div class="g2"><a class="btn" href="${EXPIMG}" download="${EXPFN||'breakpoint_carreira.png'}" style="text-align:center;padding:12px;background:var(--acc);color:var(--acctxt);border-radius:12px;font-weight:800;text-decoration:none">⬇️ Baixar</a><button class="sec" onclick="EXPIMG=null;render()">Fechar</button></div></div></div>`}
 
 // =============== opções do jogador ===============
-const VERSION='8.7';
+const VERSION='8.10';
 let OPTS=(()=>{try{return Object.assign({skipInt:false,fz:1,eco:false,vol:.8},JSON.parse(localStorage.getItem('breakpoint_opts')||'{}'))}catch(e){return{skipInt:false,fz:1,eco:false,vol:.8}}})();
 function setOptG(k,v){OPTS[k]=v;try{localStorage.setItem('breakpoint_opts',JSON.stringify(OPTS))}catch(e){}applyOpts();render()}
 function applyOpts(){document.body.style.zoom=OPTS.fz;document.body.classList.toggle('eco',!!OPTS.eco);if(MGN)MGN.gain.value=OPTS.vol}
@@ -9861,19 +9868,19 @@ function tourLive(){const m=S.me;
 }
 function tourLiveNote(){const ev=curEv(),T=S.tour;const sub=`<div class="chips" style="margin-top:0"><button class="${TOURTAB==='week'?'on':''}" onclick="TOURTAB='week';render()">Seu torneio</button><button class="${TOURTAB==='cal'?'on':''}" onclick="TOURTAB='cal';render()">Calendário ${year()}</button><button class="${TOURTAB==='hist'?'on':''}" onclick="TOURTAB='hist';HSEL=null;render()">📜 Campeões</button><button class="${TOURTAB==='map'?'on':''}" onclick="TOURTAB='map';render()">🗺️ Mapa</button></div>`;
  if(TOURTAB==='cal')return sub+calView();if(TOURTAB==='hist')return sub+histView();if(TOURTAB==='map')return sub+mapView();
- return sub+`<div class="card dec"><div class="mk">${T.over?'Torneio encerrado':'Você está jogando'}</div><div class="row" style="margin-top:6px">${emb(ev,48)}<div><h2 class="dect" style="margin:0">${ev.name}</h2><div class="xs mut">${ev.city} · ${T.q?'qualifying':roundName(T.br.length)}</div></div></div><p class="small" style="margin:10px 0">As partidas são jogadas no Início: tática, entrar em quadra, simular e a chave ficam lá.</p><button class="big full" onclick="go('home')">${T.over?'Ver resultado e avançar':'Ir para a partida'}</button>${T.brs?`<button class="sec full" style="margin-top:8px" onclick="DRAWV=true;DRWR=Math.max(0,T.brs.length-1);go('home')">Ver a chave completa</button>`:''}</div>`}
+ return sub+`<div class="card dec"><div class="mk">${T.over?'Torneio encerrado':'Você está jogando'}</div><div class="row" style="margin-top:6px">${emb(ev,48)}<div><h2 class="dect" style="margin:0">${ev.name}</h2><div class="xs mut">${ev.city} · ${T.q?'qualifying':roundName(T.br.length)}</div></div></div><p class="small" style="margin:10px 0">As partidas são jogadas no Início: tática, entrar em quadra, simular e a chave ficam lá.</p><button class="big full" onclick="go('home')">${T.over?'Ver resultado e avançar':'Ir para a partida'}</button>${T.brs?`<button class="sec full" style="margin-top:8px" onclick="DRAWV=true;DRWR=Math.max(0,S.tour.brs.length-1);go('home')">Ver a chave completa</button>`:''}</div>`}
 function tourWeekView(){const m=S.me;
  const sub=`<div class="chips" style="margin-top:0"><button class="${TOURTAB==='week'?'on':''}" onclick="TOURTAB='week';render()">Esta semana</button><button class="${TOURTAB==='cal'?'on':''}" onclick="TOURTAB='cal';render()">Calendário ${year()}</button><button class="${TOURTAB==='hist'?'on':''}" onclick="TOURTAB='hist';HSEL=null;render()">📜 Campeões</button><button class="${TOURTAB==='map'?'on':''}" onclick="TOURTAB='map';render()">🗺️ Mapa</button></div>`;
  if(TOURTAB==='cal')return sub+calView();
  if(TOURTAB==='hist')return sub+histView();
  if(TOURTAB==='map')return sub+mapView();
  const evs=weekEvents(S.w),blocked=m.injury>0?`🚑 ${m.injury} sem.`:m.energy<20?'Cansado':null;
- const row=e=>{const t=TIERS[e.tier],st=entryStatus(e),n=1<<(t.pts.length-1),pl=S.plan[S.w]===e.key,mj=isMaj(e.tier);
+ const row=e=>{const t=TIERS[e.tier],st=entryStatus(e),n=['FIN','NGF'].includes(e.tier)?8:1<<(t.pts.length-1),pl=S.plan[S.w]===e.key,mj=isMaj(e.tier);
   if(mj)return `<div class="major ${MAJOR[e.tier][1]}"><div class="ribbon">★ ${majTag(e.tier)} ★</div><div class="row" style="gap:14px;align-items:center">${emb(e,72)}<div style="flex:1;min-width:0"><div class="mname">${e.name}</div><div class="small mut">${e.city}${e.dur===2?' · 2 semanas':''}${pl?' · <span class="win">agendado</span>':''}</div><div class="row" style="margin-top:5px;flex-wrap:wrap;gap:4px">${chipS(e.surf)} ${chipC(e,S.w)}</div></div></div>
   <div class="mstats"><div><b>${t.pts[0]}</b><span>pts campeão</span></div><div><b>${t.prize&&t.prize[0]?money(t.prize[0]).replace('US$ ','$'):'—'}</b><span>prêmio</span></div><div><b>${n}</b><span>chave</span></div><div><b>${t.cut>=BIG?'—':'#'+t.cut}</b><span>corte</span></div></div>
   ${st.ok&&!blocked&&!S.modals.length?`<button class="full" onclick="enter('${e.key}')">${st.main?'🎾 '+st.txt:'Jogar o qualifying'}</button>`:`<div class="small mut" style="text-align:center">${blocked||st.txt}${t.q&&t.q<BIG?` · quali a partir de #${t.q}`:''}</div>`}</div>`;
   return `<div class="ev ${pl?'plan':''}">${emb(e,42)}<div class="info"><b>${e.name}</b><div class="xs mut">${e.city}${e.dur===2?' · 2 semanas':''}${pl?' · <span class="win">agendado</span>':''}</div><div class="row" style="margin-top:3px;flex-wrap:wrap">${chipT(e.tier)} ${chipS(e.surf)} ${chipC(e,S.w)}${chipMine(e)}</div>
-  <div class="xs mut" style="margin-top:3px">Chave ${n} · ${t.pts[0]} pts${t.prize?' · '+money(t.prize[0]):''} · ${t.cut>=BIG?'aberto':'corte #'+t.cut}${t.q&&t.q<BIG?' / quali #'+t.q:t.q===BIG?' / quali aberto':''}</div><div class="xs" style="margin-top:2px">${(()=>{const tp=tripOf(e,myLoc(),!!st.main);return tp.total?`✈️ ${myLoc().city} → ${e.city}: ${money(tp.total)}`:'🏠 Sem custo de viagem'})()}</div></div>
+  <div class="xs mut" style="margin-top:3px">Chave ${n} · ${t.pts[0]} pts${t.prize?' · '+money(t.prize[0]):''} · ${e.tier==='NGF'?L3('8 melhores até 20 anos','top 8 aged 20 or under','8 mejores de hasta 20 años'):t.cut>=BIG?'aberto':'corte #'+t.cut}${t.q&&t.q<BIG?' / quali #'+t.q:t.q===BIG?' / quali aberto':''}</div><div class="xs" style="margin-top:2px">${(()=>{const tp=tripOf(e,myLoc(),!!st.main);return tp.total?`✈️ ${myLoc().city} → ${e.city}: ${money(tp.total)}`:'🏠 Sem custo de viagem'})()}</div></div>
   ${st.ok&&!blocked&&!S.modals.length?`<button ${st.main?'':'class="sec"'} onclick="enter('${e.key}')">${st.txt}</button>`:`<span class="xs mut">${blocked||st.txt}</span>`}</div>`};
  const pr=evs.filter(e=>TIERS[e.tier].cat==='pro'),dblBox=`<label class="row small" style="margin:0 0 10px"><input type="checkbox" style="width:auto" ${m.dbl?'checked':''} onchange="S.me.dbl=this.checked;save()"> 👥 Jogar duplas também (ATP/WTA, Challengers e Grand Slams). Mais dinheiro e pontos de duplas, mas cansa mais.</label>`,jr=meAge()<=18?evs.filter(e=>TIERS[e.tier].cat==='jr'):[];
  const wcc=S.me.wc||{n:0,gs:0};
