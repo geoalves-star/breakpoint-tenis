@@ -90,6 +90,7 @@ function rankView(){
 }
 function aiAttrs(p){if(!p)return null;const r=seeded(p.id*31+7),age=ageOf(p),fit=p.fit??.5,b=p.b||0,o={};ATTR.forEach(([k])=>o[k]=(r()-.5)*8);
  const A={sv:p.r+b*2+o.sv,rt:p.r-b*1.6+o.rt,fh:p.r+1+o.fh,bh:p.r-1+o.bh,vo:p.r-5+b*1.4+o.vo+(p.fs===2?2:0),fi:p.r-3+(fit-.5)*14+o.fi-Math.max(0,age-30)*1.2,me:p.r+o.me+Math.min(4,(age-22)*.5)};
+ if(p.ax)for(const k in p.ax)if(A[k]!=null)A[k]+=p.ax[k];
  const mean=Object.values(A).reduce((x,y)=>x+y,0)/7,sh=p.r-mean;for(const k in A)A[k]=clamp(Math.round((A[k]+sh)*10)/10,15,99);return A}
 function attrKnown(p){const[w,l]=h2h(p.id),c=myCoach();return w+l>0||(c&&c.q>=3)||p.id===S.rival}
 function aiAttrCard(p){const A=aiAttrs(p),kn=attrKnown(p),fmtv=v=>kn?Math.round(v):'~'+Math.min(99,Math.round(v/5)*5);const best=ATTR.slice().sort((a,b)=>A[b[0]]-A[a[0]])[0],worst=ATTR.slice().sort((a,b)=>A[a[0]]-A[b[0]])[0];
