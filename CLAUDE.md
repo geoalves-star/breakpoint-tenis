@@ -80,6 +80,22 @@ e o desenho da tela. Use para qualquer mudança que não deveria alterar o jogo.
 - Ilustrações: `BASC` (cenas 400×170), `BAT` (miniaturas 48×48), `bcArt(cena, opções, classe)` (v8.3–8.4).
 - Duplas: `S.dteams`, `bcDblWeek`, `bcDblUserRun` (v8.0–8.1). Renda extra e crédito: `bcXtraCard`, `BCCRED` (v8.2, v8.5).
 
+## Cena: a tela das decisões (v8.11)
+
+O traço, as pessoas e a tela de decisão vêm do Set Point Vôlei e formam um kit comum, que não conhece o jogo e serve
+para os outros jogos do Geovanne.
+
+- Kit: `src/js/1493-kit-cena.js` (`KIT`: pessoas `fig`/`look`, salas `rooms`, tela `decision`, sorteio sem repetir `vary`)
+  e `src/css/05-kit-cena.css` (cores nas variáveis `--k-*`; o Breakpoint usa verde).
+- Adaptação ao tênis: `1494-v8-11-cena-salas.js` (salas), `-telas.js` (`kcOf` diz sala, quem fala e opções de cada
+  janela; devolve `null` para manter a janela antiga) e `-textos.js` (falas).
+- Texto novo: uma linha `'português|inglês|espanhol'`. Eventos em `KCEV`, entrevistas em `KCIV`, outras janelas em `KCX`,
+  frases fixas em `KCS`. `{nome}` vira o valor e `{o/a}` escolhe o gênero pelo circuito.
+- A janela em `S.modals` não muda; a versão sorteada fica em `md.kv` e a memória do que já saiu em `S.kfr`.
+- Antes da escolha aparecem só o custo em dinheiro e as semanas parado. O resto do efeito aparece na reação, depois.
+- Os botões da Cena chamam `kcAns(i)`. `answer(i)` continua sem reação, para as respostas automáticas.
+- Para conferir que uma mudança só na Cena não altera a carreira: `SEMCENA=1` no teste de equivalência.
+
 ## Traduções
 
 O tradutor roda sobre o texto da tela: troca frases exatas em português por inglês ou espanhol e também aplica
