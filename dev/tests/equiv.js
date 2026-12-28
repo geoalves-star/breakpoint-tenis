@@ -2,6 +2,7 @@
 //
 // Uso: node dev/tests/equiv.js ANTIGO.html [NOVO.html]     (NOVO = index.html da raiz, se omitido)
 //      ANOS=3 SEMENTES=1,2,3 MODOS=ATP,coach-rapido node dev/tests/equiv.js /tmp/antigo.html
+//      SEMCENA=1 ignora o desenho das janelas e a memória dos textos variados (S.kfr e md.kv)
 // Para comparar com o site publicado: git show origin/main:index.html > /tmp/antigo.html
 //
 // Para cada semente e cada modo (ATP, WTA, técnico), as duas versões jogam a mesma carreira com o
@@ -38,11 +39,11 @@ async function run(browser, file, seed, modo) {
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + file);
   await p.clock.runFor(600);
-  const res = await p.evaluate(([modo, anos, dump, seed]) => {
+  const res = await p.evaluate(([modo, anos, dump, seed, SEMCENA]) => {
     // recomeça o sorteio aqui: eventos assíncronos da abertura (animações, imagens) podem ter gasto números
     { let a = seed >>> 0; Math.random = function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; RNG = Math.random }
     const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) };
-    const snap = () => { let st; try { st = JSON.stringify(S) } catch (e) { st = 'ERRO ' + e.message } const app = document.getElementById('app'), h = app ? app.innerHTML : ''; if (dump) full.push(st + '\n=====\n' + h); return hash(st) + ':' + hash(h) };
+    const snap = () => { let st; try { st = JSON.stringify(S, (k, v) => SEMCENA && (k === 'kfr' || k === 'kv') ? undefined : v); if (SEMCENA) st = st.replace(/\bba\d+/g, 'ba') } catch (e) { st = 'ERRO ' + e.message } const app = document.getElementById('app'), h = app && !(SEMCENA && (S.modals.length || app.querySelector('.modal'))) ? (SEMCENA ? app.innerHTML.replace(/\bba\d+/g, 'ba') : app.innerHTML) : ''; if (dump) full.push(st + '\n=====\n' + h); return hash(st) + ':' + hash(h) };
     const full = []; window.__full = full;
     const out = [], log = [];
     let pick = 0;
@@ -84,7 +85,7 @@ async function run(browser, file, seed, modo) {
     try { newYear() } catch (e) { log.push('ERRO newYear ' + e.message) } out.push('newYear ' + snap());
     try { endCareer() } catch (e) { log.push('ERRO endCareer ' + e.message) } try { render() } catch (e) {} out.push('fim ' + snap());
     return { out, log, full, resumo: `${S.me.name} ${year()} ranking ${myRank('pro') || '-'} V-D ${S.me.st.w}-${S.me.st.l}` };
-  }, [modo, ANOS, !!process.env.DUMP, seed]);
+  }, [modo, ANOS, !!process.env.DUMP, seed, !!process.env.SEMCENA]);
   await ctx.close();
   return { ...res, errs };
 }
