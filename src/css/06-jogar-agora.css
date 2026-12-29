@@ -1,0 +1,24 @@
+/* v8.12: jogar agora (abertura de quem chega pela primeira vez) */
+body.bc .bcini{position:relative;min-height:100dvh;max-width:520px;margin:0 auto;background:var(--k-bg);color:var(--k-ink);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+body.bc .bcini.k-dk{--k-bg:#17171b;--k-card:#26262c;--k-in:#202026;--k-line:#3a3a42;--k-face:#33403a;--k-ink:#ffffff;--k-mut:#b9b9c2;--k-main:#0f7a52}
+.bcini .tp svg{display:block;width:100%;height:clamp(150px,24vh,210px);font-family:Barlow,Arial,sans-serif}.bcini .tp.al svg{height:clamp(210px,34vh,300px)}
+.bcini .in{padding:18px 18px 0}
+body.bc .bcini h1{font-family:Barlow,Arial,sans-serif;font-size:27px;line-height:1.15;font-weight:700;margin:0;text-transform:none;letter-spacing:0;color:var(--k-ink)}
+body.bc .bcini p{font-size:16px;line-height:1.45;color:var(--k-mut);margin:8px 0 16px}
+.bcini .tn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body.bc .bcini .tn button{display:block;text-align:center;background:var(--k-card);color:var(--k-ink);border:1px solid var(--k-line);border-radius:16px;padding:0 8px 12px;overflow:hidden;box-shadow:none;text-transform:none;letter-spacing:0;min-height:0;font-weight:400}
+.bcini .tn svg{display:block;width:calc(100% + 16px);margin:0 -8px 8px;height:112px;background:var(--k-face)}
+.bcini .tn b{display:block;font-size:16px;font-weight:600}.bcini .tn small{display:block;font-size:14px;color:var(--k-mut);line-height:1.3;margin-top:2px}
+body.bc .bcini .go{display:block;width:100%;min-height:54px;margin-top:10px;border:0;border-radius:14px;background:var(--k-main);color:#fff;font-size:17px;font-weight:600;text-transform:none;letter-spacing:0;box-shadow:none}
+body.bc .bcini .go.s{background:var(--k-card);color:var(--k-ink);border:1px solid var(--k-line)}
+body.bc .bcini .lk{display:block;width:100%;min-height:48px;margin:8px 0 0;background:none;border:0;box-shadow:none;color:var(--k-ink);text-decoration:underline;text-underline-offset:3px;font-size:15px;font-weight:500;text-transform:none;letter-spacing:0}
+body.bc .bcinx{position:absolute;z-index:2;right:12px;top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;min-height:0;padding:0;border-radius:99px;border:0;background:#fff;color:#17211c;font-size:17px;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.bcini .sc{font-size:40px;font-weight:800;line-height:1.1;margin-top:4px}.bcini label{display:block;font-size:15px;font-weight:600;margin:12px 0 5px}
+body.bc .bcini input,body.bc .bcini select{width:100%;height:50px;border-radius:12px;border:1px solid var(--k-line);background:var(--k-in);color:var(--k-ink);font-size:17px;padding:0 12px}
+body.bc .bcini .v5lang{display:flex;width:max-content;max-width:100%;margin:10px auto 0;justify-content:center}
+.bcdmt{font-size:15px;font-weight:600;margin-left:auto;padding-right:4px}
+.bcdmv>.bcdmb{order:2;background:var(--card);border-radius:14px;padding:6px 14px}.bcdmb .r{display:flex;align-items:center;gap:14px;font-size:18px;padding:5px 0}.bcdmb .r+.r{border-top:1px solid var(--line)}.bcdmb .r span{flex:1;font-weight:600}.bcdmb .r.sv span::after{content:'';display:inline-block;width:9px;height:9px;border-radius:9px;background:#c5d62a;margin-left:9px}.bcdmb .r i{font-style:normal;opacity:.65}.bcdmb .r b{min-width:34px;text-align:right;font-size:26px;line-height:1;font-weight:800}
+.bcdmv>.bcdmk{order:3;text-align:center;font-size:16px;font-weight:600;padding:8px 0}.bcdmv>.bcdmk.mp{color:var(--bad)}
+.bcdmv>.bcdmp{order:5;margin:10px 4px 0;font-size:16px;line-height:1.4;text-align:center}
+body.v5 .bcdmv .v5arc{height:clamp(300px,calc(100dvh - 290px),640px)}
+body.bc .bcdmgo{margin-bottom:12px;min-height:50px}

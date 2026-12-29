@@ -96,6 +96,14 @@ para os outros jogos do Geovanne.
 - Os botões da Cena chamam `kcAns(i)`. `answer(i)` continua sem reação, para as respostas automáticas.
 - Para conferir que uma mudança só na Cena não altera a carreira: `SEMCENA=1` no teste de equivalência.
 
+## Jogar agora: a abertura (v8.12)
+
+Quem abre o jogo sem carreira e sem ter visto a abertura escolhe um tenista e joga os últimos pontos de um tie-break
+(4 a 4, final em Miami) na quadra de verdade. Depois dá nome e país e a carreira começa aos 14 anos.
+Tudo em `src/js/1496-v8-12-jogar-agora.js` e `src/css/06-jogar-agora.css`. `BCDM` guarda a abertura em andamento: enquanto
+ela existe, `save`/`saveNow` não gravam nada. `localStorage.bp_ini812` marca quem já viu. No menu, "Jogar um tie-break de
+2 minutos" abre de novo. Teste: `node dev/tests/abertura.js`. Avisos desenhados na quadra são traduzidos por `BCCVT`.
+
 ## Traduções
 
 O tradutor roda sobre o texto da tela: troca frases exatas em português por inglês ou espanhol e também aplica
@@ -113,6 +121,7 @@ Se precisar traduzir um texto antigo em português, adicione a frase no dicioná
      terminar com "sem erros de JavaScript"). Use `ANOS=3` para mudanças de equilíbrio.
    - `node dev/tests/regras.js`: simula carreiras inteiras e confere regras que já quebraram (idade no modo lenda, campeão da
      Copa Davis todo ano, nomes sem repetir, botão da chave). Achou um erro de regra novo? Acrescente a conferência ali.
+   - `node dev/tests/abertura.js`: joga a abertura nos três idiomas e confere que ela não mexe numa carreira salva.
    - O GitHub roda o `--check` e o teste rápido (ATP e WTA) sozinho a cada envio e pull request
      (`.github/workflows/testes.yml`); confira se ficou verde antes de juntar um pull request.
    - Para mudanças visuais, abra o `index.html` num navegador com tela de celular (390×844) e confira as telas mexidas.
